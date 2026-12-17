@@ -136,3 +136,5 @@
 {"equity": 1436.5062198989867, "halted": false, "traded": false, "ts": "2026-12-15T15:30:51.123529+00:00", "type": "cycle_done"}
 {"amount": 100.0, "since": "2026-12-12", "ts": "2026-12-15T15:30:51.123860+00:00", "type": "contribution"}
 {"reason": "refusing to trade \u2014 bad price data: XEC.TO: last value is NaN; XEF.TO: last value is NaN; XIC.TO: last value is NaN; XUU.TO: last value is NaN; ZAG.TO: last value is NaN", "ts": "2026-12-16T09:32:13.843034+00:00", "type": "refusal"}
+{"daily_return": 0.010845754780480998, "decision": "OK", "drawdown": 0.036193676883321466, "reason": "ok", "ts": "2026-12-17T01:50:15.481668+00:00", "type": "pre_trade"}
+{"equity": 1452.0862141006469, "halted": false, "traded": false, "ts": "2026-12-17T01:50:15.484389+00:00", "type": "cycle_done"}
