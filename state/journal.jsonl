@@ -147,3 +147,5 @@
 {"amount": 100.0, "since": "2026-12-19", "ts": "2026-12-22T02:45:58.115854+00:00", "type": "contribution"}
 {"daily_return": -0.0076420504017155055, "decision": "OK", "drawdown": 0.03252176854772469, "reason": "ok", "ts": "2026-12-23T01:30:00.291138+00:00", "type": "pre_trade"}
 {"equity": 1554.3661938064574, "halted": false, "traded": false, "ts": "2026-12-23T01:30:00.292635+00:00", "type": "cycle_done"}
+{"daily_return": 0.0022002574502502092, "decision": "OK", "drawdown": 0.030393067361016844, "reason": "ok", "ts": "2026-12-24T01:36:24.931504+00:00", "type": "pre_trade"}
+{"equity": 1557.7861996047973, "halted": false, "traded": false, "ts": "2026-12-24T01:36:24.933543+00:00", "type": "cycle_done"}
