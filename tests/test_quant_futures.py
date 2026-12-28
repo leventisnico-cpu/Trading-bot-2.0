@@ -47,3 +47,13 @@ def test_profit_charges_trades_and_rolls():
     pd.testing.assert_series_equal(rolled, n.iloc[500].abs() * 10, check_names=False)
     paid = (free - bt.profit(c, none, cost)).sum()
     pd.testing.assert_series_equal(paid, n.diff().abs().sum() * 5)
+
+
+def test_carry_is_positive_when_the_later_contract_is_cheaper():
+    days = pd.bdate_range("2003-01-01", periods=400)
+    price = 100 + np.random.default_rng(1).normal(0, 1, 400).cumsum()
+    raw = pd.DataFrame({"PRICE": price, "PRICE_CONTRACT": 20050300, "CARRY": price - 1, "CARRY_CONTRACT": 20050600}, index=days)
+    assert bt.carry(raw).iloc[-1] > 0
+    # The same slope read off an earlier, dearer contract has the same sign.
+    earlier = raw.assign(CARRY=price + 1, CARRY_CONTRACT=20041200)
+    assert np.isclose(bt.carry(earlier).iloc[-1], bt.carry(raw).iloc[-1])

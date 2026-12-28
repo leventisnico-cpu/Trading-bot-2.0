@@ -1,4 +1,4 @@
-"""Backtest of the rules in RULES.md. Usage: backtest.py DATA_DIR {is,oos}
+"""Backtest of the rules in RULES.md. Usage: backtest.py DATA_DIR {is,oos} [carry]
 
 DATA_DIR is the `data/futures` folder of pysystemtrade.
 """
@@ -52,9 +52,39 @@ def load(data: Path, end: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame
     return pd.DataFrame(change), pd.DataFrame(roll), pd.DataFrame(cost)
 
 
-def contracts(change: pd.DataFrame, whole: bool = True) -> pd.DataFrame:
+def trend_signal(change: pd.DataFrame) -> pd.DataFrame:
+    return sum(np.sign(change.rolling(n).sum()) for n in (21, 63, 252)) / 3
+
+
+def carry_signal(data: Path, change: pd.DataFrame, end: str) -> pd.DataFrame:
+    """Past year's average carry as a share of volatility (CARRY_RULES.md)."""
+    out = {}
+    for m in change:
+        columns = ["CARRY", "CARRY_CONTRACT", "PRICE", "PRICE_CONTRACT"]
+        raw = pd.read_csv(data / "multiple_prices_csv" / f"{m}.csv", parse_dates=["DATETIME"], index_col="DATETIME")
+        # Both prices must come from the same row.
+        raw = raw[columns].loc[:end].dropna()
+        raw = raw.groupby(raw.index.normalize()).last().reindex(change.index)
+        out[m] = carry(raw)
+    return pd.DataFrame(out)
+
+
+def carry(raw: pd.DataFrame) -> pd.Series:
+    def years(c: pd.Series) -> pd.Series:
+        month = (c // 100).where(c.notna())
+        return month // 100 + (month % 100) / 12
+
+    gap = years(raw["CARRY_CONTRACT"]) - years(raw["PRICE_CONTRACT"])
+    per_year = (raw["PRICE"] - raw["CARRY"]) / gap.where(gap != 0)
+    same = raw["PRICE_CONTRACT"].ffill() == raw["PRICE_CONTRACT"].ffill().shift()
+    moves = raw["PRICE"].ffill().diff().where(same)  # skip the jump on roll days
+    vol = moves.rolling(60, min_periods=40).std() * np.sqrt(YEAR)
+    return (per_year / vol).rolling(YEAR, min_periods=200).mean().clip(-1, 1)
+
+
+def contracts(change: pd.DataFrame, whole: bool = True, signal: pd.DataFrame | None = None) -> pd.DataFrame:
     """Contracts held over each day's change."""
-    signal = sum(np.sign(change.rolling(n).sum()) for n in (21, 63, 252)) / 3
+    signal = trend_signal(change) if signal is None else signal
     vol = change.rolling(60).std() * np.sqrt(YEAR)
     last = change.index.to_series().groupby([change.index.year, change.index.month]).max()
     rows = {}
@@ -62,6 +92,7 @@ def contracts(change: pd.DataFrame, whole: bool = True) -> pd.DataFrame:
         i = change.index.get_loc(day)
         window = change.iloc[max(0, i - YEAR + 1) : i + 1]
         ok = [m for m in change if len(window) == YEAR and window[m].notna().all() and vol[m].iloc[i] > 0]
+        ok = [m for m in ok if np.isfinite(signal[m].iloc[i])]
         if not ok:
             continue
         raw = (signal[ok].iloc[i] / vol[ok].iloc[i]).to_numpy()
@@ -75,9 +106,9 @@ def contracts(change: pd.DataFrame, whole: bool = True) -> pd.DataFrame:
     return n.reindex(change.index).ffill().shift(2).fillna(0.0)
 
 
-def profit(change, roll, cost, whole=True, mult=1.0) -> pd.DataFrame:
+def profit(change, roll, cost, whole=True, mult=1.0, signal=None) -> pd.DataFrame:
     """Daily dollars per market after costs."""
-    n = contracts(change, whole)
+    n = contracts(change, whole, signal)
     traded = (n - n.shift().fillna(0.0)).abs() + 2 * n.abs() * roll
     return n * change.fillna(0.0) - traded * cost.ffill().fillna(0.0) * mult
 
@@ -107,12 +138,16 @@ def sharpe_interval(p: pd.Series, block: int = 21, n: int = 2000) -> tuple[float
 def main() -> None:
     start, end = PERIODS[sys.argv[2]]
     change, roll, cost = load(Path(sys.argv[1]), end)
-    by_market = profit(change, roll, cost).loc[start:end]
+    signal = carry_signal(Path(sys.argv[1]), change, end) if "carry" in sys.argv else None
+    by_market = profit(change, roll, cost, signal=signal).loc[start:end]
     runs = {
         "P": by_market.sum(axis=1),
-        "D1 fractions": profit(change, roll, cost, whole=False).loc[start:end].sum(axis=1),
-        "D2 double cost": profit(change, roll, cost, mult=2).loc[start:end].sum(axis=1),
+        "D2 double cost": profit(change, roll, cost, mult=2, signal=signal).loc[start:end].sum(axis=1),
     }
+    if signal is None:
+        runs["D1 fractions"] = profit(change, roll, cost, whole=False).loc[start:end].sum(axis=1)
+    else:
+        runs["D3 half trend"] = (runs["P"] + profit(change, roll, cost).loc[start:end].sum(axis=1)) / 2
     p = runs["P"]
     print(f"{sys.argv[2]}: {p.index[0].date()} to {p.index[-1].date()}")
     print(pd.DataFrame({k: stats(v) for k, v in runs.items()}).T.round(2).to_string())
