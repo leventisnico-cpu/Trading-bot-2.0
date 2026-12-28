@@ -42,7 +42,7 @@ backtest concluded. Then set `strategy = "package.module:ClassName"` in a copy o
 | Daily loss | `rules.toml` | flat, and no more trades that day, even after a restart |
 | Drawdown | `rules.toml` | kill switch: off only by `reset` with a name |
 | Broken strategy, out-of-order bars, any unexpected error | always on | kill switch |
-| Missing bars | always on | no new trades in that symbol that day |
+| Missing bars, or a day that starts after 09:30 | always on | no new trades in that symbol that day |
 | No news calendar | always on | every trade is refused |
 
 ## Why it cannot trade real money
@@ -69,6 +69,7 @@ A paper account at a broker would be a new `Broker` subclass added to
 
 ## Known limits
 
+- A trade still open when the file ends is closed at the last price, with the reason `data_end`.
 - It replays a file of bars. There is no live price feed yet.
 - Bars hide the order of prices inside them, so fills are pessimistic: stop before
   target, and no target on the entry bar.

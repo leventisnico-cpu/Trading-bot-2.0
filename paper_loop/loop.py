@@ -15,7 +15,7 @@ from trading_desk import book, planner
 from trading_desk.common import NY, Bar, Desk, DeskError, commission, number, parse_ts
 
 from .broker import Broker, EntryOrder, Event, Position, require_simulated
-from .config import Config
+from .config import OPEN, Config
 from .killswitch import KillSwitch
 from .strategy import Signal, Strategy
 
@@ -66,8 +66,7 @@ class PaperLoop:
         history = self._bars.setdefault(symbol, deque(maxlen=HISTORY))
         if (history and bar.ts <= history[-1].ts) or (self._clock and now < self._clock):
             raise DeskError(f"{symbol} bar at {bar.ts.isoformat()} is out of order")
-        gap = bool(history) and self.cfg.tradable(bar.ts) and self.cfg.tradable(history[-1].ts) \
-            and bar.ts.date() == history[-1].ts.date() and bar.ts - history[-1].ts > self.cfg.bar_length
+        gap = self._bars_missing(history[-1] if history else None, bar)
         self._clock = now
         history.append(bar)
         if not self.cfg.tradable(bar.ts):
@@ -92,6 +91,14 @@ class PaperLoop:
         signal = self.strategy.on_bar(symbol, tuple(history))
         if signal is not None:
             self._consider(signal, symbol, bar, now)
+
+    def _bars_missing(self, before: Bar | None, bar: Bar) -> bool:
+        """Regular hours must start at the open and have no holes."""
+        if not self.cfg.tradable(bar.ts):
+            return False
+        if before and before.ts.date() == bar.ts.date() and self.cfg.tradable(before.ts):
+            return bar.ts - before.ts > self.cfg.bar_length
+        return bar.ts.time() > OPEN
 
     # ------------------------------------------------------------ journal
     def _record(self, e: Event) -> None:

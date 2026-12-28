@@ -201,7 +201,7 @@ class SimBroker(Broker):
     def finish(self, last: dict[str, tuple[float, datetime]]) -> list[Event]:
         """The data ran out: close what is left at the last price seen."""
         self._working.clear()
-        return [self._exit(p, last[p.symbol][0], self._closing.get(p.order_id, "halt"), last[p.symbol][1])
+        return [self._exit(p, last[p.symbol][0], self._closing.get(p.order_id, "data_end"), last[p.symbol][1])
                 for p in list(self._positions.values())]
 
 

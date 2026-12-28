@@ -12,7 +12,8 @@ from . import alerts, planner
 from .common import NY, Desk, DeskError, commission, number, parse_ts, session_bucket
 
 # "halt": closed by a safety limit (daily loss, drawdown or kill switch), not by choice.
-EXIT_REASONS = ("target", "stop", "time", "halt", "discretionary")
+# "data_end": a simulated trade still open when the price file ran out.
+EXIT_REASONS = ("target", "stop", "time", "halt", "data_end", "discretionary")
 
 
 def trades(desk: Desk) -> dict[str, dict]:

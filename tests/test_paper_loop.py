@@ -359,6 +359,16 @@ def test_missing_bars_stop_new_trades_for_the_day(desk):
     assert not trades(desk) and "bars are missing" in reasons(desk, "refused")[0]
 
 
+def test_a_day_that_starts_late_gets_no_trades(desk):
+    play(make(desk, {("SPY", 3): signal()}), bars(*[FLAT] * 6, start=START + FIVE))
+    assert not trades(desk) and "bars are missing" in reasons(desk, "refused")[0]
+
+
+def test_trade_left_open_when_the_data_ends_is_not_called_a_halt(desk):
+    play(make(desk, {("SPY", 2): signal()}), bars(*[FLAT] * 5))
+    assert trades(desk)[0]["closed"]["reason"] == "data_end" and not KillSwitch(desk).reason()
+
+
 def test_out_of_order_bars_kill_the_loop(desk):
     loop = make(desk, {})
     a, b = bars(FLAT, FLAT)
