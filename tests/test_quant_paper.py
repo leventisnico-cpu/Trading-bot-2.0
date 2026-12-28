@@ -1,8 +1,9 @@
 """Checks on the practice futures book with made-up prices."""
 
 import importlib.util
+import io
 import json
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import numpy as np
@@ -112,3 +113,19 @@ def test_a_deep_fall_closes_the_book(prices):
     assert state["stopped"]
     book.step(state, prices, pd.Timestamp("2026-12-30"), pd.Timestamp("2026-12-29"))
     assert state["positions"] == {}
+
+
+def test_a_day_is_not_finished_during_its_own_evening_session(monkeypatch):
+    stamps = [datetime(2026, 12, 24, 5, tzinfo=UTC), datetime(2026, 12, 28, 5, tzinfo=UTC)]
+    chart = {
+        "timestamp": [int(s.timestamp()) for s in stamps],
+        "indicators": {"quote": [{"close": [1.0, 2.0]}]},
+    }
+    reply = json.dumps({"chart": {"result": [chart]}}).encode()
+    monkeypatch.setattr(book.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(reply))
+
+    evening = book.fetch("X", datetime(2026, 12, 28, 23, 30, tzinfo=UTC))  # 18:30 New York
+    next_day = book.fetch("X", datetime(2026, 12, 29, 5, 30, tzinfo=UTC))  # 00:30 New York
+
+    assert list(evening) == [1.0]
+    assert list(next_day) == [1.0, 2.0]

@@ -10,4 +10,4 @@ python -m quant_paper.book STATE_DIR --preview  # show today's signals, save not
 
 `STATE_DIR` holds `state.json` (positions), `days.csv` (daily result) and `trades.csv`
 (practice fills). Missed runs are caught up day by day. Prices come from Yahoo Finance
-and are not stored. A day counts as finished from 18:00 New York time.
+and are not stored. A day counts as finished once the next day has begun in New York.

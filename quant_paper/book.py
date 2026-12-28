@@ -48,8 +48,8 @@ def fetch(symbol: str, now: datetime) -> pd.Series:
         day = datetime.fromtimestamp(stamp, UTC).astimezone(NEW_YORK).date()
         if close is not None:
             closes[pd.Timestamp(day)] = float(close)
-    local = now.astimezone(NEW_YORK)
-    last = local.date() if local.hour >= 18 else local.date() - timedelta(days=1)
+    # The source keeps moving a day's close with the evening session, so wait for the next day.
+    last = now.astimezone(NEW_YORK).date() - timedelta(days=1)
     series = pd.Series(closes, dtype=float)
     return series[series.index <= pd.Timestamp(last)] if len(series) else series
 
