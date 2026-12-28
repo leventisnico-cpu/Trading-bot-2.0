@@ -16,6 +16,7 @@ addopts = "-q"
 [tool.setuptools]
 packages = [
     "engine",
+    "quant_paper",
     "mini_prop_os",
     "mini_prop_os.core",
     "mini_prop_os.strategy",
