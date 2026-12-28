@@ -1,0 +1,8 @@
+{
+  "note": "SYNTHETIC. Pairs with synthetic_day.csv; not a real economic calendar.",
+  "verified_from": "2027-01-04T00:00:00-05:00",
+  "verified_through": "2027-01-09T00:00:00-05:00",
+  "events": [
+    {"name": "Example report (synthetic)", "timestamp": "2027-01-05T08:30:00-05:00", "impact": "HIGH", "source": "synthetic"}
+  ]
+}

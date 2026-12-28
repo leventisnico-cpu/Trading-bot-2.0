@@ -176,6 +176,28 @@ MUTATIONS = [
     (DESK + "common.py", "DESK11: daily bars shift a day through UTC conversion",
      "ts=datetime.combine(b.ts.date(), time(), NY)",
      "ts=b.ts.astimezone(NY)"),
+
+    ("paper_loop/broker.py", "LOOP1: a broker that is not the simulator is accepted",
+     "    if type(broker) not in ALLOWED_BROKERS:", "    if False:"),
+    ("paper_loop/broker.py", "LOOP2: target assumed first when a bar touches both levels",
+     "            elif (worst - p.stop) * p.sign <= 0:",
+     "            elif (worst - p.stop) * p.sign <= 0 and (best - p.target) * p.sign < 0:"),
+    ("paper_loop/broker.py", "LOOP3: stops can be loosened",
+     "        if (stop - p.stop) * p.sign < 0:", "        if False:"),
+    ("paper_loop/killswitch.py", "LOOP4: an unreadable KILL file reads as not killed",
+     'return "KILL file present but unreadable"', 'return ""'),
+    ("paper_loop/loop.py", "LOOP5: open losses ignored by the daily loss limit",
+     'day, limit = acct["pnl_today"] + floating,', 'day, limit = acct["pnl_today"],'),
+    ("paper_loop/loop.py", "LOOP6: waiting orders not counted against the limits",
+     "waiting = [o for o in self.broker.working().values() if o.id != ignoring]", "waiting = []"),
+    ("paper_loop/loop.py", "LOOP7: journal and broker allowed to disagree",
+     "        if ours != theirs:", "        if False:"),
+    ("paper_loop/loop.py", "LOOP8: plan judged only at the hoped-for price",
+     "dict(plan, entry=dict(plan[\"entry\"], price=limit))", "plan"),
+    ("paper_loop/loop.py", "LOOP9: trading resumes after the daily loss limit",
+     "        if self._breaker_day == now.date():\n            return", "        if False:\n            return"),
+    ("paper_loop/config.py", "LOOP10: a mode other than simulated is accepted",
+     '    if raw["loop"]["mode"] != "simulated":', "    if False:"),
 ]
 
 

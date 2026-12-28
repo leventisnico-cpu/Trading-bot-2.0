@@ -11,7 +11,8 @@ from datetime import datetime
 from . import alerts, planner
 from .common import NY, Desk, DeskError, commission, number, parse_ts, session_bucket
 
-EXIT_REASONS = ("target", "stop", "time", "discretionary")
+# "halt": closed by a safety limit (daily loss, drawdown or kill switch), not by choice.
+EXIT_REASONS = ("target", "stop", "time", "halt", "discretionary")
 
 
 def trades(desk: Desk) -> dict[str, dict]:
@@ -79,6 +80,11 @@ def open_trade(desk: Desk, *, now: datetime, price: float, shares: float, plan_i
         broken = ["no plan"]
     stop = number(stop, "stop")
     risk = (price - stop) * shares * (1 if direction == "long" else -1)
+    if risk <= 0 and plan_id:
+        # A resting order can fill beyond its stop on a gap. That loss is real
+        # and must be journalled, so measure it against the risk planned.
+        risk = abs(plan["entry"]["price"] - stop) * shares
+        broken.append("filled beyond the stop")
     if risk <= 0:
         raise DeskError("stop is on the wrong side of the fill price; the risk is undefined")
     rec = {
