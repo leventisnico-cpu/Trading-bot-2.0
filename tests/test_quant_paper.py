@@ -104,10 +104,10 @@ def test_missing_close_waits_for_the_next_one(prices):
 
 def test_a_deep_fall_closes_the_book(prices):
     state = book.new_state()
-    state |= {"last_day": "2026-12-28", "peak": 0.0, "profit": -200_000.0}
+    state |= {"last_day": "2026-12-28", "peak": 0.0, "profit": -210_000.0}
     m = MARKETS["GOLD"]
     contract = m.held(date(2026, 12, 29))
-    state["positions"] = {"GOLD": {"n": 1, "contract": contract, "mark": float(prices[m.symbol(contract)].iloc[-1])}}
+    state["positions"] = {"GOLD": {"n": 1, "contract": contract, "mark": float(prices[m.symbol(contract)].loc["2026-12-28"])}}
     book.step(state, prices, pd.Timestamp("2026-12-29"), pd.Timestamp("2026-12-28"))
     assert state["stopped"]
     book.step(state, prices, pd.Timestamp("2026-12-30"), pd.Timestamp("2026-12-29"))
