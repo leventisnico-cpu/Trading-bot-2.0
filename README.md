@@ -15,6 +15,10 @@ allocation the evidence actually supports.
 > challenge bot (forex/indices/metals CFDs on MT5) built to its own spec. Its
 > gates have not been run on real data yet.
 
+> **Claude trading desk:** [`.claude/skills/claude-trading/`](.claude/skills/claude-trading/SKILL.md)
+> is a skill for planning, replaying, alerting on and journalling ETF trades.
+> It enforces 12 checks per plan and cannot place orders. Type `/claude-trading`.
+
 | | |
 |---|---|
 | `docs/PHASE_0-2_REPORT.md` | Asset class derived from capital ($100/wk, Canada), venue research, strategy evidence |
