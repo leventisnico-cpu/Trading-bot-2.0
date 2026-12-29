@@ -53,38 +53,31 @@ def test_a_session_counts_only_after_the_close():
     assert credit.last_close(dt.datetime(2026, 12, 30, 17, 52)) == "2026-12-30"
 
 
-def crypto(tmp_path, daily):
+def team(tmp_path, daily):
     e, rows, day = 1e5, [], dt.date(2026, 12, 30)
     for i, r in enumerate(daily):
         e *= 1 + r
         rows.append({"day": day + dt.timedelta(days=i), "equity": e, "always_long_equity": 1e5})
-    (tmp_path / "crypto-trend").mkdir()
-    with (tmp_path / "crypto-trend" / "days.csv").open("w", newline="") as f:
+    (tmp_path / "team").mkdir()
+    with (tmp_path / "team" / "days.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, rows[0])
         w.writeheader()
         w.writerows(rows)
-    return review.account("Crypto trend", tmp_path, rows[-1]["day"])
+    return review.account("Desk team", tmp_path, rows[-1]["day"])
 
 
 LOSER = [-0.002, 0.001]     # t near -2.6 after 60 days
 
 
 def test_a_short_losing_run_does_not_fire(tmp_path):
-    assert crypto(tmp_path, LOSER * 25)["verdict"] == "KEEP"
+    assert team(tmp_path, LOSER * 25)["verdict"] == "KEEP"
 
 
 def test_a_long_reliable_loser_is_fired(tmp_path):
-    got = crypto(tmp_path, LOSER * 40)
+    got = team(tmp_path, LOSER * 40)
     assert (got["verdict"], got["why"]) == ("FIRE", "reliable live loser")
 
 
 def test_the_loss_limit_fires_at_once(tmp_path):
-    got = crypto(tmp_path, [-0.06, -0.06])
+    got = team(tmp_path, [-0.06, -0.06])
     assert got["verdict"] == "FIRE" and not got["funded_account_survives"]
-
-
-def test_tjr_is_never_fired_without_nico(tmp_path):
-    (tmp_path / "tjr-paper").mkdir()
-    lines = ["2026-12-30,%s" % r for r in [-1, -0.5] * 25]
-    (tmp_path / review.TJR).write_text("date,result_r\n" + "\n".join(lines) + "\n")
-    assert review.tjr(tmp_path, dt.date(2026, 12, 30))["verdict"] == "ASK NICO TO FIRE"

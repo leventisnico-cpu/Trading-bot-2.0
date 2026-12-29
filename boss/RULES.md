@@ -7,6 +7,16 @@ with a better one, and keep trading on practice money until the system can go li
 These rules may not be changed because of how a bot is doing. "t" is the average result divided
 by its uncertainty: near 0 is luck, below -2.5 is a reliable loser.
 
+## Only the ten-agent team, from the evening of 2026-12-29
+
+**This replaces the line-up and the hiring below.** Nico wants one team of ten specialists trading only SPY and
+Bitcoin, not separate bots. TJR, futures, crypto trend and the credit warning were switched off on Nico's word, not for
+their results. They are not to be restarted or replaced, and the Hire rules are no longer used.
+
+The team trades one practice account (`team/RULES.md`). This review judges that account as a whole, with
+Fire rules 2 and 3 and the four go-live points. Its agents are fired and replaced by the team's own rules.
+The team has not passed its past test, so it needs go-live point 1 on new prices.
+
 ## Fire
 
 A bot is fired when any of these is true:
@@ -78,9 +88,3 @@ the stock market earns, so adding it would double one bet.
 `credit_book.py`, $100,000 of practice money, first trading day 2026-12-30. Rules exactly as idea B in
 `research/lessons/RULES.md`: SPY or cash, traded at the next open, 0.05% cost. Stops for good at a 10% fall.
 Judged once, after 24 months: a profit, a worst fall under 10%, and ahead of always holding the same size.
-
-## The desk team
-
-From 2026-12-29 the ten desk agents also trade one shared practice account (`team/RULES.md`). It failed its
-past test, so it needs go-live point 1 on new prices. The weekly review judges the account as a whole;
-the agents inside it are fired and replaced by the team's own rules, not by these.
