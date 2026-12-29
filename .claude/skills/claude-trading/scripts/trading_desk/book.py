@@ -9,7 +9,7 @@ import statistics
 from datetime import datetime
 
 from . import alerts, planner
-from .common import NY, Desk, DeskError, commission, number, parse_ts, session_bucket
+from .common import NY, Desk, DeskError, commission, number, parse_ts, rules_for, session_bucket
 
 EXIT_REASONS = ("target", "stop", "time", "discretionary")
 
@@ -109,7 +109,8 @@ def close_trade(desk: Desk, trade_id: str, *, now: datetime, price: float, reaso
     if now < parse_ts(t["ts"]):
         raise DeskError("the exit is earlier than the entry")
     if fees is None:
-        fees = 2 * commission(rules, t["shares"])
+        own = rules_for(rules, t["symbol"])
+        fees = commission(own, t["shares"], t["price"]) + commission(own, t["shares"], price)
     elif fees < 0:
         raise DeskError("fees cannot be negative")
     sign = 1 if t["direction"] == "long" else -1

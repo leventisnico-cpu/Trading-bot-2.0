@@ -125,7 +125,7 @@ def validate_rules(rules: dict) -> None:
                 if isinstance(value, bool) or not isinstance(value, (int, float)) \
                         or not math.isfinite(value) or value < 0:
                     raise DeskError(f"[{section}] {key} must be a number >= 0")
-                may_be_zero = section in ("costs", "news") or key == "equity"
+                may_be_zero = section in ("costs", "coins", "news") and key != "share_step" or key == "equity"
                 if value == 0 and not may_be_zero:
                     raise DeskError(f"[{section}] {key} must be greater than 0")
             elif not isinstance(value, type(sample)):
@@ -155,9 +155,27 @@ def load_json(path: str | Path):
 
 
 # ---------------------------------------------------------------- costs
-def commission(rules: dict, shares: float) -> float:
+def is_coin(symbol) -> bool:
+    """Coins trade day and night, in fractions, and their day ends at midnight UTC."""
+    return str(symbol).upper().endswith("-USD")
+
+
+def rules_for(rules: dict, symbol) -> dict:
+    """The rules with the coin size step and costs in place when the symbol is a coin."""
+    if not is_coin(symbol):
+        return rules
+    costs = dict(rules["coins"])
+    step = costs.pop("share_step")
+    return {**rules, "account": {**rules["account"], "share_step": step}, "costs": costs}
+
+
+def commission(rules: dict, shares: float, price: float) -> float:
+    """One order. Use rules_for() first."""
     c = rules["costs"]
-    return max(c["commission_min"], c["commission_per_share"] * shares) if shares else 0.0
+    if not shares:
+        return 0.0
+    return max(c["commission_min"], c["commission_per_share"] * shares) \
+        + c.get("commission_bps", 0.0) / 1e4 * shares * price
 
 
 def slip_fraction(rules: dict) -> float:
@@ -167,7 +185,7 @@ def slip_fraction(rules: dict) -> float:
 
 
 def round_trip_cost(rules: dict, shares: float, price: float) -> float:
-    return 2 * (commission(rules, shares) + slip_fraction(rules) * shares * price)
+    return 2 * (commission(rules, shares, price) + slip_fraction(rules) * shares * price)
 
 
 # ---------------------------------------------------------------- bars

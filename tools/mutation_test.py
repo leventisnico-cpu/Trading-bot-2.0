@@ -138,8 +138,8 @@ MUTATIONS = [
      "        if False:"),
 
     (DESK + "planner.py", "DESK2: sizing ignores costs",
-     "    per_share = abs(entry - stop) + 2 * slip_fraction(rules) * entry",
-     "    per_share = abs(entry - stop)"),
+     "shares * abs(entry - stop) + round_trip_cost(rules, shares, entry) > budget",
+     "shares * abs(entry - stop) > budget"),
 
     (DESK + "planner.py", "DESK3: daily loss limit not enforced",
      "        if acct[\"pnl_today\"] <= -acct[\"day_start_equity\"]",
@@ -182,12 +182,20 @@ MUTATIONS = [
      "    bad = []"),
 
     (DESK + "relay.py", "desk: size not cut when the price is worse than planned",
-     'shares = min(plan["shares"], planner.max_shares(rules, acct["equity"], price, plan["stop"], acct["open_risk"]))',
+     'shares = min(plan["shares"], planner.max_shares(rules_for(rules, plan["symbol"]), acct["equity"], price,\n                                                   plan["stop"], acct["open_risk"]))',
      'shares = plan["shares"]'),
 
     (DESK + "feed.py", "desk: today's unfinished bar enters the history",
      "        if day > today or (day == today and not finished):",
      "        if day > today:"),
+
+    (DESK + "feed.py", "desk: Bitcoin's unfinished day enters the history",
+     "    zone = timezone.utc if coin else NY",
+     "    zone = NY"),
+
+    (DESK + "planner.py", "desk: Bitcoin sized and costed as if it were a share",
+     '    rules = rules_for(rules, plan.get("symbol"))\n',
+     ""),
 ]
 
 

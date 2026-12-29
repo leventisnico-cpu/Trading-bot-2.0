@@ -126,7 +126,7 @@ indicator("Desk plan {saved['id']}", overlay = true)
 entry = {p['entry']['price']}
 stopLevel = {p['stop']}
 target = {p['target']}
-rightChart = syminfo.ticker == "{p['symbol']}"
+rightChart = syminfo.ticker == "{p['symbol'].replace('-', '')}"
 plot(rightChart ? entry : na, "Entry", color.blue)
 plot(rightChart ? stopLevel : na, "Stop", color.red)
 plot(rightChart ? target : na, "Target", color.green)

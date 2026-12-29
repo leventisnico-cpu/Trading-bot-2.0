@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from . import alerts, board, book, planner, replay
-from .common import Desk, DeskError, parse_ts
+from .common import Desk, DeskError, parse_ts, rules_for
 
 CAUSE_LABELS = ("Confirmed", "Plausible", "Unexplained")
 
@@ -187,7 +187,8 @@ def _check_again(desk, m, now):
     plan, rules = planner.load_plan(desk, m["ref"])["plan"], desk.rules()
     acct, price = book.account(desk, rules, now), m["data"]["price"]
     # A price past the entry risks more per share, so the size may shrink, never grow.
-    shares = min(plan["shares"], planner.max_shares(rules, acct["equity"], price, plan["stop"], acct["open_risk"]))
+    shares = min(plan["shares"], planner.max_shares(rules_for(rules, plan["symbol"]), acct["equity"], price,
+                                                   plan["stop"], acct["open_risk"]))
     plan = dict(plan, entry=dict(plan["entry"], price=price), shares=shares)
     res = planner.evaluate(plan, rules, acct, planner.load_calendar(desk), now)
     bad = [c["check"] for c in res["checks"] if not c["ok"]]
