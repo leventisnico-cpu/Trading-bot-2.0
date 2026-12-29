@@ -21,7 +21,7 @@ SEATS = Path(__file__).parent / "seats.json"
 
 
 def account(bars, history, without=None, always=False):
-    """Every stretch between two changes of agents, joined. Holdings carry over."""
+    """Every stretch between two changes of agents, joined. Holdings, stops and waiting times carry over."""
     daily, fills, carry, got = [], [], {}, None
     for i, h in enumerate(history):
         start = pd.Timestamp(h["from"])
@@ -31,7 +31,7 @@ def account(bars, history, without=None, always=False):
         got = team.run(part, seats, start, always, carry)
         daily.append(got["daily"])
         fills += got["fills"]
-        carry = got["holding"]
+        carry = got["state"]
     d = pd.concat(daily)
     return {**got, "daily": d.groupby(d.index).sum(), "fills": fills, "segments": len(history)}
 

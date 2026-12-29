@@ -57,8 +57,9 @@ def refresh(folder, now):
         span = "730d" if have is None else "60d"
         new = finished(m, fetch(m, span), now)
         if have is not None:
-            if new.index[0] > have.index[-1] + pd.Timedelta(days=5):
-                raise SystemExit("STOPPED: gap in %s prices after %s" % (m, have.index[-1]))
             new = new[new.index > have.index[-1]]
+            joined = have.index[-1:].append(new.index).to_series()
+            if (joined.diff() > pd.Timedelta(days=5)).any():
+                raise SystemExit("STOPPED: gap in %s prices after %s" % (m, have.index[-1]))
         new.to_csv(folder / (m + ".csv"), mode="w" if have is None else "a", header=have is None)
     return load(folder)

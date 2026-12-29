@@ -52,7 +52,7 @@ def test_profit_is_holding_times_move_less_cost():
     idx = pd.date_range("2025-01-01", periods=600, freq="h", tz="UTC")
     c = 100 + np.sin(np.arange(600))
     b = pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": 1.0}, idx)
-    pos, pnl, fills, _ = team.trade("BTC-USD", b, np.ones(600), np.full(600, 3), {**team.FULL, "alerts": 0, "planner": 0}, idx[500])
+    pos, pnl, fills, *_ = team.trade("BTC-USD", b, np.ones(600), np.full(600, 3), {**team.FULL, "alerts": 0, "planner": 0}, idx[500])
     assert [f[0] for f in fills] == [idx[500]]
     assert pnl.sum() == pytest.approx(team.CAP * (sum(c[501:] / c[500:-1] - 1) - 0.002))
 
@@ -82,8 +82,8 @@ def test_a_change_of_agents_keeps_the_holdings_and_the_record(bars):
     same = [{"from": str(START), "seats": team.FULL}, {"from": str(change), "seats": team.FULL}]
     one, two = live.account(bars, same[:1]), live.account(bars, same)
     assert two["segments"] == 2
-    before = str(change.date())
-    assert two["daily"][:before].iloc[:-1].equals(one["daily"][:before].iloc[:-1])
+    assert two["fills"] == one["fills"]              # the same agents again: stops and waits must carry over
+    assert np.allclose(two["daily"], one["daily"])
     sizes = {m: sum(f[2] for f in two["fills"] if f[1] == m) for m in team.MARKETS}
     assert all(sizes[m] == pytest.approx(two["holding"][m]) for m in team.MARKETS)
 
@@ -96,3 +96,17 @@ def test_the_account_stops_at_its_limit_and_records_are_not_rewritten(tmp_path):
     assert (tmp_path / "days.csv").read_text().count("day,") == 1
     changed = [{**rows[0], "equity": 5.0}] + rows[1:]
     assert live.append(tmp_path / "days.csv", changed).startswith("STOPPED")
+
+
+def test_missing_hours_after_the_stored_ones_stop_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(team, "MARKETS", ("BTC-USD",))
+    hours = pd.date_range("2025-06-01", periods=480, freq="h", tz="UTC")
+    raw = lambda t: {"timestamp": [int(x.timestamp()) for x in t], "indicators": {"quote": [{k: [1.0] * len(t) for k in store.COLUMNS}]}}
+    now = pd.Timestamp("2025-07-01", tz="UTC")
+    monkeypatch.setattr(store, "fetch", lambda *_: raw(hours[:100]))
+    store.refresh(tmp_path, now)
+    monkeypatch.setattr(store, "fetch", lambda *_: raw(hours[:100].append(hours[300:])))
+    with pytest.raises(SystemExit, match="gap"):
+        store.refresh(tmp_path, now)
+    monkeypatch.setattr(store, "fetch", lambda *_: raw(hours))
+    assert len(store.refresh(tmp_path, now)["BTC-USD"]) == 480

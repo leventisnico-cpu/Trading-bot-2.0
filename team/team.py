@@ -141,15 +141,17 @@ def fed_window(idx):
     return out
 
 
-def trade(m, b, score, count, seats, start, always=False, carry=0.0):
-    """One market. Decided when an hour ends, filled at the next opening price. Holds `carry` when `start` comes."""
+def trade(m, b, score, count, seats, start, always=False, carry=None):
+    """One market. Decided when an hour ends, filled at the next opening price. `carry` is the state left by the agents before `start`:
+    holding, best close since entry, hour until which entries are blocked, hour of entry."""
     n = per_day(m)
     o, c = b["open"].to_numpy(), b["close"].to_numpy()
     vol = np.log(b["close"]).diff().rolling(20 * n).std().to_numpy() * n ** 0.5      # one normal day
     fed = fed_window(bar_end(m, b.index))
     first = b.index.searchsorted(start)
     pos, pnl, fills = np.zeros(len(b)), np.zeros(len(b)), []
-    now, best, blocked, order, since = carry, 0.0, -1, None, first
+    order = None
+    now, best, blocked, since = state = carry or (0.0, 0.0, -1, first)
     enter, leave, least = PATIENT if seats["planner"] == 3 else (ENTER, LEAVE, 0)
     for i in range(max(first - 1, 0), len(b)):
         if i >= first:
@@ -160,6 +162,7 @@ def trade(m, b, score, count, seats, start, always=False, carry=0.0):
                 now, best, since = order[0], o[i], i
             pnl[i] += now * (c[i] / o[i] - 1)
             pos[i] = now
+        state = now, best, blocked, since            # before deciding: a new line-up decides this hour again
         order = None                                 # what the team decides with this hour finished
         if np.isnan(vol[i]) or not vol[i]:
             continue
@@ -182,14 +185,14 @@ def trade(m, b, score, count, seats, start, always=False, carry=0.0):
                 if seats["planner"] == 2:
                     size *= min(1.0, s)
                 order = (size, "team score %.2f" % s)
-    return pos, pnl, fills, order
+    return pos, pnl, fills, order, state
 
 
 def run(bars, seats, start, always=False, carry=None):
     """The shared account from `start`: daily returns, fills, open orders, holdings, votes and weights."""
     ballots = votes(bars, seats)
     weight = say(bars, ballots, seats["journal"])
-    daily, fills, orders, holding, scores = [], [], {}, {}, {}
+    daily, fills, orders, holding, scores, state = [], [], {}, {}, {}, {}
     for m, b in bars.items():
         v = ballots[m].to_numpy()
         w = np.ones_like(v)
@@ -199,15 +202,15 @@ def run(bars, seats, start, always=False, carry=None):
         total = (w * (v != 0)).sum(axis=1)
         score = np.divide((w * v).sum(axis=1), total, out=np.zeros(len(v)), where=total > 0)
         count = ((v != 0) & (w > 0)).sum(axis=1)
-        pos, pnl, f, order = trade(m, b, score, count, seats, start, always, (carry or {}).get(m, 0.0))
+        pos, pnl, f, order, state[m] = trade(m, b, score, count, seats, start, always, (carry or {}).get(m))
         s = pd.Series(pnl, b.index)[start:]
         daily.append(s.groupby(s.index.normalize()).sum().rename(m))
         fills += f
         if order:
             orders[m] = order
-        holding[m], scores[m] = pos[-1], score[-1]
+        holding[m], scores[m] = state[m][0], score[-1]
     d = pd.concat(daily, axis=1, sort=True).fillna(0)
-    return {"daily": d.sum(axis=1), "by_market": d, "fills": sorted(fills), "orders": orders, "holding": holding,
+    return {"daily": d.sum(axis=1), "by_market": d, "fills": sorted(fills), "orders": orders, "holding": holding, "state": state,
             "scores": scores, "votes": {m: ballots[m].iloc[-1] for m in bars}, "weights": weight}
 
 
