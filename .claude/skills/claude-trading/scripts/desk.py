@@ -137,8 +137,7 @@ def find_moves(desk, bars, symbol, now, top, last):
             if cal else []
         if names:
             m["scheduled"] = names
-    if symbol:
-        relay.tell_movers(desk, symbol, moves, now)
+    relay.tell_movers(desk, symbol, moves, now)
     return moves
 
 
@@ -146,7 +145,9 @@ def cmd_movers(desk, a, now):
     if a.causes:
         show([board.line(m) for m in relay.tell_causes(desk, load_json(a.causes), now)])
         return
-    symbol = a.symbol.upper() if a.symbol else None
+    if not a.symbol:
+        raise DeskError("movers needs --symbol, so the research agent knows what moved")
+    symbol = a.symbol.upper()
     show(find_moves(desk, bars_for(desk, a.bars, symbol), symbol, now, a.top, a.last))
 
 

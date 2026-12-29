@@ -28,7 +28,7 @@ shared folder with a desk already in it, use that one with `--home`; never start
 | 2 | Alerts instead of chart-watching | `alert from-plan / add / check / pine` | trading.md |
 | 3 | "Would this have worked?" | `replay --bars CSV ...` | [replay.md](references/replay.md) |
 | 4 | The week ahead | `calendar set FILE`, `calendar week` | [research.md](references/research.md) |
-| 5 | Why the market moved | `movers --bars CSV`, then research causes | research.md |
+| 5 | Why the market moved | `movers --symbol SPY`, then research causes | research.md |
 | 6 | A morning note | `brief`, then research | research.md |
 | 7 | What is moving pre-market | `scan --quotes FILE` | research.md |
 | 8 | What is working | `stats` | trading.md |

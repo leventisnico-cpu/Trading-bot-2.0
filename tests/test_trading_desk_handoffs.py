@@ -164,6 +164,14 @@ def test_big_move_stays_open_until_someone_finds_the_cause(desk, go):  # noqa: F
     assert not open_to(desk, "research", "big_move")
 
 
+def test_movers_without_a_symbol_is_refused_not_silently_kept_from_research(desk, go, tmp_path):  # noqa: F811
+    save_bars(desk, "SPY", [100 * (1.001 if i % 2 else 1) for i in range(80)] + [105])
+    path = desk.path("bars", "SPY.csv")
+    go("movers", "--bars", path, "--last", 1, code=2)
+    go("movers", "--bars", path, "--symbol", "spy", "--last", 1)
+    assert open_to(desk, "research", "big_move")[0]["symbol"] == "SPY"
+
+
 @pytest.mark.parametrize("bad", [
     {"label": "Certain"}, {"url": ""}, {"label": "Confirmed"}, {"news_time": iso(days=1)},
     {"news_time": "2027-01-03T10:00:00-05:00", "move_began": "2027-01-03T09:35:00-05:00"},
