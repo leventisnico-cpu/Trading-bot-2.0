@@ -198,7 +198,7 @@ def run(bars, seats, start, always=False):
         if order:
             orders[m] = order
         holding[m], scores[m] = pos[-1], score[-1]
-    d = pd.concat(daily, axis=1).fillna(0)
+    d = pd.concat(daily, axis=1, sort=True).fillna(0)
     return {"daily": d.sum(axis=1), "by_market": d, "fills": sorted(fills), "orders": orders, "holding": holding,
             "scores": scores, "votes": {m: ballots[m].iloc[-1] for m in bars}, "weights": weight}
 
