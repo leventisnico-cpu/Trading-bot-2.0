@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "team"))
+import live  # noqa: E402
 import store  # noqa: E402
 import team  # noqa: E402
 
@@ -31,7 +32,7 @@ def bars():
 
 @pytest.mark.parametrize("version", [1, 2, 3])
 def test_later_prices_never_change_earlier_trades(bars, version):
-    seats = dict.fromkeys(team.AGENTS, version)
+    seats = {**dict.fromkeys(team.AGENTS, version), "calendar": min(version, 2)}
     full = team.run(bars, seats, START)
     assert len(full["fills"]) > 10
     for cut in (pd.Timestamp("2025-07-01 17:00", tz="UTC"), pd.Timestamp("2025-07-10 03:00", tz="UTC")):
@@ -74,3 +75,24 @@ def test_unfinished_hours_are_left_out():
     now = pd.Timestamp("2025-06-02 20:05", tz="UTC")
     assert list(store.finished("SPY", raw, now)) and len(store.finished("SPY", raw, now)) == 1
     assert len(store.finished("SPY", raw, now + pd.Timedelta(minutes=5))) == 2
+
+
+def test_a_change_of_agents_keeps_the_holdings_and_the_record(bars):
+    change = pd.Timestamp("2025-07-01 15:00", tz="UTC")
+    same = [{"from": str(START), "seats": team.FULL}, {"from": str(change), "seats": team.FULL}]
+    one, two = live.account(bars, same[:1]), live.account(bars, same)
+    assert two["segments"] == 2
+    before = str(change.date())
+    assert two["daily"][:before].iloc[:-1].equals(one["daily"][:before].iloc[:-1])
+    sizes = {m: sum(f[2] for f in two["fills"] if f[1] == m) for m in team.MARKETS}
+    assert all(sizes[m] == pytest.approx(two["holding"][m]) for m in team.MARKETS)
+
+
+def test_the_account_stops_at_its_limit_and_records_are_not_rewritten(tmp_path):
+    d = pd.Series([0.01, -0.06, -0.06, 0.5], pd.date_range("2027-01-01", periods=4, tz="UTC"))
+    rows = live.rows(d, d)
+    assert len(rows) == 3 and rows[-1]["fall_pct"] >= 10
+    assert live.append(tmp_path / "days.csv", rows[:2]) == "" and live.append(tmp_path / "days.csv", rows) == ""
+    assert (tmp_path / "days.csv").read_text().count("day,") == 1
+    changed = [{**rows[0], "equity": 5.0}] + rows[1:]
+    assert live.append(tmp_path / "days.csv", changed).startswith("STOPPED")

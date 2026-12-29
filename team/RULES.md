@@ -43,7 +43,8 @@ Checked weekly, on new prices only. Each agent has a shadow: the same team witho
 - An agent is fired when the team is reliably better without it: t of -2 or lower on the daily
   difference, after 40 days. Its substitute takes over from the next hour; if that is used up, a new part
   is written down before it is tried, at most one per seat each week.
-- One bad week fires nobody.
+- One bad week fires nobody. Simulated over two years, this fires an agent that makes no difference about 15% of the time,
+  and catches a steady heavy drag (Sharpe -2) about 90% of the time.
 - The account stops for good at a 10% fall, the limit of a funded account.
 
 ## Going live
@@ -89,3 +90,15 @@ They answer the plain fault of both teams: 330 to 450 orders a year, each paying
 | Time machine | Checks whether weekly moves carried on or turned around over the last 120 days, and votes for that |
 | Planner | Buys at +0.5 or more, sells at -0.2 or less, holds at least 5 days. Size as the first planner |
 | Alerts | A wide emergency stop: 5 normal days below the best close |
+
+Run once on the used years after that, for the record: 2025 +4.9% (fall 7.0%), 2026 -5.1% (fall 8.5%, holding -8.4%).
+Costs fell from 6.4% to 1.8% of the account in 2026. Still a losing year, and nothing here is proof.
+
+## Practice account
+
+`live.py`, $100,000, first hour 2026-12-29 23:00 UTC, records in `team/` of the project files. Run three times
+a day; missed hours are worked out later from the same rules. TJR, futures, crypto trend and the credit warning keep
+their own accounts, and this account has no share in the risk office until it has earned one.
+
+Known gaps: prices are Yahoo's, fund dividends are not counted, cash earns nothing, and orders are assumed
+to fill at the opening price of the hour plus the cost above.

@@ -141,15 +141,15 @@ def fed_window(idx):
     return out
 
 
-def trade(m, b, score, count, seats, start, always=False):
-    """One market. Decided when an hour ends, filled at the next opening price. Flat before `start`."""
+def trade(m, b, score, count, seats, start, always=False, carry=0.0):
+    """One market. Decided when an hour ends, filled at the next opening price. Holds `carry` when `start` comes."""
     n = per_day(m)
     o, c = b["open"].to_numpy(), b["close"].to_numpy()
     vol = np.log(b["close"]).diff().rolling(20 * n).std().to_numpy() * n ** 0.5      # one normal day
     fed = fed_window(bar_end(m, b.index))
     first = b.index.searchsorted(start)
     pos, pnl, fills = np.zeros(len(b)), np.zeros(len(b)), []
-    now, best, blocked, order, since = 0.0, 0.0, -1, None, 0
+    now, best, blocked, order, since = carry, 0.0, -1, None, first
     enter, leave, least = PATIENT if seats["planner"] == 3 else (ENTER, LEAVE, 0)
     for i in range(max(first - 1, 0), len(b)):
         if i >= first:
@@ -185,7 +185,7 @@ def trade(m, b, score, count, seats, start, always=False):
     return pos, pnl, fills, order
 
 
-def run(bars, seats, start, always=False):
+def run(bars, seats, start, always=False, carry=None):
     """The shared account from `start`: daily returns, fills, open orders, holdings, votes and weights."""
     ballots = votes(bars, seats)
     weight = say(bars, ballots, seats["journal"])
@@ -199,7 +199,7 @@ def run(bars, seats, start, always=False):
         total = (w * (v != 0)).sum(axis=1)
         score = np.divide((w * v).sum(axis=1), total, out=np.zeros(len(v)), where=total > 0)
         count = ((v != 0) & (w > 0)).sum(axis=1)
-        pos, pnl, f, order = trade(m, b, score, count, seats, start, always)
+        pos, pnl, f, order = trade(m, b, score, count, seats, start, always, (carry or {}).get(m, 0.0))
         s = pd.Series(pnl, b.index)[start:]
         daily.append(s.groupby(s.index.normalize()).sum().rename(m))
         fills += f
