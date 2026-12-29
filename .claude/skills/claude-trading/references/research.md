@@ -34,7 +34,7 @@ result; use `--days 21` for a two-week hold.
 
 ## 5. Why it moved
 
-1. `movers --bars CSV --last 5` for size and `times_normal`. Below 1 is noise: say
+1. `movers --symbol SPY --last 5` (add `--bars CSV` for prices `fetch` does not have) for size and `times_normal`. Below 1 is noise: say
    there is nothing to explain.
 2. Find reporting from that day and the time of each candidate cause.
 3. Label each one: **Confirmed** (the move began within minutes of the news and
@@ -44,9 +44,15 @@ result; use `--days 21` for a two-week hold.
 Do not give causes percentage shares; nobody can measure those. An explanation of
 yesterday is not a forecast.
 
+4. Send it on with `movers --causes FILE`, a list of
+   `{"symbol": "SPY", "date": "2026-12-28", "cause": "...", "label": "Plausible", "url": "https://...",
+   "news_time": "...", "move_began": "..."}`. The two times are required for Confirmed. A cause later
+   than the move is refused. This closes the open question on the board.
+
 ## 6. Morning note
 
-Run `brief`, then `scan`, then research. One screen, in this order:
+Run `cycle`, then research. `from_other_agents` in the brief is what the calendar, scanner,
+movers, big money and analytics reported. One screen, in this order:
 
 ```
 KEY EVENT: <name, time ET>  (or "none in the verified calendar")
@@ -56,13 +62,17 @@ PLAN: what would have to happen for a trade, or "no trade"
 NOT VERIFIED: anything missing or stale
 ```
 
+Then send the facts to the planner with `note FILE`:
+`{"key_event": "...", "bullets": [{"text": "...", "url": "https://...", "asof": "ISO time"}], "not_verified": "..."}`.
+A bullet without a source is refused.
+
 It ends with conditions, not predictions. Offer to schedule it; do not schedule unasked.
 
 ## 7. Pre-market scan
 
-Fetch quotes for the watchlist in the format `alert check` uses, with the previous
-regular-session close. `scan --quotes q.json --bars SPY=spy.csv` ranks gaps and
-compares each with that ETF's usual daily move. "Ordinary noise" is the usual answer.
+`fetch`, then `scan`, ranks gaps and compares each with that ETF's usual daily move. If Yahoo is
+unreachable, pass quotes in the format `alert check` uses, with the previous regular-session close:
+`scan --quotes q.json --bars SPY=spy.csv`. An unusual gap goes to the movers agent to be explained. "Ordinary noise" is the usual answer.
 A gap is something to look at, not a reason to trade. Pre-market volume is thin
 and spreads are wide.
 
