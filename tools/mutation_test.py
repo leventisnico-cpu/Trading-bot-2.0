@@ -176,6 +176,18 @@ MUTATIONS = [
     (DESK + "common.py", "DESK11: daily bars shift a day through UTC conversion",
      "ts=datetime.combine(b.ts.date(), time(), NY)",
      "ts=b.ts.astimezone(NY)"),
+
+    (DESK + "relay.py", "desk: entry price hit without judging the plan again",
+     '    bad = [c["check"] for c in res["checks"] if not c["ok"]]',
+     "    bad = []"),
+
+    (DESK + "relay.py", "desk: size not cut when the price is worse than planned",
+     'shares = min(plan["shares"], planner.max_shares(rules, acct["equity"], price, plan["stop"], acct["open_risk"]))',
+     'shares = plan["shares"]'),
+
+    (DESK + "feed.py", "desk: today's unfinished bar enters the history",
+     "        if day > today or (day == today and not finished):",
+     "        if day > today:"),
 ]
 
 

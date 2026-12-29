@@ -174,7 +174,7 @@ def run_logged(desk: Desk, bars: Bars, now: datetime, **kw) -> dict:
     result = run(bars, rules=desk.rules(), trials=len(seen | {key}), **kw)
     desk.append("replays", {"key": key, "ts": now.isoformat(),
                             **{k: v for k, v in result.items() if k != "last_trades"}})
-    return result
+    return dict(result, key=key)
 
 
 def plan_params(plan: dict, now: datetime) -> dict:

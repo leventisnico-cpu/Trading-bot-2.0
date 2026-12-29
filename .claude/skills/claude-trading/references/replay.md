@@ -9,7 +9,8 @@ Replay with explicit numbers first, then `plan` picks up the result as its evide
 `--plan` works too, but needs `plan` run again afterwards. Its time limit counts weekdays,
 including holidays.
 
-**Prices.** A CSV with timestamp, open, high, low, close, oldest first. Use as much
+**Prices.** A CSV with timestamp, open, high, low, close, oldest first. `fetch` saves Yahoo's
+full daily history for the watchlist, and `replay` uses it when `--bars` is left out. Use as much
 history as the source gives; 60 days cannot settle anything. If an Astral
 connector is available, `astral_price_get` with `delivery="download"` works: save
 the file and check its sha256. Close-only files run but can never pass.

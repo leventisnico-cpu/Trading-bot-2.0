@@ -224,9 +224,11 @@ def evaluate(plan: dict, rules: dict, acct: dict, cal: dict | None, now: datetim
     return {"verdict": "PAPER-GO" if all(c["ok"] for c in checks) else "NO-GO", "checks": checks, "plan": plan}
 
 
-def save_plan(desk: Desk, plan: dict, now: datetime, account_state: dict, evidence: str) -> dict:
+def save_plan(desk: Desk, plan: dict, now: datetime, account_state: dict, evidence: str,
+              context: list[dict] | None = None) -> dict:
     result = evaluate(plan, desk.rules(), account_state, load_calendar(desk), now)
     result["evidence"] = evidence
+    result["context"] = context or []     # what other agents said; never part of the verdict
     body = json.dumps(result["plan"], sort_keys=True) + now.isoformat()
     result["id"] = f"P{now:%Y%m%d}-{hashlib.sha256(body.encode()).hexdigest()[:6]}"
     result["created"] = now.isoformat()
