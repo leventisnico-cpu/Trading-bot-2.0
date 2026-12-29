@@ -53,7 +53,7 @@ def account(weight, px, cost, next_open=False):
         return (w.shift() * day).sum(axis=1) - traded.shift().sum(axis=1).fillna(0.0) * cost
     night = (px["open"] / px["close"].shift() - 1).fillna(0.0)
     day = (px["close"] / px["open"] - 1).fillna(0.0)
-    return (w.shift(2) * night + w.shift() * day).sum(axis=1) - traded.shift().sum(axis=1).fillna(0.0) * cost
+    return (w.shift(2, fill_value=0.0) * night + w.shift(fill_value=0.0) * day).sum(axis=1) - traded.shift().sum(axis=1).fillna(0.0) * cost
 
 
 def weak_close(px, risk, cap):

@@ -50,3 +50,21 @@ between worthless rules set to 1 / years). A pass without that is "promising" an
 **When to stop.** With 54 trials the luck bar needs a yearly Sharpe of about 4 / square root of years:
 0.8 over 26 years, 1.1 over 14. If none of the three is proven, more searching over the same
 prices raises that bar further, and I will say so instead of trying a fourth.
+
+## Results, 2026-12-29
+
+| Rule | Stage | Sharpe | A year | Worst fall | Beyond the comparison | At the next open | Verdict |
+|---|---|---|---|---|---|---|---|
+| A, weak close, US | First, 2001-2012 | 0.84 | +2.1% | 4.5% | +1.7% (t 2.6) | +1.1% | passed (already known) |
+| A | Second, 2013-2019 | 0.24 | +0.6% | 5.8% | -0.7% (t -0.7) | +0.8% | **FAILED** |
+| B, weak close, 20 countries | First, 1998-2012 | 2.20 | +3.5% | 2.1% | +3.0% (t 8.9) | -0.02% | **FAILED**: gone at the next open |
+| C, country leaders | First, 1998-2012 | 0.59 | +4.3% | 24.4% | +0.7% (t 0.9) | (traded there) | **FAILED** |
+
+- None is proven, none is promising. A's 2020-2026 period and the later periods of B and C were not opened.
+- A worked before it was published in 2013 and faded after. Buying the same funds every day at the same size had a
+  Sharpe of 1.07 in 2013-2019.
+- B looks spectacular only if you can trade at the exact closing price that gives the signal. One
+  explanation is that thinly traded funds print closes at the bid; that was not tested.
+- After the first run, a fault that skipped trades in the first two days of data was fixed. No first-stage
+  result or verdict changed (A's second stage was run only after the fix).
+- Project trials so far: 54. As agreed above, the search over these prices stops here.
