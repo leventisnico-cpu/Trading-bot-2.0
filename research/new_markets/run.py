@@ -65,12 +65,18 @@ def idea_a(end):
     return r, w, spy.close.pct_change().reindex(r.index)
 
 
-def idea_b(end):
+def crypto(end):
+    """Prices, trend signal and volatility-based size, decided at each close."""
     px = pd.concat({s: prices(s, end) for s in ("BTC-USD", "ETH-USD")}, axis=1).sort_index()
     close = px.xs("close", axis=1, level=1)
     signal = sum((close / close.shift(n) - 1 > 0).astype(float) for n in (21, 63, 252)) / 3
     vol = close.pct_change(fill_method=None).rolling(60).std() * 365 ** 0.5
     base = (0.04 / vol).clip(upper=0.5).where(close.shift(252).notna())
+    return px, signal, base
+
+
+def idea_b(end):
+    px, signal, base = crypto(end)
     r, w = simulate(px, signal * base, 0.002)
     passive, _ = simulate(px, base, 0.002)
     return r, w, passive

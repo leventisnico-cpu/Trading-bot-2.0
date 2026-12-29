@@ -38,3 +38,30 @@ violent losses. Instrument: SVXY, a listed fund that is short VIX futures.
 
 An idea that fails a stage stops there and its later periods stay unopened. No tuning.
 A pass earns a practice account, not real money.
+
+## Results, 2026-12-29
+
+| Idea | Stage | Sharpe | A year | Worst fall | Beyond the comparison | Verdict |
+|---|---|---|---|---|---|---|
+| A, volatility insurance | First, 2011-2017 | 1.12 | +5.3% | 5.5% | +0.7% (t 0.5) | **FAILED**: mostly stock market risk (SPY: 1.31) |
+| B, crypto trend | First, 2015-2019 | 1.78 | +8.1% | 5.6% | +3.2% (t 2.8) | passed |
+| B | Second, 2020-2023 | 1.56 | +9.2% | 7.3% | +2.7% (t 1.7) | passed |
+| B | Final, 2024-2026 | 0.39 | +1.8% | 7.7% | +1.5% (t 0.95) | passed, weakly |
+
+A's later periods were not opened. All of B's have now been used, so it can only be judged
+on new prices.
+
+Reasons for doubt about B:
+
+- It is fading: +7.8% in 2024, +0.7% in 2025, -2.8% in 2026.
+- BTC and ETH were picked knowing they survived and boomed. This is about the 38th trial.
+- The final result alone is within the reach of luck, and below what idle cash would have earned.
+  The test pays nothing on cash, and about 90% of the account is in cash.
+- It needs cheap holding. With yearly financing of 5%, 10% and 20% on the coins held, the final
+  period earns 1.4%, 1.0% and 0.1% a year. With doubled trading costs it earns 1.2%.
+
+## Practice account for B
+
+`book.py`, $100,000 of practice money, first trading day 2026-12-30, rules as above, stopped for
+good at a 10% fall. Judged once, after 24 months: a profit, a worst fall under 10%, and ahead
+of the always-long version. Two years cannot prove a Sharpe of 0.4; it can only disprove it.
