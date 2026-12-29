@@ -78,3 +78,9 @@ the stock market earns, so adding it would double one bet.
 `credit_book.py`, $100,000 of practice money, first trading day 2026-12-30. Rules exactly as idea B in
 `research/lessons/RULES.md`: SPY or cash, traded at the next open, 0.05% cost. Stops for good at a 10% fall.
 Judged once, after 24 months: a profit, a worst fall under 10%, and ahead of always holding the same size.
+
+## The desk team
+
+From 2026-12-29 the ten desk agents also trade one shared practice account (`team/RULES.md`). It failed its
+past test, so it needs go-live point 1 on new prices. The weekly review judges the account as a whole;
+the agents inside it are fired and replaced by the team's own rules, not by these.

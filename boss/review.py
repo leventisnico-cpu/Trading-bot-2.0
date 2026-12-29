@@ -17,6 +17,7 @@ ACCOUNTS = {
     "Crypto trend": ("crypto-trend/days.csv", 1e5, 0.10, "2028-12-30", True, 5),
     "Trend and carry futures": ("quant-paper/days.csv", 1e6, 0.20, "2028-12-28", False, 10),
     "Credit warning": ("credit-warning/days.csv", 1e5, 0.10, "2028-12-30", False, 6),
+    "Desk team": ("team/days.csv", 1e5, 0.10, "2028-12-30", False, 6),
 }
 TJR = "tjr-paper/log.csv"
 
