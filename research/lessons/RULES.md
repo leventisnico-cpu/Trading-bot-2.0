@@ -42,3 +42,15 @@ A pass earns a practice account, not real money.
 Known weaknesses: this market history is well known, to the researchers and to the AI that wrote
 this. A resembles the index dip-buying already tested inside test 1, which was not proven.
 VIX against SPY moves had been looked at up to 2017 before writing this, without any returns after signals.
+
+## Results, 2026-12-29
+
+| Idea | Stage | Sharpe | A year | Worst fall | Beyond the comparison | Verdict |
+|---|---|---|---|---|---|---|
+| A, expected-move dip | First, 1994-2012 | 0.32 | +1.6% | 17.8% | -0.3% (t -0.4) | **FAILED** every mark |
+| B, credit warning | First, 1994-2012 | 0.68 | +2.8% | 8.2% | +0.8% (t 1.3) | **FAILED** on Sharpe and on t |
+
+- A was mostly stock market risk: always holding the same size had a Sharpe of 0.45.
+- B stayed inside the fall limit, but always holding the same size had a Sharpe of 0.61, so the
+  credit signal added little, and that little is within the reach of luck.
+- The 2013-2019 and 2020-2026 periods were not opened for either. Do not tune them.
