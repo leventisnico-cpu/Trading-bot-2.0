@@ -7,7 +7,7 @@ FUNDS, COINS = ("SPY", "QQQ", "IWM", "GLD", "TLT"), ("BTC-USD", "ETH-USD")
 MARKETS = FUNDS + COINS
 VOTERS = ("scanner", "movers", "bigmoney", "timemachine", "analytics", "research")
 AGENTS = VOTERS + ("journal", "calendar", "planner", "alerts")
-FULL = dict.fromkeys(AGENTS, 1)                      # 1 first version, 2 substitute, 0 empty seat
+FULL = dict.fromkeys(AGENTS, 1)                      # 1 first version, 2 substitute, 3 later hire, 0 empty seat
 RELATED = {"SPY": ("QQQ", "IWM", "BTC-USD"), "QQQ": ("SPY", "IWM", "BTC-USD"), "IWM": ("SPY", "QQQ", "TLT"),
            "GLD": ("TLT",), "TLT": ("GLD",), "BTC-USD": ("ETH-USD", "QQQ"), "ETH-USD": ("BTC-USD", "QQQ")}
 FED = ["2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "2024-09-18", "2024-11-07", "2024-12-18",
@@ -15,6 +15,7 @@ FED = ["2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "20
        "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09",
        "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17", "2028-01-26"]
 ENTER, LEAVE, YEARLY, CAP = 0.3, 0.0, 0.04, 1 / 7
+PATIENT = (0.5, -0.2, 5)                            # planner 3: buy, sell, days to hold at least
 
 
 def per_day(m):
@@ -50,6 +51,10 @@ def time_machine(close, version):
     last = close.groupby(close.index.normalize()).last()
     r = np.log(last).diff()
     vol = r.rolling(20, min_periods=15).std()
+    if version == 3:
+        week = np.log(last).diff(5)
+        link = week.shift(5).rolling(120, min_periods=60).corr(week)
+        return (np.sign(week) * np.sign(link)).fillna(0)
     if version == 2:
         move = np.log(last).diff(2) / (vol * 2 ** 0.5)
         return -np.sign(move).where(move.abs() > 1.5, 0).fillna(0)
@@ -80,9 +85,11 @@ def votes(bars, seats):
         r = np.log(c).diff()
         v = pd.DataFrame(0.0, b.index, list(VOTERS))
         if k := seats["scanner"]:
-            w = n * (20 if k == 1 else 10)
+            w = n * (10 if k == 2 else 20)
             up, down = c > b["high"].shift().rolling(w).max(), c < b["low"].shift().rolling(w).min()
             v["scanner"] = held(up.astype(float) - down.astype(float))
+            if k == 3:
+                v["scanner"] = sum(np.sign(c.diff(n * d)).fillna(0) for d in (21, 63)) / 2
         if k := seats["movers"]:
             big = np.sign(r).where(r.abs() > 3 * r.shift().rolling(20 * n).std(), 0).fillna(0)
             v["movers"] = big.replace(0, np.nan).ffill(limit=n - 1).fillna(0) * (1 if k == 1 else -1)
@@ -142,33 +149,34 @@ def trade(m, b, score, count, seats, start, always=False):
     fed = fed_window(bar_end(m, b.index))
     first = b.index.searchsorted(start)
     pos, pnl, fills = np.zeros(len(b)), np.zeros(len(b)), []
-    now, best, blocked, order = 0.0, 0.0, -1, None
+    now, best, blocked, order, since = 0.0, 0.0, -1, None, 0
+    enter, leave, least = PATIENT if seats["planner"] == 3 else (ENTER, LEAVE, 0)
     for i in range(max(first - 1, 0), len(b)):
         if i >= first:
             pnl[i] = now * (o[i] / c[i - 1] - 1) if i else 0.0
             if order is not None:
                 pnl[i] -= abs(order[0] - now) * cost(m)
                 fills.append((b.index[i], m, order[0] - now, o[i], order[1]))
-                now, best = order[0], o[i]
+                now, best, since = order[0], o[i], i
             pnl[i] += now * (c[i] / o[i] - 1)
             pos[i] = now
         order = None                                 # what the team decides with this hour finished
         if np.isnan(vol[i]) or not vol[i]:
             continue
         s, k = (1.0, 2) if always else (score[i], count[i])
-        if s <= LEAVE:
+        if s <= leave:
             blocked = -1
         if now:
             best = max(best, c[i])
-            stop = {0: 0, 1: 3, 2: 2}[seats["alerts"]] * vol[i]
-            if s <= LEAVE:
+            stop = {0: 0, 1: 3, 2: 2, 3: 5}[seats["alerts"]] * vol[i]
+            if s <= leave and i - since >= least * n:
                 order = (0.0, "team score %.2f" % s)
             elif stop and not always and c[i] < best * (1 - stop):
                 order, blocked = (0.0, "alerts: stop hit"), i + 5 * n
         elif i >= blocked:
-            bar = ENTER
+            bar = enter
             if fed[i] and not always:
-                bar = {0: ENTER, 1: 9.0, 2: 0.1}[seats["calendar"]]
+                bar = {0: enter, 1: 9.0, 2: 0.1}[seats["calendar"]]
             if s >= bar and k >= 2:
                 size = min(CAP, YEARLY / (vol[i] * (365 if m in COINS else 252) ** 0.5)) if seats["planner"] else CAP
                 if seats["planner"] == 2:

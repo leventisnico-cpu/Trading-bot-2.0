@@ -29,7 +29,7 @@ def bars():
     return out
 
 
-@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("version", [1, 2, 3])
 def test_later_prices_never_change_earlier_trades(bars, version):
     seats = dict.fromkeys(team.AGENTS, version)
     full = team.run(bars, seats, START)

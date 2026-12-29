@@ -51,3 +51,41 @@ Checked weekly, on new prices only. Each agent has a shadow: the same team witho
 The team is proposed for real money only when it meets the go-live points in `boss/RULES.md`. For
 point 1 the team needs t of 2 or more beyond always holding the same sizes, on new prices. The practice
 account is judged on 2028-12-30. Nico decides.
+
+## Results of the replays, 2026-12-29
+
+On 2025 the first team made 0.2% after costs. What each agent added, and what followed:
+
+| Agent | Added in 2025 | Decision |
+|---|---|---|
+| Analytics | +2.8% | Stays |
+| Movers | +1.0% | Stays |
+| Big money | +0.5% | Stays |
+| Calendar | +0.2% | Stays |
+| Journal | -0.03% | Fired, substitute hired (+1.6%) |
+| Research | -0.4% | Fired, substitute hired (+0.2%) |
+| Time machine | -1.1% | Fired, substitute worse too (-4.1%) |
+| Alerts | -1.4% | Fired, substitute worse too (-3.0%) |
+| Scanner | -3.5% | Fired, substitute worse too (-4.9%) |
+| Planner | -3.6% | Fired, substitute worse too (-4.2%) |
+
+None of these differences is reliable (all t between -1.1 and +1.1). The planner's comes partly from holding less in a rising year.
+
+| | 2025 | 2026, opened once |
+|---|---|---|
+| Rebuilt team, four seats empty | +13.1%, fall 7.7% (chosen on this year) | **-7.1%, fall 11.1%: FAILED** |
+| Always holding the same sizes | +14.2%, fall 14.8% | -8.4%, fall 17.5% |
+
+The gain of 2025 was selection. The team is not proven.
+
+## Hires for the four empty seats, 2026-12-29
+
+Written before they were run on anything. Both years are used up, so they are judged on new prices only.
+They answer the plain fault of both teams: 330 to 450 orders a year, each paying costs.
+
+| Seat | New part (version 3) |
+|---|---|
+| Scanner | Votes with the 21-day and 63-day direction, half each |
+| Time machine | Checks whether weekly moves carried on or turned around over the last 120 days, and votes for that |
+| Planner | Buys at +0.5 or more, sells at -0.2 or less, holds at least 5 days. Size as the first planner |
+| Alerts | A wide emergency stop: 5 normal days below the best close |
