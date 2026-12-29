@@ -32,16 +32,19 @@ Small accounts often fail check 6. At 0.5% risk, $1,000 may lose $5 on a trade,
 which is less than one SPY share at a normal stop. Say that. Do not suggest
 options or leverage as the way round it.
 
-The plan also prints **Evidence**: the latest matching replay, or UNTESTED. Always
+The plan also prints **Evidence**: the latest matching replay, or UNTESTED. If `fetch` has saved
+history, a plan that passes is replayed on the spot, which counts as a variant tried. Always
 pass it on; a tidy plan for an untested idea is still an untested idea.
 
 ## 2. Price alerts
 
-- `alert from-plan --plan ID` arms the entry level and the expiry. `journal open`
+- A plan that passes arms its own entry level and expiry (`alert from-plan --plan ID` does it by hand).
+  When the level is hit the 12 checks run again at the new price. "Do not enter" there is final, and
+  "at most N shares" replaces the planned size. `journal open`
   arms stop, target and time limit; `journal close` clears them.
 - Others: `alert add --kind move_pct --symbol QQQ --value 1`,
   `alert add --kind time --at 2027-01-04T09:30:00-05:00 --label "Market opens"`.
-- `alert check --quotes quotes.json` with fetched quotes:
+- `fetch` then `alert check` uses Yahoo quotes. For another source, `alert check --quotes quotes.json`:
   `{"SPY": {"price": 740.2, "prev_close": 734.4, "asof": "2026-12-28T10:15:00-05:00"}}`.
   `asof` is the time the source gives for the price, not the time you fetched it.
   Report `not_checked` as loudly as `fired`.
@@ -69,7 +72,7 @@ words; do not invent feelings or lessons. It writes `desk/journal/T0001.md`.
 `--fees` takes actual total commissions; otherwise they are modelled.
 
 One trade teaches about process, not about edge. Judge whether the plan was
-followed, never whether it made money. New ideas go to replay.
+followed, never whether it made money. `--ideas` goes to the replay agent's inbox.
 
 ## 8. Analytics
 
