@@ -1,5 +1,12 @@
 # The team: ten agents, one strategy, one account
 
+**Changed on Nico's order, 2026-12-29: the team trades SPY and Bitcoin only.** The account was restarted that
+evening before its first trade. What differs from the text below, decided before any replay of it:
+
+- Markets: SPY and Bitcoin. Research reads each one from the 20-day direction of the other.
+- Size: still 4% yearly movement a market, at most 1/2 of the account in each (was 1/7 in seven markets). No borrowing.
+- Every part, the line-up, the costs, the firing rule and the go-live rule are the same.
+
 Written 2026-12-29, before any result was seen. Practice money only; no broker connection.
 
 Nico wants an ecosystem, not a contest: the ten desk agents each do one part of every trade, and the

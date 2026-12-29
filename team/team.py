@@ -3,18 +3,17 @@
 import numpy as np
 import pandas as pd
 
-FUNDS, COINS = ("SPY", "QQQ", "IWM", "GLD", "TLT"), ("BTC-USD", "ETH-USD")
+FUNDS, COINS = ("SPY",), ("BTC-USD",)
 MARKETS = FUNDS + COINS
 VOTERS = ("scanner", "movers", "bigmoney", "timemachine", "analytics", "research")
 AGENTS = VOTERS + ("journal", "calendar", "planner", "alerts")
 FULL = dict.fromkeys(AGENTS, 1)                      # 1 first version, 2 substitute, 3 later hire, 0 empty seat
-RELATED = {"SPY": ("QQQ", "IWM", "BTC-USD"), "QQQ": ("SPY", "IWM", "BTC-USD"), "IWM": ("SPY", "QQQ", "TLT"),
-           "GLD": ("TLT",), "TLT": ("GLD",), "BTC-USD": ("ETH-USD", "QQQ"), "ETH-USD": ("BTC-USD", "QQQ")}
+RELATED = {"SPY": ("BTC-USD",), "BTC-USD": ("SPY",)}
 FED = ["2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "2024-09-18", "2024-11-07", "2024-12-18",
        "2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10",
        "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09",
        "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17", "2028-01-26"]
-ENTER, LEAVE, YEARLY, CAP = 0.3, 0.0, 0.04, 1 / 7
+ENTER, LEAVE, YEARLY, CAP = 0.3, 0.0, 0.04, 1 / 2
 PATIENT = (0.5, -0.2, 5)                            # planner 3: buy, sell, days to hold at least
 
 
