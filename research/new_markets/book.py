@@ -19,6 +19,7 @@ START = "2026-12-30"      # first day that can trade, on the signal from the clo
 EQUITY = 100_000.0
 STOP_AT = 0.10            # the fall allowed by every stage in RULES.md
 FIELDS = ["day", "equity", "always_long_equity", "btc_pct", "eth_pct", "fall_from_peak_pct"]
+LINE = "{day}: ${equity}, always long ${always_long_equity}, BTC {btc_pct}%, ETH {eth_pct}%, fall {fall_from_peak_pct}%, "
 
 
 def account(px, targets, cost=0.002):
@@ -37,7 +38,7 @@ def rows(px, signal, base):
              "fall_from_peak_pct": round(100 * (1 - equity[d] / peak[d]), 2)} for d in equity.index]
 
 
-def update(folder, fresh):
+def update(folder, fresh, fields=FIELDS, line=LINE):
     """Append the new rows. Returns a one-line report."""
     path = Path(folder) / "days.csv"
     old = list(csv.DictReader(path.open(newline=""))) if path.exists() else []
@@ -53,17 +54,16 @@ def update(folder, fresh):
         if row["fall_from_peak_pct"] >= 100 * STOP_AT:
             new = new[:i + 1]
             break
+    if not old and not new:
+        return "no finished day yet"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", newline="") as f:
-        w = csv.DictWriter(f, FIELDS)
+        w = csv.DictWriter(f, fields)
         if not old:
             w.writeheader()
         w.writerows(new)
-    if not old and not new:
-        return "no finished day yet"
     last = new[-1] if new else old[-1]
-    return "{day}: ${equity}, always long ${always_long_equity}, BTC {btc_pct}%, ETH {eth_pct}%, fall {fall_from_peak_pct}%, ".format(
-        **last) + "%d days" % (len(old) + len(new))
+    return line.format(**last) + "%d days" % (len(old) + len(new))
 
 
 def main(folder):
