@@ -63,9 +63,9 @@ the fill time if it was earlier. The 12 checks run again on what was actually
 bought. Broken rules are recorded, not blocked. A trade with no plan is logged with
 `--symbol --direction --stop` and counts as a broken rule.
 
-`journal close --id T0001 --price P --reason target|stop|time|discretionary` plus
+`journal close --id T0001 --price P --reason target|stop|time|halt|discretionary` plus
 `--worked --repeat --ideas --emotion --chart`. Ask for these in the user's own
-words; do not invent feelings or lessons. It writes `desk/journal/T0001.md`.
+words; do not invent feelings or lessons. `halt` is for a trade closed by a safety limit; `data_end` is used only by simulations. It writes `desk/journal/T0001.md`.
 `--fees` takes actual total commissions; otherwise they are modelled.
 
 One trade teaches about process, not about edge. Judge whether the plan was

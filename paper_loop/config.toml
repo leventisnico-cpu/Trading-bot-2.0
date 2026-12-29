@@ -1,0 +1,18 @@
+# How the loop runs. Money limits are NOT here: they live in <desk home>/rules.toml.
+
+[loop]
+mode = "simulated"          # the only value this version accepts
+strategy = "placeholder"    # a name from strategy.py, or "package.module:ClassName"
+bar_minutes = 5
+
+[session]                   # New York time
+entry_start = "09:35"
+entry_end = "11:30"         # ASSUMPTION: morning session only
+flat_by = "15:55"           # day trades: nothing is held overnight
+early_closes = ["2027-11-26"]   # flat by 12:55 on these dates. VERIFY each year on the exchange's calendar.
+
+[execution]
+max_chase_bps = 5.0         # a breakout entry is dropped if it would fill further away than this
+
+[manage]
+breakeven_at_r = 0.0        # move the stop to the fill price after this many R; 0 = off

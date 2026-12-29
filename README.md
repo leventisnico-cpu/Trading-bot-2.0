@@ -19,6 +19,10 @@ allocation the evidence actually supports.
 > is a skill for planning, replaying, alerting on and journalling ETF trades.
 > It enforces 12 checks per plan and cannot place orders. Type `/claude-trading`.
 
+> **Paper trading loop:** [`paper_loop/`](paper_loop/README.md) runs a strategy
+> through the desk's 12 checks, a simulated broker and the journal. Simulated
+> money only. Its strategy is a labelled placeholder until TJR rules are tested.
+
 | | |
 |---|---|
 | `docs/PHASE_0-2_REPORT.md` | Asset class derived from capital ($100/wk, Canada), venue research, strategy evidence |

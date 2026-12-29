@@ -1,0 +1,73 @@
+SYNTHETIC DATA, PLACEHOLDER STRATEGY. Shows the plumbing works; says nothing about profit.
+
+2027-01-05 10:35  signal    direction long, entry 599.5, stop 599.15, strategy PLACEHOLDER-not-TJR, symbol SPY, target 600.55, trigger at_or_above
+2027-01-05 10:35  refused   plan P20270105-6b8d2d, reason 5 Profit target: target 600.55, reward/risk 1.00 after costs (minimum 1.5); 12 Your rules: costs are 100% of the money at risk, symbol SPY
+2027-01-05 10:45  signal    direction long, entry 600.2, stop 597.28, strategy PLACEHOLDER-not-TJR, symbol SPY, target 608.96, trigger at_or_above
+2027-01-05 10:45  order     limit 600.5001, plan P20270105-a2304c, price 600.2, shares 34.0, stop 597.28, symbol SPY, target 608.96
+2027-01-05 10:45  entry     fee 1.0, plan P20270105-a2304c, price 600.3501, shares 34.0, symbol SPY
+2027-01-05 12:00  exit      fee 1.0, plan P20270105-a2304c, price 608.96, reason target, shares 34.0, symbol SPY
+2027-01-05 14:00  signal    direction long, entry 607.82, stop 607.41, strategy PLACEHOLDER-not-TJR, symbol SPY, target 609.05, trigger at_or_above
+2027-01-05 14:00  refused   reason outside the entry window, symbol SPY
+2027-01-05 14:05  signal    direction long, entry 607.67, stop 607.26, strategy PLACEHOLDER-not-TJR, symbol SPY, target 608.9, trigger at_or_above
+2027-01-05 14:05  refused   reason outside the entry window, symbol SPY
+2027-01-05 14:55  signal    direction long, entry 607.5, stop 607.13, strategy PLACEHOLDER-not-TJR, symbol SPY, target 608.61, trigger at_or_above
+2027-01-05 14:55  refused   reason outside the entry window, symbol SPY
+2027-01-05 15:00  signal    direction long, entry 607.48, stop 607.09, strategy PLACEHOLDER-not-TJR, symbol SPY, target 608.65, trigger at_or_above
+2027-01-05 15:00  refused   reason outside the entry window, symbol SPY
+2027-01-05 15:10  signal    direction long, entry 606.96, stop 606.62, strategy PLACEHOLDER-not-TJR, symbol SPY, target 607.98, trigger at_or_above
+2027-01-05 15:10  refused   reason outside the entry window, symbol SPY
+2027-01-05 15:15  signal    direction long, entry 607.12, stop 606.57, strategy PLACEHOLDER-not-TJR, symbol SPY, target 608.77, trigger at_or_above
+2027-01-05 15:15  refused   reason outside the entry window, symbol SPY
+{
+  "trades": 1,
+  "open": 0,
+  "net_pnl": 290.74,
+  "win_rate_pct": 100.0,
+  "expectancy_r": 2.785,
+  "profit_factor": null,
+  "rules_followed_pct": 100.0,
+  "expectancy_r_rules_followed": 2.785,
+  "expectancy_r_rules_broken": null,
+  "emotional_trades": 0,
+  "by_entry_time": {
+    "open": {
+      "trades": 1,
+      "expectancy_r": 2.785
+    }
+  },
+  "best_time": "not enough data (needs 20+ trades in at least two time buckets)",
+  "reading": "1 closed trades: too few to tell skill from luck. Judge rule-following, not profit.",
+  "kill_switch": "off"
+}
+
+# T0001 SPY long: +2.79R (+290.74)
+
+## Journal entry
+
+- Plan: P20270105-a2304c
+- In: 34 @ 600.35, 2027-01-05T10:45:00-05:00
+- Out: 608.96 (target), 2027-01-05T12:00:00-05:00
+- Stop 597.28, target 608.96, risk 104.38, fees 2.00
+- Emotion tagged: none
+
+## Chart screenshot
+
+_not recorded_
+
+## Rule check
+
+All rules followed.
+
+## What worked
+
+_not recorded_
+
+## What to repeat
+
+_not recorded_
+
+## New ideas
+
+Automated paper trade, strategy PLACEHOLDER-not-TJR.
+
+_One trade is one data point. New ideas go to `replay` before they go into a plan._
