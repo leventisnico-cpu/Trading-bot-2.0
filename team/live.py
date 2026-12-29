@@ -73,7 +73,7 @@ def braked(bars, full):
         equity *= 1 + total
         peak = max(peak, equity)
         dial = next_dial(dial, 100 * (1 - equity / peak))
-    return {**full, "daily": pd.Series(out, dtype=float), "fills": sorted(fills), "size": size, "dial": dial,
+    return {**full, "daily": pd.Series(out, full["by_market"].index, dtype=float), "fills": sorted(fills), "size": size, "dial": dial,
             "holding": {m: h * size[m] for m, h in held.items()},
             "orders": {m: (x * dial, why) for m, (x, why) in full["orders"].items() if dial}}
 

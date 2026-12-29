@@ -130,3 +130,10 @@ def test_brakes_change_nothing_without_a_big_fall(bars):
     got = live.braked(bars, plain)
     if got["dial"] == 1:
         assert np.allclose(got["daily"], plain["daily"]) and len(got["fills"]) == len(plain["fills"])
+
+
+def test_a_run_before_the_first_hour_works(bars, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(store, "refresh", lambda *_: bars)
+    live.main(tmp_path)                              # starts at the next hour: no hour of its own yet
+    assert "days 0, trades 0" in capsys.readouterr().out
+    assert (tmp_path / "board.json").exists() and not (tmp_path / "days.csv").exists()

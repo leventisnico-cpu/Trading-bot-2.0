@@ -114,8 +114,8 @@ Costs fell from 6.4% to 1.8% of the account in 2026. Still a losing year, and no
 ## Practice account
 
 `live.py`, $100,000, first hour 2026-12-30 00:00 UTC, records in `team/` of the project files. Run every
-hour, with each order also placed in TradingView Paper Trading as a check on real fills; missed hours are worked out later from the same rules. TJR, futures, crypto trend and the credit warning keep
-their own accounts, and this account has no share in the risk office until it has earned one.
+hour, with each order also placed in TradingView Paper Trading as a check on real fills; missed hours are worked out later from the same rules. The four older bots
+were switched off on Nico's word: one team, SPY and Bitcoin only.
 
 Known gaps: prices are Yahoo's, fund dividends are not counted, cash earns nothing, and orders are assumed
 to fill at the opening price of the hour plus the cost above.
