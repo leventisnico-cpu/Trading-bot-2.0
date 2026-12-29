@@ -34,7 +34,7 @@ def bars():
 def test_later_prices_never_change_earlier_trades(bars, version):
     seats = {**dict.fromkeys(team.AGENTS, version), "calendar": min(version, 2)}
     full = team.run(bars, seats, START)
-    assert len(full["fills"]) > 10
+    assert len(full["fills"]) > 5
     for cut in (pd.Timestamp("2025-07-01 17:00", tz="UTC"), pd.Timestamp("2025-07-10 03:00", tz="UTC")):
         part = team.run({m: b[b.index < cut] for m, b in bars.items()}, seats, START)
         assert part["fills"] == [f for f in full["fills"] if f[0] < cut]

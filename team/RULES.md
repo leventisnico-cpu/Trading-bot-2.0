@@ -7,6 +7,11 @@ evening before its first trade. What differs from the text below, decided before
 - Size: still 4% yearly movement a market, at most 1/2 of the account in each (was 1/7 in seven markets). No borrowing.
 - Every part, the line-up, the costs, the firing rule and the go-live rule are the same.
 
+Replayed once after that was written: 2025 -0.5% (fall 4.3%; always holding the same sizes +3.8%), 2026 -2.1% (fall
+4.1%; holding -1.6%). Both years together: 56 trades, SPY 15 of 25 won, +$102; Bitcoin 10 of 31 won, -$2,169 on
+$100,000. **Not proven, and no better than holding.** Both years were already used, so nothing was changed because of this.
+The practice account starts on 2026-12-30 00:00 UTC. The seven-market results below belong to the old team.
+
 Written 2026-12-29, before any result was seen. Practice money only; no broker connection.
 
 Nico wants an ecosystem, not a contest: the ten desk agents each do one part of every trade, and the
@@ -103,7 +108,7 @@ Costs fell from 6.4% to 1.8% of the account in 2026. Still a losing year, and no
 
 ## Practice account
 
-`live.py`, $100,000, first hour 2026-12-29 23:00 UTC, records in `team/` of the project files. Run three times
+`live.py`, $100,000, first hour 2026-12-30 00:00 UTC, records in `team/` of the project files. Run three times
 a day; missed hours are worked out later from the same rules. TJR, futures, crypto trend and the credit warning keep
 their own accounts, and this account has no share in the risk office until it has earned one.
 
