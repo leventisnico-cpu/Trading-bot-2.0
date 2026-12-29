@@ -1,0 +1,53 @@
+# The team: ten agents, one strategy, one account
+
+Written 2026-12-29, before any result was seen. Practice money only; no broker connection.
+
+Nico wants an ecosystem, not a contest: the ten desk agents each do one part of every trade, and the
+only score is what the shared account makes. Nobody has their own account. An agent is judged by one
+question: does the team make more with it or without it?
+
+## The strategy they build together
+
+Seven markets: SPY, QQQ, IWM (the desk's), GLD, TLT, Bitcoin, Ether. Hourly prices. Long or cash,
+because the desk's rules forbid shorts. No borrowing. Each finished hour, in every market:
+
+| Agent | Part | Substitute, if it is fired |
+|---|---|---|
+| Scanner | Votes up after a close above the 20-day high, down after one below the 20-day low | Same over 10 days |
+| Movers | After an hour that moved 3 times the normal, votes with the move for a day | Votes against it |
+| Big money | Votes with 5 days of volume: more traded in rising or falling hours? | Where hours close inside their range, 5 days |
+| Time machine | Finds the 25 past days most like today, votes for what came in the next 5 days | Votes against a 2-day move over 1.5 times normal |
+| Analytics | Votes up when 5-day volatility is under its 60-day level, down when over | Up only if the 10-day move was smooth |
+| Research | Votes with the 10-day direction of the related markets | Same over 20 days |
+| Journal | Gives each voter more or less say (0 to 2) from its last 60 days | From its last 120 days |
+| Calendar | No new trades from 24 hours before a Fed decision until 1 hour after | Easier entry in those 24 hours |
+| Planner | Buys at a team score of +0.3 or more with 2 votes or more, sells at 0 or less. Size: 4% yearly movement a market, at most 1/7 of the account | Also scales the size with the score |
+| Alerts | Sells at 3 normal days' movement below the best close since entry; then waits for a reset or 5 days | 2 normal days |
+
+The score is the weighted average of the votes that are not zero, from -1 to +1.
+Orders fill at the next hour's opening price. Cost: 0.05% of the amount traded for funds, 0.20% for coins.
+
+## Replays, in this order
+
+1. **2025.** The team, then the team without each agent. An agent whose absence earns more is fired and
+   its substitute tried. The substitute stays only if the team earns more with it than with an empty
+   seat; otherwise the seat stays empty. All changes are then made together.
+2. **2026, opened once.** The rebuilt team, unchanged. It passes with a profit, a fall under 10% and a better
+   Sharpe than always holding the same sizes. This is one team, but it counts as 11 to 21 tries on 2025, so 2025 proves nothing.
+3. **New prices.** The practice account starts whatever 2026 says, because only new prices can settle it.
+
+## Live: who gets fired
+
+Checked weekly, on new prices only. Each agent has a shadow: the same team without it, from the same start.
+
+- An agent is fired when the team is reliably better without it: t of -2 or lower on the daily
+  difference, after 40 days. Its substitute takes over from the next hour; if that is used up, a new part
+  is written down before it is tried, at most one per seat each week.
+- One bad week fires nobody.
+- The account stops for good at a 10% fall, the limit of a funded account.
+
+## Going live
+
+The team is proposed for real money only when it meets the go-live points in `boss/RULES.md`. For
+point 1 the team needs t of 2 or more beyond always holding the same sizes, on new prices. The practice
+account is judged on 2028-12-30. Nico decides.
