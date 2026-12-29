@@ -54,7 +54,7 @@ def test_profit_is_holding_times_move_less_cost():
     b = pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": 1.0}, idx)
     pos, pnl, fills, *_ = team.trade("BTC-USD", b, np.ones(600), np.full(600, 3), {**team.FULL, "alerts": 0, "planner": 0}, idx[500])
     assert [f[0] for f in fills] == [idx[500]]
-    assert pnl.sum() == pytest.approx(team.CAP * (sum(c[501:] / c[500:-1] - 1) - 0.002))
+    assert pnl.sum() == pytest.approx(team.CAP["BTC-USD"] * (sum(c[501:] / c[500:-1] - 1) - 0.002))
 
 
 def test_a_fired_voter_has_no_vote(bars):
@@ -110,3 +110,23 @@ def test_missing_hours_after_the_stored_ones_stop_the_run(tmp_path, monkeypatch)
         store.refresh(tmp_path, now)
     monkeypatch.setattr(store, "fetch", lambda *_: raw(hours))
     assert len(store.refresh(tmp_path, now)["BTC-USD"]) == 480
+
+
+def test_loss_brakes_halve_switch_off_and_charge_for_it():
+    assert [live.next_dial(*x) for x in [(1, 3.9), (1, 4), (0.5, 3), (0.5, 2), (1, 7), (0, 0)]] == [1, 0.5, 0.5, 1, 0, 0]
+    idx = pd.date_range("2027-01-01", periods=96, freq="h", tz="UTC")
+    c = np.r_[np.full(24, 100.0), np.full(24, 90.0), np.full(24, 80.0), np.full(24, 80.0)]
+    b = {"BTC-USD": pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": 1.0}, idx)}
+    moves = pd.DataFrame({"BTC-USD": [0.0, 0.5 * -0.1, 0.5 * (80 / 90 - 1), 0.0]}, idx[::24])
+    got = live.braked(b, {"by_market": moves, "fills": [(idx[0], "BTC-USD", 0.5, 100.0, "x")], "orders": {}})
+    # day 3 opens lower: the gap is lost at full size, then half is sold, then the 7% brake sells the rest
+    assert got["daily"].iloc[2] == pytest.approx(0.5 * (80 / 90 - 1) - 0.25 * 0.002)
+    assert [round(f[2], 3) for f in got["fills"]] == [0.5, -0.25, -0.25] and got["dial"] == 0
+    assert got["holding"]["BTC-USD"] == 0
+
+
+def test_brakes_change_nothing_without_a_big_fall(bars):
+    plain = live.account(bars, [{"from": str(START), "seats": team.FULL}])
+    got = live.braked(bars, plain)
+    if got["dial"] == 1:
+        assert np.allclose(got["daily"], plain["daily"]) and len(got["fills"]) == len(plain["fills"])

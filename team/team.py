@@ -13,7 +13,8 @@ FED = ["2024-01-31", "2024-03-20", "2024-05-01", "2024-06-12", "2024-07-31", "20
        "2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10",
        "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09",
        "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17", "2028-01-26"]
-ENTER, LEAVE, YEARLY, CAP = 0.3, 0.0, 0.04, 1 / 2
+ENTER, LEAVE, YEARLY = 0.3, 0.0, 0.04
+CAP = {"SPY": 0.20, "BTC-USD": 0.08}               # their worst days together cost under 5%
 PATIENT = (0.5, -0.2, 5)                            # planner 3: buy, sell, days to hold at least
 
 
@@ -180,7 +181,7 @@ def trade(m, b, score, count, seats, start, always=False, carry=None):
             if fed[i] and not always:
                 bar = {0: enter, 1: 9.0, 2: 0.1}[seats["calendar"]]
             if s >= bar and k >= 2:
-                size = min(CAP, YEARLY / (vol[i] * (365 if m in COINS else 252) ** 0.5)) if seats["planner"] else CAP
+                size = min(CAP[m], YEARLY / (vol[i] * (365 if m in COINS else 252) ** 0.5)) if seats["planner"] else CAP[m]
                 if seats["planner"] == 2:
                     size *= min(1.0, s)
                 order = (size, "team score %.2f" % s)

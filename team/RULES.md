@@ -4,12 +4,17 @@
 evening before its first trade. What differs from the text below, decided before any replay of it:
 
 - Markets: SPY and Bitcoin. Research reads each one from the 20-day direction of the other.
-- Size: still 4% yearly movement a market, at most 1/2 of the account in each (was 1/7 in seven markets). No borrowing.
+- Size: still 4% yearly movement a market, at most 20% of the account in SPY and 8% in Bitcoin. If both had the worst
+  day of 2020-03-12 at once (-10% and -37%), the account would lose under 5%, a funded account's limit for one day.
+- Loss brakes, taken from the risk office: half size after a 4% fall from the peak until it is back to 2%, everything
+  off at 7%, and then only Nico restarts it. Decided when a UTC day ends, traded at the next open. Agents are compared
+  without the brakes. The sizes and brakes were set before the first trade, to survive, not to improve a replay.
 - Every part, the line-up, the costs, the firing rule and the go-live rule are the same.
 
-Replayed once after that was written: 2025 -0.5% (fall 4.3%; always holding the same sizes +3.8%), 2026 -2.1% (fall
+Replayed once before the smaller sizes and the brakes, with at most half the account in each market: 2025 -0.5% (fall 4.3%; always holding the same sizes +3.8%), 2026 -2.1% (fall
 4.1%; holding -1.6%). Both years together: 56 trades, SPY 15 of 25 won, +$102; Bitcoin 10 of 31 won, -$2,169 on
 $100,000. **Not proven, and no better than holding.** Both years were already used, so nothing was changed because of this.
+With the smaller sizes and brakes the same trades give -1.0% (fall 3.2%) and -1.8% (fall 3.3%); no brake was reached.
 The practice account starts on 2026-12-30 00:00 UTC. The seven-market results below belong to the old team.
 
 Written 2026-12-29, before any result was seen. Practice money only; no broker connection.
@@ -108,8 +113,8 @@ Costs fell from 6.4% to 1.8% of the account in 2026. Still a losing year, and no
 
 ## Practice account
 
-`live.py`, $100,000, first hour 2026-12-30 00:00 UTC, records in `team/` of the project files. Run three times
-a day; missed hours are worked out later from the same rules. TJR, futures, crypto trend and the credit warning keep
+`live.py`, $100,000, first hour 2026-12-30 00:00 UTC, records in `team/` of the project files. Run every
+hour, with each order also placed in TradingView Paper Trading as a check on real fills; missed hours are worked out later from the same rules. TJR, futures, crypto trend and the credit warning keep
 their own accounts, and this account has no share in the risk office until it has earned one.
 
 Known gaps: prices are Yahoo's, fund dividends are not counted, cash earns nothing, and orders are assumed
