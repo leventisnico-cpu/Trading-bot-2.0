@@ -37,7 +37,10 @@ a place on practice money.
   This does not prove the setups never work. It does mean there is no case for real money.
 - These rules are not to be tuned on this period.
 
-## Practice accounts, from 2026-12-29
+## Practice accounts, planned from 2026-12-29
+
+**Never started.** Both were fired on 2026-12-29, before their first session, by the rules in
+`boss/RULES.md`: each version already loses reliably on past prices. The plan was:
 
 Two accounts of $100,000 of practice money, `skill` (S1) and `busy` (S2). Each takes the first
 trades to trigger, most money traded first, inside the limits in `README.md`. Judged once, after
