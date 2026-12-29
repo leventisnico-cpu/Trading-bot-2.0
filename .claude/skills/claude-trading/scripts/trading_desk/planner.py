@@ -212,7 +212,7 @@ def evaluate(plan: dict, rules: dict, acct: dict, cal: dict | None, now: datetim
             bad.append(f"drawdown {acct['drawdown_pct']:.1f}%: stop and review")
         if len(acct["open"]) >= risk["max_open_trades"]:
             bad.append(f"{len(acct['open'])} trades already open")
-        if acct["open_risk"] + at_risk > eq * risk["max_open_risk_pct"] / 100 + 1e-9:
+        if acct["open_risk"] + at_risk + cost > eq * risk["max_open_risk_pct"] / 100 + 1e-9:
             bad.append("total open risk over the cap")
         held = sum(t["price"] * t["shares"] for t in acct["open"])
         if held + entry * shares > eq * risk["max_position_pct"] / 100 + 1e-9:

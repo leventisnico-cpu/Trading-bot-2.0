@@ -304,3 +304,15 @@ def test_bitcoin_day_ends_at_midnight_utc(desk):  # noqa: F811
 def test_pine_uses_the_tradingview_name_for_bitcoin(desk, go, capsys):  # noqa: F811
     saved = planner.save_plan(desk, btc(), NOW, book.account(desk, desk.rules(), NOW), "")
     assert 'syminfo.ticker == "BTCUSD"' in alerts.pine(saved)
+
+
+def test_costs_of_open_trades_count_against_the_total_risk_cap(desk):  # noqa: F811
+    set_rule(desk, "max_position_pct = 100.0", "max_position_pct = 200.0")
+    book.open_trade(desk, now=NOW, price=48000, shares=0.35, symbol="BTC-USD", direction="long", stop=46000)
+    acct = book.account(desk, desk.rules(), NOW)
+    assert acct["open_risk"] == pytest.approx(0.35 * (2000 + 2 * 48000 * 0.0020))
+    res = planner.evaluate(btc(), desk.rules(), acct, planner.load_calendar(desk), NOW)
+    n = res["plan"]["shares"]
+    assert res["verdict"] == "PAPER-GO" and 0 < acct["open_risk"] + n * (2000 + 2 * 48000 * 0.0020) <= 1000
+    over = planner.evaluate(btc(shares=0.12), desk.rules(), acct, planner.load_calendar(desk), NOW)
+    assert "open risk" in over["checks"][11]["detail"]          # fits only if costs are ignored
