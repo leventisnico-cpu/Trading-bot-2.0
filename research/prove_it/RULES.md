@@ -65,6 +65,7 @@ prices raises that bar further, and I will say so instead of trying a fourth.
   Sharpe of 1.07 in 2013-2019.
 - B looks spectacular only if you can trade at the exact closing price that gives the signal. One
   explanation is that thinly traded funds print closes at the bid; that was not tested.
-- After the first run, a fault that skipped trades in the first two days of data was fixed. No first-stage
-  result or verdict changed (A's second stage was run only after the fix).
+- After the first run, a fault that skipped trades in the first two days of data was fixed. No verdict
+  changed. B's rerun differed by 0.01% a year and one trade, probably because Yahoo's prices were downloaded
+  again. A's second stage was run only after the fix.
 - Project trials so far: 54. As agreed above, the search over these prices stops here.
