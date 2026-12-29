@@ -146,7 +146,7 @@ MUTATIONS = [
      "        if False and acct[\"pnl_today\"] <= -acct[\"day_start_equity\"]"),
 
     (DESK + "planner.py", "DESK4: open trades' risk ignored",
-     "        if acct[\"open_risk\"] + at_risk > eq",
+     "        if acct[\"open_risk\"] + at_risk + cost > eq",
      "        if at_risk > eq"),
 
     (DESK + "planner.py", "DESK5: event blackout ignored once acknowledged",
