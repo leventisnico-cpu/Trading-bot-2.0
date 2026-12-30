@@ -59,3 +59,11 @@ Nothing passed, so the prices from 2024 on were not opened. One basis point (bp)
 - Averages use a constant trade size. S&P 500 days with over 10% of their minutes missing were skipped (910 days remain).
 - Clarified when coding, before the run: R1 enters only when the close is also on the right side of VWAP, as in the paper.
 - These periods are now used for R1 to R3. No tuning on them.
+
+## The team's own day-trading rules, version 1 (written before the run)
+
+`team/DAY_RULES.md` and `team/day.py` at commit dc8a3b1 (branch claude/project-thread-lhik0b), code used unchanged. SPY alone, Bitcoin alone,
+and both together, 2018-01-01 to 2023-12-29. SPY fills and stops use 5-minute bars (no long 1-minute SPY history at hand), Bitcoin 1-minute.
+Costs as the team has them: 0.01% and 0.05% a side. The stop of the whole account at a 6% fall is switched off, otherwise the test would end
+early; the first day it would have acted is reported. News holds are not replayed, and Fed days only where the team's list has them.
+Same pass mark, on daily account changes in %, for SPY alone and Bitcoin alone (two more tries, 91 now). Held-back prices open only after a pass.
