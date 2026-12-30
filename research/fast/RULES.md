@@ -39,3 +39,23 @@ above zero in both halves of the period. **Final check.** After costs above zero
 This adds six to the project's count of tries (about 83 before, 89 now).
 
 Practice trading can start before the verdict, on Nico's order. It does not wait for a pass and is not evidence of one.
+
+## Results of the first test, 2026-12-30
+
+Nothing passed, so the prices from 2024 on were not opened. One basis point (bp) is 0.01%.
+
+| Rule | Market, period | Trades | Won | Before costs, a trade | After costs, a trade | t after costs | Zero at a cost, each side, of |
+|---|---|---|---|---|---|---|---|
+| R1 breakaway, 5m | SPY, 2015-12 to 2023 | 1,744 | 35% | +2.7 bp (t 2.5) | +0.7 bp | 0.65 | 1.35 bp |
+| R2 VWAP trend, 1m | S&P 500, 2020-2023 | 17,091 | 14% | +0.3 bp (t 2.0) | -1.7 bp | -8.8 | 0.16 bp |
+| R3 snap-back, 1m | S&P 500, 2020-2023 | 1,135 | 47% | -0.6 bp | -2.6 bp | -3.1 | never above zero |
+| R1 breakaway, 5m | Bitcoin, 2018-2023 | 6,070 | 20% | +0.2 bp (t 0.1) | -9.8 bp | -4.8 | 0.11 bp |
+| R2 VWAP trend, 1m | Bitcoin, 2018-2023 | 92,963 | 7% | +0.5 bp (t 2.6) | -9.5 bp | -36 | 0.24 bp |
+| R3 snap-back, 1m | Bitcoin, 2018-2023 | 15,409 | 51% | -0.9 bp | -10.9 bp | -18 | never above zero |
+
+- R1 on SPY is the only one with a real move behind it before costs. After costs it made 1.5% a year with a 20% fall, lost in
+  its first half (2016-2019) and made money in its second. Its published result, from the same years, assumes costs of about 0.15 bp.
+- The Bitcoin moves these rules catch are far smaller than any fee an ordinary account pays.
+- Averages use a constant trade size. S&P 500 days with over 10% of their minutes missing were skipped (910 days remain).
+- Clarified when coding, before the run: R1 enters only when the close is also on the right side of VWAP, as in the paper.
+- These periods are now used for R1 to R3. No tuning on them.
