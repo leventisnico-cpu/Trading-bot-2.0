@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import news
 import store
 import team
 
@@ -131,7 +132,7 @@ def review(bars, history, full, today):
 
 def main(folder, fire=None, version=None):
     folder, now = Path(folder), pd.Timestamp.now("UTC")
-    bars = store.refresh(folder / "bars", now)
+    bars = news.mark(folder, store.refresh(folder / "bars", now))
     path = folder / "seats.json"
     history = json.loads(path.read_text()) if path.exists() else []
     if not history or fire:

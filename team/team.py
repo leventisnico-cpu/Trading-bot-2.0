@@ -148,6 +148,8 @@ def trade(m, b, score, count, seats, start, always=False, carry=None):
     o, c = b["open"].to_numpy(), b["close"].to_numpy()
     vol = np.log(b["close"]).diff().rolling(20 * n).std().to_numpy() * n ** 0.5      # one normal day
     fed = fed_window(bar_end(m, b.index))
+    if seats["calendar"] == 3 and "hold" in b:       # the news reader's holds, from news.py
+        fed = fed | b["hold"].to_numpy()
     first = b.index.searchsorted(start)
     pos, pnl, fills = np.zeros(len(b)), np.zeros(len(b)), []
     order = None
@@ -179,7 +181,7 @@ def trade(m, b, score, count, seats, start, always=False, carry=None):
         elif i >= blocked:
             bar = enter
             if fed[i] and not always:
-                bar = {0: enter, 1: 9.0, 2: 0.1}[seats["calendar"]]
+                bar = {0: enter, 1: 9.0, 2: 0.1, 3: 9.0}[seats["calendar"]]
             if s >= bar and k >= 2:
                 size = min(CAP[m], YEARLY / (vol[i] * (365 if m in COINS else 252) ** 0.5)) if seats["planner"] else CAP[m]
                 if seats["planner"] == 2:

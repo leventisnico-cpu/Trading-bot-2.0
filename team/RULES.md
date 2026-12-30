@@ -12,6 +12,12 @@ evening before its first trade. What differs from the text below, decided before
 - Levels in force, the same for both markets: buy at a team score of +0.5 or more with 2 votes or more; sell at -0.2 or
   less, after at least 5 trading days' worth of hours (120 for Bitcoin, 35 for SPY). The emergency stop and the loss brakes can sell sooner. The
   +0.3 and 0 in the first table belong to the planner fired on 2026-12-29. (Clarified 2026-12-30, no rule changed.)
+- Calendar, version 3 from 2026-12-30 (from Jake Schincariol's quant-os, on Nico's request; test in `research/quant_os`): the Fed
+  window as before, plus holds written by `news.py`. A hold stops new buys only. It never sells, never buys, counts only from the
+  moment it is written, and lasts at most 30 hours. Written when: (a) a US jobs or consumer price report is due, from 24 hours
+  before to 1 hour after; (b) a market we do not hold scores +0.3 or more and the news, read at its source, shows a serious
+  surprise of the last 3 days (exchange or protocol failure, regulator action, war, trading halt), or could not be checked.
+  Holds are not tested on past prices, because past news cannot be read honestly. The usual firing rule judges it.
 - Every part, the line-up, the costs, the firing rule and the go-live rule are the same.
 
 Replayed once before the smaller sizes and the brakes, with at most half the account in each market: 2025 -0.5% (fall 4.3%; always holding the same sizes +3.8%), 2026 -2.1% (fall

@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "team"))
 import live  # noqa: E402
+import news  # noqa: E402
 import store  # noqa: E402
 import team  # noqa: E402
 
@@ -32,7 +33,7 @@ def bars():
 
 @pytest.mark.parametrize("version", [1, 2, 3])
 def test_later_prices_never_change_earlier_trades(bars, version):
-    seats = {**dict.fromkeys(team.AGENTS, version), "calendar": min(version, 2)}
+    seats = {**dict.fromkeys(team.AGENTS, version), "calendar": version}
     full = team.run(bars, seats, START)
     assert len(full["fills"]) > 5
     for cut in (pd.Timestamp("2025-07-01 17:00", tz="UTC"), pd.Timestamp("2025-07-10 03:00", tz="UTC")):
@@ -137,3 +138,24 @@ def test_a_run_before_the_first_hour_works(bars, tmp_path, monkeypatch, capsys):
     live.main(tmp_path)                              # starts at the next hour: no hour of its own yet
     assert "days 0, trades 0" in capsys.readouterr().out
     assert (tmp_path / "board.json").exists() and not (tmp_path / "days.csv").exists()
+
+
+def test_a_news_hold_stops_buys_only_and_only_from_when_it_was_written(bars, tmp_path):
+    seats = {**team.FULL, "calendar": 3}
+    plain = team.run(bars, seats, START)
+    assert plain["fills"] == team.run(bars, team.FULL, START)["fills"]           # no holds: same as before
+    t = [f[0] for f in plain["fills"] if f[1] == "BTC-USD" and f[2] > 0][1]      # decided as this hour opens
+    hour = pd.Timedelta(hours=1)
+    news.write(tmp_path, "BTC-USD", t - hour, t + 5 * hour, "late", now=t + pd.Timedelta(minutes=12))
+    late = team.run(news.mark(tmp_path, bars), seats, START)
+    assert t in [f[0] for f in late["fills"]]                                    # a filled buy is never undone
+    news.write(tmp_path, "BTC-USD", t - hour, t + 5 * hour, "in time", now=t - hour)
+    held = news.mark(tmp_path, bars)
+    got = team.run(held, seats, START)
+    buys = [f[0] for f in got["fills"] if f[1] == "BTC-USD" and f[2] > 0]
+    assert not [x for x in buys if t - hour <= x < t + 5 * hour]
+    assert [f for f in got["fills"] if f[1] == "SPY"] == [f for f in plain["fills"] if f[1] == "SPY"]
+    assert [f for f in got["fills"] if f[0] < t] == [f for f in plain["fills"] if f[0] < t]
+    assert team.run(held, team.FULL, START)["fills"] == plain["fills"]           # another calendar ignores holds
+    with pytest.raises(SystemExit):
+        news.write(tmp_path, "ALL", t, t + 31 * hour, "too long", now=t)
