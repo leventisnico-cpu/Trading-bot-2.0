@@ -15,3 +15,18 @@ Read as: a size at which a typical winning trade is about $1,000. An average of 
 **It never counts for going live.** `boss/RULES.md` judges only version 3 in `daytrades.csv` at its own size, limits and count, which do not change.
 This account is written to the `big/` folder. Gap and go and the size were chosen after seeing the results, and gap and go was practically zero on 2024 to 2026
 (+0.6% a year at full size, t 0.11), so this is practice, not proof.
+
+## Past trades at this size, run once after the rules above were committed (4f7bc38)
+
+2020-01 to 2026-12, put together from the test thread's trade lists for gap and go and version 3 (prices already used for choosing). After costs:
+
+| | Trades | Won | Average win | Average loss | Average trade |
+|---|---|---|---|---|---|
+| All | 1,337 | 39% | +$1,230 | -$640 | +$87 |
+| 2020 to 2023 | 751 | 41% | +$1,436 | -$744 | +$156 |
+| 2024 to 2026 | 586 | 36% | +$925 | -$517 | $0 |
+| Gap and go, 2024 to 2026 | 135 | 33% | +$1,558 | -$584 | +$114 (t 1.0) |
+| Breakaway, 2024 to 2026 | 451 | 37% | +$758 | -$496 | -$35 |
+
+13 attempts failed at the 6% fall, 5 of them started in 2025-06 or later. Worst day -$7,578. So a typical win is about $1,000, and since 2024 the losses have eaten all of it.
+The code gives the same gap-and-go trades as the lists on October to December 2026, and on the other days the same trades as version 3's own code.
