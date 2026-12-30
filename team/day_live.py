@@ -28,7 +28,7 @@ STRATEGY = {
     "idea": "Six agents vote up or down on every 5-minute bar; the team trades with the vote when most of them agree, and is flat by the day's end.",
     "entry": "Long at a team score of +0.6 or more, short at -0.6 or less, with at least 3 votes",
     "exit": "When the score reaches 0 or turns, at the stop, or at the day's end (SPY 3:55 PM, Bitcoin 6:55 PM Toronto)",
-    "risk": "0.25% of the account at the stop; no new trades after a 1% loss in a day; half size at a 4% fall; all stops at 10%",
+    "risk": "0.25% of the account at the stop; no new trades after a 1% loss in a day; half size at a 4% fall; all stops at 6%",
     "tested": "Not proven. Paper trading it is the test.",
 }
 

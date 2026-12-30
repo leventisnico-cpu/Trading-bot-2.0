@@ -12,7 +12,7 @@ COST = {"SPY": 0.0001, "BTC-USD": 0.0005}
 CAP = {"SPY": 0.60, "BTC-USD": 0.40}
 BAR, HOUR = pd.Timedelta(minutes=5), 12
 LEVEL, LEAST, RISK = 0.6, 3, 0.0025
-DAY_LOSS, HALF_AT, FULL_AT, STOP_AT = 0.01, 0.04, 0.02, 0.10
+DAY_LOSS, HALF_AT, FULL_AT, STOP_AT = 0.01, 0.04, 0.02, 0.06
 REST = pd.Timedelta(minutes=30)
 
 
@@ -188,7 +188,7 @@ def trade(plan, minutes, start, equity, seats, peak=None):
             if want and m not in held and row[3] and not late:
                 stop_pct = row[2]
                 if stopped:
-                    notes.append((t, m, "alerts", "the account is stopped at a 10% fall"))
+                    notes.append((t, m, "alerts", "the account is stopped at a 6% fall"))
                 elif row[5]:
                     notes.append((t, m, "calendar", "no new trade around the news"))
                 elif seats["alerts"] and now <= opening * (1 - DAY_LOSS):

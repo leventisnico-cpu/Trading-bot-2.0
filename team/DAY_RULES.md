@@ -20,7 +20,7 @@ Bitcoin from 23:55 UTC (new trades 00:30 to 23:00).
 | Journal | Gives each voter a say of 0 to 2 from how its votes did over the next hour, last 20 days |
 | Calendar | No new trades from 30 minutes before to 60 minutes after a Fed decision, or during a hold in `holds.csv` |
 | Planner | Long at a score of +0.6, short at -0.6, with 3 votes or more. Leaves when the score reaches 0 or turns. Size: 0.25% of the account at the stop, at most 60% of it in SPY and 40% in Bitcoin, so never borrowed |
-| Alerts | Stop at one normal hour's move from the entry; 30 minutes without a new trade after one. After a 1% loss in a UTC day no new trades that day. Half size at a 4% fall from the peak until back to 2%. All stops at 10% |
+| Alerts | Stop at one normal hour's move from the entry; 30 minutes without a new trade after one. After a 1% loss in a UTC day no new trades that day. Half size at a 4% fall from the peak until back to 2%. All stops at 6% (a funded account may close at 8%; set before the first trade) |
 
 The score is the average of the votes that have a view, weighted by the journal. There is no profit target: the fast-test thread found
 that capping momentum trades at twice the risk lost on 2020-2023, so winners run until the score or the day ends.
