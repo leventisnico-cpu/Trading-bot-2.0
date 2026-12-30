@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "team"))
+import big  # noqa: E402
 import breakaway  # noqa: E402
 import day  # noqa: E402
 import day_live  # noqa: E402
@@ -192,3 +193,24 @@ def test_the_idea_on_trial_shorts_only_weak_afternoons(prices):
     x = next(x for x in got if x["day"] == "2025-07-01")
     entry, leave = (b["open"].loc[fell.normalize() + pd.Timedelta(minutes=m)] for m in (840, 955))
     assert x["after_costs_pct"] == pytest.approx(100 * (1 - leave / entry - 0.02 / entry), abs=0.001)
+
+
+def test_big_size_gap_and_go_and_attempts(prices, monkeypatch):
+    five, one = ({"SPY": x["SPY"].copy()} for x in prices)
+    gap = pd.Timestamp("2025-07-01 09:30", tz="America/New_York")
+    for x in (five, one):                                                  # opens 6% up and climbs, then falls through the open at 11:00
+        b, cols = x["SPY"], ["open", "high", "low", "close"]
+        b.loc[b.index >= gap, cols] *= 1.06
+        b.loc[(b.index >= gap + 5 * MIN) & (b.index < gap + 90 * MIN), cols] *= 1.01
+        b.loc[b.index >= gap + 90 * MIN, cols] *= 0.985
+    attempts, _ = big.run(five, one, START)
+    trades = [x for a in attempts for x in a["trades"]]
+    x = next(x for x in trades if x["why_in"].startswith("gap") and x["opened"] == gap + 30 * MIN)
+    assert x["side"] == 1 and x["closed"] == gap + 95 * MIN and "open" in x["why_out"]
+    assert sum(day.clock("SPY", pd.DatetimeIndex([y["opened"]]))[0][0] == pd.Timestamp("2025-07-01") for y in trades) == 1
+    assert all(1.8 < y["qty"] * y["entry"] / 100_000 < 2.4 for y in trades)
+    monkeypatch.setattr(big, "LIMITS", (0.03, 1.0, 1.0, 0.004))
+    attempts, _ = big.run(five, one, START)
+    assert len(attempts) > 1 and all(a["stopped"] for a in attempts[:-1])
+    for a, b in zip(attempts, attempts[1:]):
+        assert a["trades"][-1]["closed"] < b["start"] and all(y["opened"] >= b["start"] for y in b["trades"])

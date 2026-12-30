@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 
+import big
 import breakaway
 import day
 import news
@@ -246,6 +247,7 @@ def main(folder, now=None):
         print("OPEN SPY", side(p["side"]), p["qty"], "at", round(p["entry"], 2), "stop", round(p["stop"], 2), "since", iso(p["opened"]), "-", p["why"])
     for x in trips[len(old):]:
         print("NEW CLOSED TRADE", json.dumps(x))
+    big.record(folder / "big", bars, start, holds(folder), reports(folder), sent, now)
     store.refresh(folder / "bars", now)               # hourly prices for the cockpit's long charts
 
 

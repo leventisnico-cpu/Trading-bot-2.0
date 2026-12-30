@@ -12,7 +12,7 @@ COST = {"SPY": 0.0001, "BTC-USD": 0.0005}
 CAP = {"SPY": 0.60, "BTC-USD": 0.40}
 BAR, HOUR = pd.Timedelta(minutes=5), 12
 LEVEL, LEAST, RISK = 0.6, 3, 0.0025
-DAY_LOSS, HALF_AT, FULL_AT, STOP_AT = 0.01, 0.04, 0.02, 0.06
+DAY_LOSS, HALF_AT, FULL_AT, STOP_AT = LIMITS = 0.01, 0.04, 0.02, 0.06
 EARLY = pd.to_datetime(["2023-07-03", "2023-11-24", "2024-07-03", "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28", "2025-12-24",
                         "2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"])   # stock market closes at 13:00
 REST = pd.Timedelta(minutes=30)
@@ -137,8 +137,9 @@ def decide(bars, seats, holds=None):
     return out
 
 
-def trade(plan, minutes, start, equity, seats, peak=None, ends=None, cost=lambda m, qty, price: COST[m] * qty * price):
+def trade(plan, minutes, start, equity, seats, peak=None, ends=None, cost=lambda m, qty, price: COST[m] * qty * price, limits=LIMITS):
     """The shared account from `start`. A market in `ends` is closed at that moment and never traded again. `minutes` are the prices orders fill on. Returns trades, open positions, daily equity, notes."""
+    day_loss, half_at, full_at, stop_at = limits
     peak, half = peak or equity, False
     events = []
     for m, b in minutes.items():
@@ -191,16 +192,16 @@ def trade(plan, minutes, start, equity, seats, peak=None, ends=None, cost=lambda
             seen[m] = i
             want, now = row[1], value()
             peak = max(peak, now)
-            half = now <= peak * (1 - HALF_AT) or (half and now < peak * (1 - FULL_AT))
-            stopped = stopped or now <= peak * (1 - STOP_AT)
+            half = now <= peak * (1 - half_at) or (half and now < peak * (1 - full_at))
+            stopped = stopped or now <= peak * (1 - stop_at)
             if want and m not in held and row[3] and not late:
                 stop_pct = row[2]
                 if stopped:
                     notes.append((t, m, "alerts", "the account is stopped at a 6% fall"))
                 elif row[5]:
                     notes.append((t, m, "calendar", "no new trade around the news"))
-                elif seats["alerts"] and now <= opening * (1 - DAY_LOSS):
-                    notes.append((t, m, "alerts", "no new trade today after a 1% loss"))
+                elif seats["alerts"] and now <= opening * (1 - day_loss):
+                    notes.append((t, m, "alerts", f"no new trade today after a {100 * day_loss:.0f}% loss"))
                 elif t < rest.get(m, t):
                     notes.append((t, m, "alerts", "resting 30 minutes after a stop"))
                 else:
