@@ -94,3 +94,16 @@ VWAP = running sum of (high+low+close)/3 x volume, over volume, from 9:30.
 2. Close above both upper and VWAP: be long. Close below both lower and VWAP: be short. Otherwise be flat. This is entry, exit and reversal in one.
 3. Fill at the next price after the look. Flat at 15:55 (12:55 on 13:00 closes), never overnight.
 4. Size, set once at the open: account x 0.25% / (standard deviation of the last 14 daily close-to-close moves), at most 50% of the account.
+
+### Correction, 2026-12-30: afternoons after half days
+
+`usual()` in run.py had no value for the afternoon slots in the 14 sessions after a 1 PM close, so S1 stayed flat on those afternoons. The team's
+thread found this. Its version uses the last 14 sessions that had that time of day, which is what the rule above should mean. Rerun that way (`s1_half_day_fix.py`):
+
+| Cost, each side | Trades | t, all years | t 2005-15 / 2015-23 | Sharpe | A year | Largest fall | Years up | After costs, a trade |
+|---|---|---|---|---|---|---|---|---|
+| 1 cent a share | 4,221 | 3.15 | 1.92 / 2.49 | 0.74 | +10.4% | 40% | 14 of 19 | +2.4 bp |
+| 0.6 bp (the test's cost) | 4,221 | 2.93 | 2.20 / 1.86 | 0.69 | +9.7% | 45% | 15 of 19 | +2.3 bp |
+
+At one eighth of the size: +1.3% a year, largest fall 5.0%, worst day 0.6%. The verdict is the same: at the test's cost neither period reaches 2.4.
+The mix tests with S1 (S7, S8 and SECOND_RULES.md) were not rerun; none of them came near passing.
