@@ -10,9 +10,9 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, time
+from datetime import date, datetime, time, timedelta, timezone
 
-from .common import NY, Bars, Desk, DeskError, load_bars, load_json
+from .common import NY, Bars, Desk, DeskError, is_coin, load_bars, load_json
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/"
 
@@ -27,13 +27,15 @@ def download(symbol: str, query: str) -> dict:
         raise DeskError(f"no prices for {symbol} from Yahoo: {exc}") from exc
 
 
-def daily_rows(raw: dict, now: datetime) -> list[tuple]:
-    """Finished sessions only: today's bar is still moving until the close."""
-    q, today = raw["indicators"]["quote"][0], now.astimezone(NY).date()
-    finished = now.astimezone(NY).time() >= time(16, 15)
+def daily_rows(raw: dict, now: datetime, coin: bool = False) -> list[tuple]:
+    """Finished sessions only: today's bar is still moving until the close.
+    A coin's day runs from midnight to midnight UTC, so today's is never finished."""
+    zone = timezone.utc if coin else NY
+    q, today = raw["indicators"]["quote"][0], now.astimezone(zone).date()
+    finished = not coin and now.astimezone(NY).time() >= time(16, 15)
     rows = []
     for i, t in enumerate(raw["timestamp"]):
-        day = datetime.fromtimestamp(t, NY).date()
+        day = datetime.fromtimestamp(t, zone).date()
         if day > today or (day == today and not finished):
             continue
         o, h, l, c = (q[k][i] for k in ("open", "high", "low", "close"))
@@ -44,14 +46,18 @@ def daily_rows(raw: dict, now: datetime) -> list[tuple]:
     return rows
 
 
-def latest_quote(raw: dict, last_close: float | None, last_day: str | None) -> dict:
+def latest_quote(raw: dict, last_close: float, last_day: str, coin: bool = False) -> dict:
     """The newest traded price, pre-market included, against the last finished close."""
     closes = raw["indicators"]["quote"][0].get("close") or []
     ticks = [(t, c) for t, c in zip(raw.get("timestamp") or [], closes) if c is not None]
     meta = raw["meta"]
     t, price = max(ticks + [(meta["regularMarketTime"], meta["regularMarketPrice"])])
     asof = datetime.fromtimestamp(t, NY)
-    prev = last_close if last_day and last_day < asof.date().isoformat() else meta.get("previousClose")
+    if coin:                          # a gap in the history must not pass as a one-day move
+        yesterday = asof.astimezone(timezone.utc).date() - timedelta(days=1)
+        prev = last_close if date.fromisoformat(last_day) == yesterday else None
+    else:
+        prev = last_close if last_day < asof.date().isoformat() else meta.get("previousClose")
     return {"price": round(price, 4), "prev_close": round(prev, 4) if prev else None,
             "asof": asof.isoformat(), "source": "Yahoo Finance chart"}
 
@@ -64,10 +70,11 @@ def refresh(desk: Desk, symbols: list[str], now: datetime, get=download) -> dict
     quotes, failed = {}, []
     for sym in symbols:
         try:
-            rows = daily_rows(get(sym, "period1=0&period2=9999999999&interval=1d"), now)
+            rows = daily_rows(get(sym, "period1=0&period2=9999999999&interval=1d"), now, is_coin(sym))
             if len(rows) < 2:
                 raise DeskError(f"no price history for {sym}")
-            quotes[sym] = latest_quote(get(sym, "range=1d&interval=5m&includePrePost=true"), rows[-1][4], rows[-1][0])
+            quotes[sym] = latest_quote(get(sym, "range=1d&interval=5m&includePrePost=true"), rows[-1][4], rows[-1][0],
+                                       is_coin(sym))
             with open(folder / f"{sym}.csv", "w", newline="", encoding="utf-8") as f:
                 csv.writer(f).writerows([("date", "open", "high", "low", "close"), *rows])
         except (DeskError, KeyError, TypeError, IndexError, ValueError) as exc:

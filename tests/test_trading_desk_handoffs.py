@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from test_claude_trading_skill import NOW, cli, desk, event, iso, plan, series, set_calendar, walk  # noqa: F401
+from test_claude_trading_skill import NOW, cli, desk, event, iso, plan, series, set_calendar, set_rule, walk  # noqa: F401
 from trading_desk import alerts, board, book, feed, planner, relay
 from trading_desk.common import NY, DeskError
 
@@ -239,7 +239,80 @@ def test_after_the_close_the_change_is_still_against_yesterday(desk):  # noqa: F
 
 def test_cycle_runs_offline_agents_and_reports_missing_prices(desk, go, monkeypatch, capsys):  # noqa: F811
     monkeypatch.setattr(feed.refresh, "__defaults__", (yahoo(),))
+    set_rule(desk, '"BTC-USD"', '"IWM"')
     go("cycle", code=2)
     out = json.loads(capsys.readouterr().out)
     assert [f["symbol"] for f in out["no_prices_for"]] == ["IWM"]
     assert out["scan"]["ranked"] and "brief" in out
+
+
+# ------------------------------------------------------------- Bitcoin
+def btc(**kw):
+    return plan(symbol="BTC-USD", entry={"price": 48000.0, "trigger": "at_or_above"}, stop=46000.0, target=53000.0, **kw)
+
+
+def test_the_desk_covers_spy_and_bitcoin_only(desk, go):  # noqa: F811
+    assert desk.rules()["universe"]["symbols"] == ["SPY", "BTC-USD"]
+    go("plan", btc())
+    for other in ("QQQ", "IWM", "ETH-USD"):
+        go("plan", plan(symbol=other), code=1)
+
+
+def test_bitcoin_is_sized_in_fractions_with_its_own_costs(desk):  # noqa: F811
+    rules = desk.rules()
+    res = planner.evaluate(btc(), rules, book.account(desk, rules, NOW), planner.load_calendar(desk), NOW)
+    n = res["plan"]["shares"]
+    cost = 2 * n * 48000 * 0.0020                              # 0.15% commission and 0.05% slippage, each way
+    assert 0 < n < 1 and 495 < 2000 * n + cost <= 500          # 0.5% of $100,000
+    t = book.open_trade(desk, now=NOW, price=48000, shares=n, symbol="BTC-USD", direction="long", stop=46000)
+    c = book.close_trade(desk, t["id"], now=NOW, price=48000, reason="time")
+    assert c["fees"] == pytest.approx(2 * n * 48000 * 0.0015, abs=1e-3)
+    assert rules["costs"]["commission_min"] == 1.0             # SPY keeps its own
+
+
+def test_bitcoin_replay_pays_coin_costs_and_counts_weekends(desk):  # noqa: F811
+    from trading_desk import replay
+    from trading_desk.common import Bars
+    kw = dict(direction="long", setup={"name": "breakout", "lookback": 10}, stop_pct=.05, target_pct=.1, max_bars=5,
+              rules=desk.rules(), trials=1)
+    rows = Bars(series(walk(1500, 4), .2), False, False)
+    assert replay.run(rows, symbol="BTC-USD", **kw)["expectancy_r"] < replay.run(rows, symbol="SPY", **kw)["expectancy_r"]
+    assert replay.plan_params(btc(), NOW)["max_bars"] == 10 and replay.plan_params(plan(), NOW)["max_bars"] == 8
+
+
+def coin_feed(days):
+    def get(symbol, query):
+        at = [int(datetime.fromisoformat(d + "T00:00:00+00:00").timestamp()) for d in days]
+        closes = [48000.0 + i for i in range(len(days))]
+        if "interval=1d" in query:
+            return {"timestamp": at, "indicators": {"quote": [{k: closes for k in ("open", "high", "low", "close")}]}}
+        now = int(datetime.fromisoformat("2027-01-05T01:00:00+00:00").timestamp())
+        return {"timestamp": [now], "indicators": {"quote": [{"close": [49000.0]}]},
+                "meta": {"regularMarketTime": now, "regularMarketPrice": 49000.0}}
+    return get
+
+
+def test_bitcoin_day_ends_at_midnight_utc(desk):  # noqa: F811
+    evening = NOW.replace(hour=20)                              # already January 5 in UTC
+    res = feed.refresh(desk, ["BTC-USD"], evening, get=coin_feed(["2027-01-03", "2027-01-04", "2027-01-05"]))
+    assert [b.ts.date().isoformat() for b in feed.history(desk, "BTC-USD").rows] == ["2027-01-03", "2027-01-04"]
+    assert res["quotes"]["BTC-USD"]["prev_close"] == 48001.0
+    gap = feed.refresh(desk, ["BTC-USD"], evening, get=coin_feed(["2027-01-01", "2027-01-02", "2027-01-05"]))
+    assert gap["quotes"]["BTC-USD"]["prev_close"] is None       # an old close is not yesterday's
+
+
+def test_pine_uses_the_tradingview_name_for_bitcoin(desk, go, capsys):  # noqa: F811
+    saved = planner.save_plan(desk, btc(), NOW, book.account(desk, desk.rules(), NOW), "")
+    assert 'syminfo.ticker == "BTCUSD"' in alerts.pine(saved)
+
+
+def test_costs_of_open_trades_count_against_the_total_risk_cap(desk):  # noqa: F811
+    set_rule(desk, "max_position_pct = 100.0", "max_position_pct = 200.0")
+    book.open_trade(desk, now=NOW, price=48000, shares=0.35, symbol="BTC-USD", direction="long", stop=46000)
+    acct = book.account(desk, desk.rules(), NOW)
+    assert acct["open_risk"] == pytest.approx(0.35 * (2000 + 2 * 48000 * 0.0020))
+    res = planner.evaluate(btc(), desk.rules(), acct, planner.load_calendar(desk), NOW)
+    n = res["plan"]["shares"]
+    assert res["verdict"] == "PAPER-GO" and 0 < acct["open_risk"] + n * (2000 + 2 * 48000 * 0.0020) <= 1000
+    over = planner.evaluate(btc(shares=0.12), desk.rules(), acct, planner.load_calendar(desk), NOW)
+    assert "open risk" in over["checks"][11]["detail"]          # fits only if costs are ignored

@@ -27,7 +27,7 @@ Collect the events, then write a file and run `calendar set FILE`:
 (Dates above show the format only.) Set the verified span to what you actually
 checked, for all of the HIGH sources, and no wider: check 9 trusts it.
 If an official site is blocked, search results quoting that site's own page will do; say so. HIGH is Fed
-decisions, CPI and the jobs report; also PCE and mega-cap earnings when holding QQQ.
+decisions, CPI and the jobs report; also PCE. All of them move Bitcoin too.
 Fed minutes, PPI,
 GDP and job openings are MEDIUM. Include market holidays and early closes as LOW. `calendar week` shows the
 result; use `--days 21` for a two-week hold.
@@ -70,7 +70,7 @@ It ends with conditions, not predictions. Offer to schedule it; do not schedule 
 
 ## 7. Pre-market scan
 
-`fetch`, then `scan`, ranks gaps and compares each with that ETF's usual daily move. If Yahoo is
+`fetch`, then `scan`, ranks gaps and compares each with that market's usual daily move. For Bitcoin the change is since midnight UTC. If Yahoo is
 unreachable, pass quotes in the format `alert check` uses, with the previous regular-session close:
 `scan --quotes q.json --bars SPY=spy.csv`. An unusual gap goes to the movers agent to be explained. "Ordinary noise" is the usual answer.
 A gap is something to look at, not a reason to trade. Pre-market volume is thin
