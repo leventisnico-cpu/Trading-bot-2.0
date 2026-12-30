@@ -18,7 +18,7 @@ DROP_T = -1.5                           # at the first checkpoint; later ones dr
 MIN_DAYS = 20
 MIN_PLACED = 50                         # trades really sent to TradingView in time
 MIN_CHANCE = 0.70                       # of passing the firm's test, from the team's own days
-DAY_LOSS, TOTAL_LOSS, TARGETS = 5.0, 10.0, (10.0, 5.0)   # the firm's limits in %, to be confirmed with the firm
+DAY_LOSS, TOTAL_LOSS, TARGETS = 4.0, 8.0, (10.0, 5.0)    # The5ers High Stakes $100K, in %, to be confirmed
 
 
 def read(path):
