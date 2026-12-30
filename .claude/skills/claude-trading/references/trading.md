@@ -19,7 +19,7 @@ running the checks, never from what makes them pass.
 | `setup` | the mechanical version, see replay.md |
 | `acknowledged_events` | names of HIGH events the user knowingly holds through |
 
-The 12 checks: which ETF, up or down, entry price, exit price, profit target,
+The 12 checks: which market, up or down, entry price, exit price, profit target,
 trade size, time limit, why this trade, news check, daily goal, max trades, your
 rules. All 12 must pass. `acknowledged_events` is the user's decision: ask them,
 do not add names to clear check 9.
@@ -42,7 +42,7 @@ pass it on; a tidy plan for an untested idea is still an untested idea.
   When the level is hit the 12 checks run again at the new price. "Do not enter" there is final, and
   "at most N shares" replaces the planned size. `journal open`
   arms stop, target and time limit; `journal close` clears them.
-- Others: `alert add --kind move_pct --symbol QQQ --value 1`,
+- Others: `alert add --kind move_pct --symbol BTC-USD --value 3`,
   `alert add --kind time --at 2027-01-04T09:30:00-05:00 --label "Market opens"`.
 - `fetch` then `alert check` uses Yahoo quotes. For another source, `alert check --quotes quotes.json`:
   `{"SPY": {"price": 740.2, "prev_close": 734.4, "asof": "2026-12-28T10:15:00-05:00"}}`.

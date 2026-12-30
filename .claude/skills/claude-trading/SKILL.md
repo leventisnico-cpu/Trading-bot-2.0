@@ -1,9 +1,13 @@
 ---
 name: claude-trading
-description: A ten-agent trading desk for ETF trades (SPY, QQQ, IWM or any watchlist), covering trade plans with 12 pass/fail checks, price alerts and TradingView levels, replaying a setup on past market days, the week's economic calendar, why the market moved, morning research notes, pre-market scans, trading analytics, big-money tracking (13F, insiders, Congress, options, dark pools) and a trade journal. Use it whenever the user has a trade idea, asks "should I buy SPY", wants to size a position, set a stop, target or alert, backtest a setup, prep for the open or the week, asks what moved the market or what hedge funds or Congress are buying, or wants to log or review trades, even if they never say "trading desk".
+description: A ten-agent trading desk for SPY and Bitcoin (BTC-USD), covering trade plans with 12 pass/fail checks, price alerts and TradingView levels, replaying a setup on past market days, the week's economic calendar, why the market moved, morning research notes, pre-market scans, trading analytics, big-money tracking (13F, insiders, Congress, options, dark pools) and a trade journal. Use it whenever the user has a trade idea, asks "should I buy SPY" or "should I buy Bitcoin", wants to size a position, set a stop, target or alert, backtest a setup, prep for the open or the week, asks what moved the market or what hedge funds or Congress are buying, or wants to log or review trades, even if they never say "trading desk".
 ---
 
 # Claude trading desk
+
+The desk covers two markets, SPY and BTC-USD, on the owner's order. Do not scan, research or plan any other.
+Coins trade day and night, in fractions, with their own costs (`[coins]` in rules.toml); their day ends at
+midnight UTC, 7 PM New York in winter and 8 PM in summer.
 
 Ten agents share one rules file, one journal and one message board. Scripts do the
 arithmetic and hold the limits; you do the research, the judgement and the explaining.

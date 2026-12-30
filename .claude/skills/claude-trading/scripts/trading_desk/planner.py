@@ -6,7 +6,7 @@ import json
 import math
 from datetime import datetime, timedelta
 
-from .common import (Desk, DeskError, commission, load_json, number, parse_ts, round_trip_cost,
+from .common import (Desk, DeskError, load_json, number, parse_ts, round_trip_cost, rules_for,
                      slip_fraction)
 
 IMPACTS = ("HIGH", "MEDIUM", "LOW")
@@ -61,11 +61,11 @@ def max_shares(rules: dict, equity: float, entry: float, stop: float, open_risk:
     budget = min(budget, equity * r["max_open_risk_pct"] / 100 - open_risk)
     if equity <= 0 or budget <= 0:
         return 0.0
-    per_share = abs(entry - stop) + 2 * slip_fraction(rules) * entry
+    per_share = abs(entry - stop) + 2 * (slip_fraction(rules) + rules["costs"].get("commission_bps", 0.0) / 1e4) * entry
     shares = min(budget / per_share, equity * r["max_position_pct"] / 100 / entry)
     shares = math.floor(shares / step + 1e-9) * step
     # Commission has a floor per order, so step down until the total fits.
-    while shares > 0 and shares * per_share + 2 * commission(rules, shares) > budget + 1e-9:
+    while shares > 0 and shares * abs(entry - stop) + round_trip_cost(rules, shares, entry) > budget + 1e-9:
         shares -= step
     return round(max(shares, 0.0), 8)
 
@@ -74,6 +74,7 @@ def max_shares(rules: dict, equity: float, entry: float, stop: float, open_risk:
 def evaluate(plan: dict, rules: dict, acct: dict, cal: dict | None, now: datetime) -> dict:
     """Run all 12 checks. Each one passes or fails; there is no 'warning'."""
     plan = dict(plan)
+    rules = rules_for(rules, plan.get("symbol"))
     risk = rules["risk"]
     results: dict[str, tuple[bool, str]] = {}
 
@@ -103,7 +104,7 @@ def evaluate(plan: dict, rules: dict, acct: dict, cal: dict | None, now: datetim
         except (DeskError, KeyError, TypeError):
             pass
 
-    @check("1 Which ETF")
+    @check("1 Which market")
     def _():
         sym = str(plan["symbol"]).upper()
         return sym in rules["universe"]["symbols"], f"{sym}; allowed: {', '.join(rules['universe']['symbols'])}"
@@ -211,7 +212,7 @@ def evaluate(plan: dict, rules: dict, acct: dict, cal: dict | None, now: datetim
             bad.append(f"drawdown {acct['drawdown_pct']:.1f}%: stop and review")
         if len(acct["open"]) >= risk["max_open_trades"]:
             bad.append(f"{len(acct['open'])} trades already open")
-        if acct["open_risk"] + at_risk > eq * risk["max_open_risk_pct"] / 100 + 1e-9:
+        if acct["open_risk"] + at_risk + cost > eq * risk["max_open_risk_pct"] / 100 + 1e-9:
             bad.append("total open risk over the cap")
         held = sum(t["price"] * t["shares"] for t in acct["open"])
         if held + entry * shares > eq * risk["max_position_pct"] / 100 + 1e-9:

@@ -11,7 +11,8 @@ import statistics
 from datetime import datetime
 from statistics import NormalDist
 
-from .common import (Bar, Bars, Desk, DeskError, commission, parse_ts, session_bucket, slip_fraction)
+from .common import (Bar, Bars, Desk, DeskError, commission, is_coin, parse_ts, rules_for, session_bucket,
+                     slip_fraction)
 
 SETUPS = {
     "breakout": "close above (short: below) the extreme close of the previous `lookback` bars",
@@ -93,12 +94,13 @@ def run(bars: Bars, *, symbol: str, direction: str, setup: dict, stop_pct: float
     if not (0 < stop_pct < 1 and 0 < target_pct and max_bars >= 1):
         raise DeskError("stop, target and max bars must be positive (stop below 100%)")
     setup, sign, ev = normalise(setup), 1 if direction == "long" else -1, rules["evidence"]
+    rules = rules_for(rules, symbol)
     slip, equity = slip_fraction(rules), rules["account"]["equity"]
     comm = 0.0
     if equity > 0:
         r = rules["risk"]
         notional = equity * min(r["risk_per_trade_pct"] / 100 / stop_pct, r["max_position_pct"] / 100)
-        comm = 2 * commission(rules, notional / bars.rows[-1].close) / notional
+        comm = 2 * commission(rules, notional / bars.rows[-1].close, bars.rows[-1].close) / notional
     args = (sign, stop_pct, target_pct, max_bars, slip, comm)
 
     taken, free_from = [], 0
@@ -181,9 +183,9 @@ def plan_params(plan: dict, now: datetime) -> dict:
     """Turn a plan's price levels into the relative rule that can be replayed."""
     entry = plan["entry"]["price"]
     start, end = now.date(), parse_ts(plan["exit_by"]).date()
-    # Sessions after today, holidays not removed: entry is the bar after the signal.
+    # Sessions after today, holidays not removed: entry is the bar after the signal. Coins trade every day.
     days = sum(1 for d in range(start.toordinal() + 1, end.toordinal() + 1)
-               if datetime.fromordinal(d).weekday() < 5)
+               if datetime.fromordinal(d).weekday() < 5 or is_coin(plan["symbol"]))
     return {"symbol": plan["symbol"], "direction": plan["direction"], "setup": plan["setup"],
             "stop_pct": abs(entry - plan["stop"]) / entry, "target_pct": abs(plan["target"] - entry) / entry,
             "max_bars": max(days, 1)}
