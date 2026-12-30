@@ -103,9 +103,9 @@ def say(bars, ballots, on=True):
     return w
 
 
-def closed_for_news(idx, holds=()):
+def closed_for_news(idx, holds=(), fed=True):
     out = np.zeros(len(idx), bool)
-    for d in FED:
+    for d in FED if fed else ():
         t = pd.Timestamp(d + " 14:00", tz="America/New_York")
         out |= (idx >= t - pd.Timedelta(minutes=30)) & (idx < t + pd.Timedelta(minutes=60))
     for start, end in holds:
@@ -131,12 +131,13 @@ def decide(bars, seats, holds=None):
         d["news"] = closed_for_news(end, (holds or {}).get(m, ())) if seats["calendar"] else False
         d["open_ok"], d["must_close"] = windows(m, end)
         d["want"] = np.sign(d["score"]).where((d["score"].abs() >= LEVEL) & (d["count"] >= LEAST) & d["hour"].gt(0), 0)
+        d["share"], d["unit"] = np.minimum(CAP[m], RISK / d["hour"]) if seats["planner"] else CAP[m], d["hour"]
         out[m] = d.join(v).set_axis(end)
         out[m].attrs["say"] = w.iloc[-1].to_dict()
     return out
 
 
-def trade(plan, minutes, start, equity, seats, peak=None, ends=None):
+def trade(plan, minutes, start, equity, seats, peak=None, ends=None, cost=lambda m, qty, price: COST[m] * qty * price):
     """The shared account from `start`. A market in `ends` is closed at that moment and never traded again. `minutes` are the prices orders fill on. Returns trades, open positions, daily equity, notes."""
     peak, half = peak or equity, False
     events = []
@@ -148,7 +149,7 @@ def trade(plan, minutes, start, equity, seats, peak=None, ends=None):
         late = windows(m, b.index)[1]
         events += zip(b.index, [m] * len(b), b["open"], b["high"], b["low"], b["close"], np.where(fresh, at, -1), late)
     events.sort(key=lambda e: (e[0], e[1]))
-    rows = {m: d[["score", "want", "hour", "open_ok", "must_close", "news", "count"]].to_numpy(dtype=float) for m, d in plan.items()}
+    rows = {m: d[["score", "want", "hour", "open_ok", "must_close", "news", "count", "share", "unit"]].to_numpy(dtype=float) for m, d in plan.items()}
     held, done, seen, rest = {}, [], {}, {}
     last, notes, days = {}, [], {}
     today, opening, stopped = None, equity, False
@@ -159,12 +160,12 @@ def trade(plan, minutes, start, equity, seats, peak=None, ends=None):
     def leave(m, t, price, why):
         nonlocal equity
         p = held.pop(m)
-        fee = COST[m] * p["qty"] * price
+        fee = cost(m, p["qty"], price)
         gross = p["side"] * p["qty"] * (price - p["entry"])
         equity += gross - fee
-        risk = p["qty"] * abs(p["entry"] - p["stop0"])
+        risk = p["qty"] * p["unit"]
         done.append({"opened": p["opened"], "closed": t, "market": m, "side": p["side"], "qty": p["qty"], "entry": p["entry"], "exit": price,
-                     "stop": p["stop0"], "pnl": gross - fee - p["fee"], "gross": gross, "r": (gross - fee - p["fee"]) / risk,
+                     "stop": p["stop0"], "pnl": gross - fee - p["fee"], "gross": gross, "risk": risk, "r": (gross - fee - p["fee"]) / risk,
                      "why_in": p["why"], "why_out": why})
 
     for t, m, o, h, low, c, i, late in events:
@@ -203,14 +204,13 @@ def trade(plan, minutes, start, equity, seats, peak=None, ends=None):
                 elif t < rest.get(m, t):
                     notes.append((t, m, "alerts", "resting 30 minutes after a stop"))
                 else:
-                    share = min(CAP[m], RISK / stop_pct) if seats["planner"] else CAP[m]
-                    qty = now * share * (0.5 if half else 1.0) / o
+                    qty = now * row[7] * (0.5 if half else 1.0) / o
                     qty = float(np.floor(qty)) if m == "SPY" else float(np.floor(qty * 1000) / 1000)
                     if qty:
-                        fee = COST[m] * qty * o
+                        fee = cost(m, qty, o)
                         equity -= fee
                         stop = o * (1 - want * stop_pct) if seats["alerts"] else o * (1 - want * 0.99)
-                        held[m] = {"side": int(want), "qty": qty, "entry": o, "stop": stop, "stop0": o * (1 - want * stop_pct), "opened": t, "fee": fee,
+                        held[m] = {"side": int(want), "qty": qty, "entry": o, "stop": stop, "stop0": o * (1 - want * stop_pct), "opened": t, "fee": fee, "unit": o * row[8],
                                    "why": "team score %+.2f from %d votes" % (row[0], row[6])}
         p = held.get(m)
         if p and ((low <= p["stop"]) if p["side"] > 0 else (h >= p["stop"])):

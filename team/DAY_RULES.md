@@ -1,9 +1,49 @@
 # The team day trades the S&P 500 (SPY), long and short
 
-Written 2026-12-30, before these rules were run on any price. Nico, the same day: "right now we're not doing buying and
-holding. We're doing hedge fund style, proactive daily day trades. Longing positions, shorting positions." Paper trading no
-longer waits for a passed test: its job is to find what works. Practice money only, one team, ten agents, two markets.
-The hold-for-days strategy in RULES.md ended at the price of 2026-12-30 21:16 UTC. The account carries on with its money.
+**In force: version 2, from the open of 2026-12-31.** Practice money only, one team, the S&P 500 only (through SPY), nothing overnight.
+Nico, 2026-12-30: "just focus on the S&P 500 and just trade that ... copy profitable traders that publicize their strategies".
+
+The rule is the half-hourly breakaway of Zarattini, Aziz and Barbon ("Beat the Market"), chosen by the fast-test thread
+(`research/fast/COPY_RULES.md`, PR 20, commit 5cfcbf0) as the best of eight published rules. It uses 5-minute bars and New York time.
+
+- Usual move at a time of day: the average of |close / that day's open - 1| at that time over the last 14 sessions that had it.
+- Upper line: the higher of today's open and yesterday's close, times (1 + usual move). Lower line: the lower of the two, times (1 - usual move).
+- Looks at 10:00, 10:30 ... 15:30 only. Close above the upper line and the day's average traded price: long. Below the lower line and
+  that average: short. Otherwise no position. That is entry, exit and reversal. Filled at the next 1-minute price.
+- Closed at 15:55, or 12:55 when the market closes at 13:00.
+- Size: 0.25% of the account divided by one normal day (standard deviation of the last 14 daily moves), at most 50% of the account.
+- Cost: 1 cent a share each side, as in the test. Real fills on TradingView are logged, because at 2 cents most of the profit is gone.
+
+| Agent | Part in version 2 |
+|---|---|
+| Analytics | Finds the usual band. Decides |
+| Big money | The day's average traded price. Must agree |
+| Planner | The looks, the size, the end of the day |
+| Alerts | Emergency stop 3 normal days from the entry, half an hour without a new trade after one; no new trade after a 1% loss in a day; half size at a 4% fall until 2%; all stops at 6% |
+| Calendar | News holds from `news.py`: they only prevent new trades |
+| Journal | Records every trade and the running result |
+| Scanner, movers, time machine, research | Say what they see at every look. They do not vote, because the test was done without them |
+
+Not in the test: the emergency stop, the limits of the alerts agent, the news holds, and using sessions of 13:00 closes correctly for the
+usual move (the test's code skipped afternoons for 14 sessions after one). On October to December 2026 both codes give the same trades otherwise.
+
+**Tested:** 2005 to 2023, 4,080 trades, 36% won, +2 basis points a trade after costs, t 2.8, about +1.1% a year at this size, largest fall 4.9%.
+Looked at after about 102 tries, where luck alone can reach t 3.3, so **not proven**. Others report it weak since 2024. 100 trades in a row
+were up 58% of the time, and telling edge from luck on live trades alone would take about 3,000.
+
+## When something is replaced, and what would prove it
+
+`boss/RULES.md` decides, on live practice trades only: results are judged at 100, 200, 300 and 400 closed trades of one version of these
+rules, and there a version passes, carries on or is dropped. This is version 2. The number goes up when anything that decides entries, exits or
+size changes, a replaced agent included, and the count starts again. Nothing is changed because of a bad day.
+
+The fast-test thread tests the same rules on older prices alongside. Replays of past days are for watching and are never counted in the live
+record. The hourly run works trades out from the prices after the fact, so a trade counts as really placed only when it reached
+TradingView in time (`on_tradingview`). Real money stays Nico's decision.
+
+## Version 1, ended 2026-12-30 (two Bitcoin trades, no SPY trade)
+
+Written 2026-12-30, before it was run on any price.
 
 **S&P 500 only since 2026-12-30, 21:34 UTC**, on Nico's order ("just focus on the S&P 500 and just trade that"), through SPY. Bitcoin trades
 stopped; the research agent still reads its price. Version 1 failed its test on 2018 to 2023 (`research/fast`, PR 20: SPY 3,747 trades, -0.10R after
@@ -31,17 +71,6 @@ that capping momentum trades at twice the risk lost on 2020-2023, so winners run
 
 **Costs, each side:** SPY 0.01% of the amount, Bitcoin 0.05%, as in `research/fast`. Bitcoin's is that of a futures contract, because
 shorting it needs one; the 0.20% of the old strategy was for buying coins. Cash earns nothing and short funding is not counted.
-
-## When something is replaced, and what would prove it
-
-`boss/RULES.md` decides, on live practice trades only: results are judged at 100, 200, 300 and 400 closed trades of one version of these
-rules, and there a version passes, carries on or is dropped. This is version 1. The number goes up when anything that decides entries, exits or
-size changes, a replaced agent included, and the count starts again. So agents are replaced at those checkpoints: the one the team is
-reliably better without (t of -2 or lower on daily differences, after 20 days). Nothing is changed because of a bad day.
-
-The fast-test thread tests the same rules on older prices alongside. Replays of past days are for watching and are never counted in the live
-record. The hourly run works trades out from the prices after the fact, so a trade counts as really placed only when it reached
-TradingView in time (`on_tradingview`). Real money stays Nico's decision.
 
 ## Replay of version 1, 2026-12-30, after the rules were committed (54380d2)
 

@@ -8,6 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "team"))
+import breakaway  # noqa: E402
 import day  # noqa: E402
 import day_live  # noqa: E402
 
@@ -66,7 +67,7 @@ def flat(price, n=600):
 
 
 def orders(b, want):
-    d = pd.DataFrame({"score": 0.0, "want": 0.0, "hour": 0.01, "open_ok": 1.0, "must_close": 0.0, "news": 0.0, "count": 4.0}, b.index[::5])
+    d = pd.DataFrame({"score": 0.0, "want": 0.0, "hour": 0.01, "open_ok": 1.0, "must_close": 0.0, "news": 0.0, "count": 4.0, "share": 0.25, "unit": 0.01}, b.index[::5])
     for i, w in want.items():
         d.iloc[i:, :2] = w
     return {"BTC-USD": d}
@@ -109,11 +110,23 @@ def test_a_hold_stops_new_trades_only(prices, full):
     assert x["opened"] not in [t["opened"] for t in got["trades"] if t["market"] == "BTC-USD"]
 
 
-def test_feed_is_built_from_the_records(full):
-    lines = day_live.feed(full, START)
-    assert sum(x["kind"] == "order" for x in lines) == len(full["trades"]) + len(full["held"])
-    assert sum(x["kind"] == "fill" for x in lines) == len(full["trades"])
-    assert all(len(x["text"]) < 200 for x in lines) and lines == sorted(lines, key=lambda x: x["ts"])
+def test_a_live_check_writes_true_records(prices, tmp_path, monkeypatch, capsys):
+    five, one = prices
+    json_ = day_live.json
+    begin = {"from": str(START), "equity": 100_000.0, "peak": 100_000.0, "earlier_trades": [], "earlier_round_trips": [], "earlier_days": []}
+    (tmp_path / "day_start.json").write_text(json_.dumps(begin))
+    monkeypatch.setattr(day_live.store, "refresh", lambda *_: None)
+    for now in ("2025-07-02 15:03", "2025-07-02 21:03", "2025-07-05 12:03"):      # open, after the close, weekend
+        now = pd.Timestamp(now, tz="UTC")
+        monkeypatch.setattr(day_live, "refresh", lambda *_, now=now: {"5m": {"SPY": five["SPY"][five["SPY"].index + day.BAR <= now]}, "1m": {"SPY": one["SPY"][one["SPY"].index < now]}})
+        day_live.main(tmp_path, now)
+        assert "STOPPED" not in capsys.readouterr().out
+        live = json_.loads((tmp_path / "live.json").read_text())
+        assert set(live["markets"]["SPY"]["agents"]) == set(day.AGENTS)
+    lines = [json_.loads(x) for x in (tmp_path / "feed.jsonl").read_text().splitlines()]
+    trips = (tmp_path / "daytrades.csv").read_text().splitlines()[1:]
+    assert trips and sum(x["kind"] == "fill" for x in lines) == len(trips) == sum(x["kind"] == "order" for x in lines)
+    assert all(len(x["text"]) < 200 for x in lines)
 
 
 def test_a_short_stock_day_ends_early():
@@ -128,3 +141,24 @@ def test_a_dropped_market_is_closed_and_never_traded_again(prices, full):
     last = [t for t in got["trades"] if t["market"] == "BTC-USD"][-1]
     assert last["opened"] == x["opened"] and last["closed"] == end and "no longer" in last["why_out"]
     assert "BTC-USD" not in got["held"] and any(t["market"] == "SPY" and t["opened"] > end for t in got["trades"])
+
+
+def test_the_breakaway_never_sees_later_prices(prices):
+    five, one = prices
+    got = breakaway.run(five, one, START, 100_000.0)
+    assert {x["side"] for x in got["trades"]} == {1, -1}
+    for x in got["trades"]:
+        t = pd.DatetimeIndex([x["opened"], x["closed"]])
+        assert t[0].minute in (0, 30) and day.clock("SPY", t)[0].nunique() == 1 and x["qty"] * x["entry"] <= 50_500
+    cut = pd.Timestamp("2025-07-02 17:10", tz="UTC")
+    part = breakaway.run(*({m: b[b.index < cut] for m, b in x.items()} for x in prices), START, 100_000.0)
+    assert part["trades"] == [x for x in got["trades"] if x["closed"] < cut]
+
+
+def test_the_levels_told_beforehand_are_the_ones_used_at_the_look(prices):
+    b = prices[0]["SPY"]
+    for now in ("2025-07-02 14:05", "2025-07-02 19:07"):
+        now = pd.Timestamp(now, tz="UTC")
+        minute, top, bottom = breakaway.next_levels(b[b.index + day.BAR <= now], now)
+        row = breakaway.plan(b)["SPY"].loc[pd.Timestamp("2025-07-02", tz="America/New_York").tz_convert("UTC") + minute * MIN]
+        assert (row["top"], row["bottom"]) == (pytest.approx(top), pytest.approx(bottom))
