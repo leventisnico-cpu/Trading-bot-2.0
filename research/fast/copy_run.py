@@ -72,6 +72,7 @@ def run(a, days, last, skip=15):
         np.add.at(n, t[:, 0].astype(int), 1)
         G[k], N[k] = (g * size)[skip:], (n * size)[skip:]
     G["S7"], N["S7"] = sum(G.values()) / 6, sum(N.values()) / 6
+    G["S8"], N["S8"] = ((x["S1"] + x["S3"] + x["S4"]) / 3 for x in (G, N))
     idx = pd.to_datetime(np.array(days[skip:]))
     T = lambda x: x.mean() / x.std(ddof=1) * len(x) ** 0.5
     rows, nets = [], {}
@@ -86,7 +87,9 @@ def run(a, days, last, skip=15):
             t = tr[k][tr[k][:, 0] >= skip]
             r |= dict(trades=len(t), won=(t[:, 2] > 2 * COST).mean() * 100, gross_bp=t[:, 2].mean() * 1e4,
                       long_bp=t[t[:, 1] > 0, 2].mean() * 1e4, short_bp=t[t[:, 1] < 0, 2].mean() * 1e4)
-        r["PASS"] = bool(r["t_net"] >= 2.4 and min(r["half1"], r["half2"], r["year_pct_1bp"]) > 0)
+        by = net.groupby(net.index.year).sum()
+        r["no_best_year"] = (by.sum() - by.max()) * 100
+        r["PASS"] = bool(r["t_net"] >= 2.4 and min(r["half1"], r["half2"], r["year_pct_1bp"], r["no_best_year"]) > 0)
         rows.append(r)
     return pd.DataFrame(rows).set_index("rule"), pd.DataFrame(nets)
 

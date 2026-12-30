@@ -28,3 +28,29 @@ prices on Nico's PC show a full S&P 500 spread of 1.1 to 1.2 bp in 2021-2023, so
 **Known beforehand about 2024 on.** Others report S1 weakening: Sharpe 0.39 from May 2024 to March 2026 (github.com/PazSheimy/spy-intraday-momentum-oos),
 about zero since 2025 (github.com/giovannibrusco/zarattini-2024-momentum-spy). So that period is not fully unseen for S1 or S7.
 Not tested because the full rules are behind a paywall: Concretum's improved opening range breakout and its VIX version.
+
+## Results of the first test, 2026-12-30 (SPY, 2015-12 to 2023, 2,027 days)
+
+Nothing passed. The 2024 to 2026 prices stay closed.
+
+| | Trades | Won | Before costs, a trade | t after costs | A year, after costs | Same at 1 bp | Largest fall | Zero at a cost, each side, of |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 1,742 | 37% | +2.7 bp | 1.77 | +8.6% | +4.0% | 42% | 1.35 bp |
+| S2 | 2,008 | 47% | +1.0 bp | -2.32 | -6.1% | -11.4% | 59% | 0.14 bp |
+| S3 | 1,360 | 49% | +2.7 bp | 1.56 | +8.7% | +5.1% | 43% | 1.57 bp |
+| S4 | 298 | 53% | +6.7 bp | 1.81 | +4.6% | +3.8% | 9% | 3.05 bp |
+| S5 | 1,005 | 48% | +0.9 bp | -0.81 | -5.4% | -7.9% | 87% | below zero |
+| S6 | 1,035 | 50% | +0.1 bp | 0.43 | +2.1% | -0.6% | 26% | 0.91 bp |
+| S7 | all | | | 0.89 | +2.1% | -1.2% | 20% | 0.86 bp |
+
+"Before costs, a trade" is at constant size; the other figures use the sizing rule and are simple sums, not compounded.
+The three breakouts (S1, S3, S4) make money together and the others do not. That is seen afterwards, so it needs prices nobody here has used.
+
+## Second test, on older unused prices (written before downloading them)
+
+SPY 5-minute bars from about the end of 2005 to 2015-11-16. This project has never used them. Rules, sizing and costs exactly as above.
+Four tries (about 102 in all): S1, S3 and S4 alone, and S8 = one third of the size in each of the three.
+**Pass mark:** t of at least 2.4 after 0.6 bp a side, above zero in both halves, above zero at 1 bp, and above zero without its best year
+(2008 could otherwise carry everything). Only the passing rule with the highest t goes on to the final check on 2024-01-01 to 2026-09-30.
+The S1 paper covers 2007-2024, so older years are not unseen by its authors. Their choice of numbers may flatter S1 there; S3 and S4 date from
+the 1980s and 1990 and have no such problem.
