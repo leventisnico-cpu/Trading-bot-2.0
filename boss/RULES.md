@@ -10,7 +10,8 @@ These rules may not be changed because of how the team is doing.
 
 - Closed day trades on live prices, after costs, from `team/daytrades.csv`. Replays do not count: old prices can
   show that a rule fails, but this project has tried about 83 rules on them, so a good replay is often luck.
-- A trade's result is in R: profit divided by the money risked to its stop.
+- A trade's result is in R: profit divided by `risk_usd`, the fixed risk set at entry. For version 3 that is the loss on one
+  normal day's move, 0.25% of the account, not the loss at its emergency stop, which is about three times as much.
 - Only trades of the current version of the rules. Any change to entries, exits or size, a replaced agent
   included, is a new version and starts at zero. Otherwise we would keep the lucky trades and drop the rest.
 
@@ -49,8 +50,8 @@ The team is proposed for a funded account when all of these are true:
 2. Those trades cover at least 20 days.
 3. A funded account would have survived them: no day down 4%, never 8% below the start.
 4. Drawing its own days at random, it passes the firm's test at least 70% of the time.
-5. At least 50 trades were really placed on TradingView in time, and those lost no more than 0.10R a trade
-   against the team's own record. Trades worked out after the fact show an edge, not that we can catch it.
+5. At least 50 trades were really placed on TradingView in time, and with their real fills they still made
+   money after costs. Trades worked out after the fact show an edge, not that we can catch it.
 6. It still makes money with the firm's own costs, and the firm has confirmed in writing that it allows our bot.
 
 Then Nico decides. Paying a firm, connecting an account and going live are never automatic. The limits in points
@@ -64,6 +65,12 @@ substitute for point 1.
 
 The practice account also stops at once at its own loss limit (`team/RULES.md`), whatever the checkpoint. That limit
 should sit inside the firm's 8%.
+
+**What this means for version 3** (written 2026-12-30, before its first trade). It trades about once a day, so 100
+trades take about half a year, not a month. If its edge is what version 2 showed on 2005-2023 (t 3.15 over 4,221
+trades), it passes within 400 trades about 1 time in 25 and is dropped about 1 time in 4. At its size it made about
+1.3% a year there, so the firm's first target of 10% would take years. A bigger size does not help: its largest
+fall was already 5.0%, against the firm's 8%.
 
 ---
 

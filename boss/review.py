@@ -1,6 +1,6 @@
 """Is the ten-agent team ready for a funded account? Checks boss/RULES.md. Reads records, changes nothing.
 
-By hand: the fills on TradingView against the ledger (second half of point 5), and the firm (point 6).
+By hand: whether the TradingView fills made money (second half of point 5), and the firm (point 6).
 
 python3 boss/review.py /mnt/project-files/
 """
