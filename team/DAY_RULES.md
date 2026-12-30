@@ -24,12 +24,13 @@ The rule is the half-hourly breakaway of Zarattini, Aziz and Barbon ("Beat the M
 | Journal | Records every trade and the running result |
 | Scanner, movers, time machine, research | Say what they see at every look. They do not vote, because the test was done without them |
 
-Not in the test: the emergency stop, the limits of the alerts agent, the news holds, and using sessions of 13:00 closes correctly for the
-usual move (the test's code skipped afternoons for 14 sessions after one). On October to December 2026 both codes give the same trades otherwise.
+Not in the test: the emergency stop, the limits of the alerts agent, the news holds, and nothing else: the first test skipped afternoons for 14 sessions
+after a 13:00 close, and was rerun. On October to December 2026 both codes give the same trades otherwise.
 
-**Tested:** 2005 to 2023, 4,080 trades, 36% won, +2 basis points a trade after costs, t 2.8, about +1.1% a year at this size, largest fall 4.9%.
+**Tested** (rerun with the 13:00 closes handled as here, commit e11c249): 2005 to 2023, 4,221 trades, 36% won, +2.4 basis points a trade after costs,
+t 3.15, about +1.3% a year at this size, largest fall 5.0%, up in 14 of 19 years. It missed the test's pass mark (2.4) in both periods (2.20 and 1.86).
 Looked at after about 102 tries, where luck alone can reach t 3.3, so **not proven**. Others report it weak since 2024. 100 trades in a row
-were up 58% of the time, and telling edge from luck on live trades alone would take about 3,000.
+were up 60% of the time, and telling edge from luck on live trades alone would take about 3,000.
 
 ## When something is replaced, and what would prove it
 

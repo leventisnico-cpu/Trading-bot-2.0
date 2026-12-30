@@ -30,7 +30,7 @@ STRATEGY = {
     "entry": "At 10:00, 10:30 ... 3:30 PM: long above the band and the day's average price, short below both",
     "exit": "At the first half hour where that is no longer true, or at 3:55 PM (12:55 PM on short days). Never overnight",
     "risk": "0.25% of the account on a normal day's move, at most 50% in SPY; emergency stop at 3 normal days; done for the day after a 1% loss; all stops at 6%",
-    "tested": "Best of 8 published rules, not proven: 2005-2023, 4,080 trades, 36% won, about +1.1% a year at this size. Others report it weak since 2024.",
+    "tested": "Best of 8 published rules, not proven: 2005-2023, 4,221 trades, 36% won, about +1.3% a year at this size. Others report it weak since 2024.",
 }
 MARKETS = ("SPY",)
 
