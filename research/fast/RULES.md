@@ -67,3 +67,19 @@ and both together, 2018-01-01 to 2023-12-29. SPY fills and stops use 5-minute ba
 Costs as the team has them: 0.01% and 0.05% a side. The stop of the whole account at a 6% fall is switched off, otherwise the test would end
 early; the first day it would have acted is reported. News holds are not replayed, and Fed days only where the team's list has them.
 Same pass mark, on daily account changes in %, for SPY alone and Bitcoin alone (two more tries, 91 now). Held-back prices open only after a pass.
+
+### Results of the team's rules, version 1, 2026-12-30
+
+Both markets fail, from 2018-02-01 to 2023-12-29. The held-back prices stay closed.
+
+| Alone | Trades | Won | Before costs, a trade | After costs, a trade | R after costs | t of daily result | Best year |
+|---|---|---|---|---|---|---|---|
+| SPY | 3,747 | 32% | -1.5 bp (t -2.6) | -3.5 bp | -0.10 | -5.2 | -1.9% (2018) |
+| Bitcoin | 13,351 | 23% | -1.1 bp (t -1.2) | -11.1 bp | -0.17 | -11.9 | -29.6% (2020) |
+| Both | 17,058 | 25% | -1.2 bp (t -1.6) | -9.4 bp | -0.15 | -12.7 | -31.7% (2018) |
+
+- Every year lost in both markets. With its 6% stop on, the shared account would have closed on 2018-04-06, after about two months.
+- What each voter's view was worth over the next hour, before costs, in bp (SPY / Bitcoin): scanner +0.2 / -1.9, movers +1.1 / -2.2,
+  big money +0.7 / +0.5, time machine -0.9 / -0.4, analytics +1.9 / +0.6, research -0.2 / +1.1. A round trip costs 2 / 10.
+  No voter covers its costs over an hour. Looked at after the run and not tested for luck, so a lead at most.
+- This is the same picture as R1: on SPY the day's usual band (analytics) is where the little there is comes from.
