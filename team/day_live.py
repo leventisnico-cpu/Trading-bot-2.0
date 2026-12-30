@@ -27,9 +27,9 @@ STRATEGY = {
     "name": "Ten-agent day trading, long and short", "timeframe": "1m/5m",
     "idea": "Six agents vote up or down on every 5-minute bar; the team trades with the vote when most of them agree, and is flat by the day's end.",
     "entry": "Long at a team score of +0.6 or more, short at -0.6 or less, with at least 3 votes",
-    "exit": "When the score reaches 0 or turns, at the stop, or at the day's end (SPY 3:55 PM, Bitcoin 6:55 PM Toronto)",
+    "exit": "When the score reaches 0 or turns, at the stop, or at the day's end (3:55 PM Toronto, earlier when the market closes early)",
     "risk": "0.25% of the account at the stop; no new trades after a 1% loss in a day; half size at a 4% fall; all stops at 6%",
-    "tested": "Not proven. Paper trading it is the test.",
+    "tested": "FAILED on 2018-2023: 3,747 SPY trades, 32% won, -0.10R a trade after costs, every year lost. A published S&P 500 day-trading rule is being tested to replace it.",
 }
 
 
@@ -90,12 +90,12 @@ def side(x):
     return "long" if x > 0 else "short"
 
 
-def feed(got, start):
+def feed(got, start, ends=()):
     """What the agents passed to each other, in order. Every line comes from their own numbers."""
     out = []
     add = lambda t, a, b, m, kind, text: out.append({"ts": iso(t), "from": a, "to": b, "market": KEY[m], "kind": kind, "text": text[:199]})
     for m, plan in got["plan"].items():
-        d = plan[plan.index >= start]
+        d = plan[(plan.index >= start) & (plan.index < dict(ends).get(m, pd.Timestamp.max.tz_localize("UTC")))]
         for a in day.VOTERS:
             for t in d.index[d[a].diff().fillna(d[a]) != 0]:
                 add(t, a, "journal", m, "analysis", day.words(m, d.loc[t], a))
@@ -163,8 +163,8 @@ def main(folder, now=None):
     if not all(len(b[b.index >= start]) for m, b in bars["1m"].items() if m != "SPY"):
         print("no finished minute since the start yet")
         return
-    stop = holds(folder)
-    got = day.run(bars["5m"], bars["1m"], seats, start, first, stop)
+    stop, ends = holds(folder), {m: pd.Timestamp(t) for m, t in switch.get("ends", {}).items()}
+    got = day.run(bars["5m"], bars["1m"], seats, start, first, stop, ends=ends)
     sent = on_time(folder)
     trips = round_trips(got["trades"], sent)
     old = list(csv.DictReader((folder / "daytrades.csv").open(newline=""))) if (folder / "daytrades.csv").exists() else []
@@ -192,12 +192,14 @@ def main(folder, now=None):
     path = folder / "feed.jsonl"
     done = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
     seen = {json.dumps(x, sort_keys=True) for x in done}
-    fresh = [x for x in feed(got, start) if json.dumps(x, sort_keys=True) not in seen]
+    fresh = [x for x in feed(got, start, ends) if json.dumps(x, sort_keys=True) not in seen]
     with path.open("a") as f:
         f.writelines(json.dumps(x) + "\n" for x in fresh)
 
     markets = {}
     for m, d in got["plan"].items():
+        if m in ends and m not in got["held"]:
+            continue                                 # no longer traded, only read by the research agent
         x, p = d.iloc[-1], got["held"].get(m)
         view = lambda v: "up" if v > 0 else "down" if v < 0 else "flat"
         agents = {a: {"view": view(x[a]) if seats[a] else "none", "says": day.words(m, x, a)} for a in day.VOTERS}
@@ -221,7 +223,7 @@ def main(folder, now=None):
         if not seats[a]:
             review[a] = {"version": 0, "verdict": "SEAT EMPTY"}
             continue
-        other = day.run(bars["5m"], bars["1m"], {**seats, a: 0}, start, first, stop)
+        other = day.run(bars["5m"], bars["1m"], {**seats, a: 0}, start, first, stop, ends=ends)
         both = pd.concat([got["days"], other["days"]], axis=1).ffill()
         diff = (both.pct_change().fillna(both / first - 1)).iloc[:, 0] - (both.pct_change().fillna(both / first - 1)).iloc[:, 1]
         diff = diff[diff.index < today]

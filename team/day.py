@@ -136,8 +136,8 @@ def decide(bars, seats, holds=None):
     return out
 
 
-def trade(plan, minutes, start, equity, seats, peak=None):
-    """The shared account from `start`. `minutes` are the prices orders fill on. Returns trades, open positions, daily equity, notes."""
+def trade(plan, minutes, start, equity, seats, peak=None, ends=None):
+    """The shared account from `start`. A market in `ends` is closed at that moment and never traded again. `minutes` are the prices orders fill on. Returns trades, open positions, daily equity, notes."""
     peak, half = peak or equity, False
     events = []
     for m, b in minutes.items():
@@ -171,6 +171,10 @@ def trade(plan, minutes, start, equity, seats, peak=None):
         if t.normalize() != today:
             today, opening = t.normalize(), value()
         last[m] = o
+        if ends and m in ends and t >= ends[m]:
+            if m in held:
+                leave(m, t, o, "planner: this market is no longer traded")
+            continue
         p = held.get(m)
         row = rows[m][i] if i >= 0 else None
         new = row is not None and seen.get(m) != i
@@ -218,15 +222,16 @@ def trade(plan, minutes, start, equity, seats, peak=None):
             "stopped": stopped, "last": last, "peak": peak}
 
 
-def run(bars, minutes, seats, start, equity, holds=None, peak=None):
+def run(bars, minutes, seats, start, equity, holds=None, peak=None, ends=None):
     plan = decide(bars, seats, holds)
-    return {**trade(plan, minutes, start, equity, seats, peak), "plan": plan}
+    return {**trade(plan, minutes, start, equity, seats, peak, ends), "plan": plan}
 
 
 def words(m, d, a):
     """What one agent sees on one bar, with its numbers."""
     v = d[a] if a in VOTERS else 0
     p = "%.0f" if m != "SPY" else "%.2f"
+    other = "Bitcoin" if m == "SPY" else "SPY"
     side = {1: "up", -1: "down", 0: "no view"}[int(np.sign(v))]
     n = lambda x: p % x if x == x else "n/a"
     pct = lambda x: "%+.2f%%" % (100 * x) if x == x else "n/a"
@@ -236,5 +241,5 @@ def words(m, d, a):
         "bigmoney": f"Price {n(d['close'])} against the day's average {n(d['average'])}: {side}",
         "timemachine": f"The next hour at this time brought {pct(d['usual'])} on average over 20 days (t {d['usual_t']:+.1f}): {side}",
         "analytics": f"The day's usual band is {n(d['bottom'])} to {n(d['top'])}, price {n(d['close'])}: {side}",
-        "research": ("The other market is closed: no view" if d["other"] != d["other"] else f"The other market moved {pct(d['other'])} in the last hour: {side}"),
+        "research": ("%s is closed: no view" % other if d["other"] != d["other"] else f"{other} moved {pct(d['other'])} in the last hour: {side}"),
     }[a]

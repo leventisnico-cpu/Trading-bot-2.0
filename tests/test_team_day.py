@@ -119,3 +119,12 @@ def test_feed_is_built_from_the_records(full):
 def test_a_short_stock_day_ends_early():
     t = pd.DatetimeIndex(["2026-12-24 12:30", "2026-12-24 12:55", "2026-12-23 12:55"]).tz_localize("America/New_York").tz_convert("UTC")
     assert day.windows("SPY", t)[0].tolist() == [False, False, True] and day.windows("SPY", t)[1].tolist() == [False, True, False]
+
+
+def test_a_dropped_market_is_closed_and_never_traded_again(prices, full):
+    x = [t for t in full["trades"] if t["market"] == "BTC-USD" and t["closed"] - t["opened"] > 3 * MIN][2]
+    end = x["opened"] + 2 * MIN
+    got = day.run(*prices, day.FULL, START, 100_000.0, ends={"BTC-USD": end})
+    last = [t for t in got["trades"] if t["market"] == "BTC-USD"][-1]
+    assert last["opened"] == x["opened"] and last["closed"] == end and "no longer" in last["why_out"]
+    assert "BTC-USD" not in got["held"] and any(t["market"] == "SPY" and t["opened"] > end for t in got["trades"])

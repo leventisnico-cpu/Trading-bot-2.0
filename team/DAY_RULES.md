@@ -1,9 +1,13 @@
-# The team day trades SPY and Bitcoin, long and short
+# The team day trades the S&P 500 (SPY), long and short
 
 Written 2026-12-30, before these rules were run on any price. Nico, the same day: "right now we're not doing buying and
 holding. We're doing hedge fund style, proactive daily day trades. Longing positions, shorting positions." Paper trading no
 longer waits for a passed test: its job is to find what works. Practice money only, one team, ten agents, two markets.
 The hold-for-days strategy in RULES.md ended at the price of 2026-12-30 21:16 UTC. The account carries on with its money.
+
+**S&P 500 only since 2026-12-30, 21:34 UTC**, on Nico's order ("just focus on the S&P 500 and just trade that"), through SPY. Bitcoin trades
+stopped; the research agent still reads its price. Version 1 failed its test on 2018 to 2023 (`research/fast`, PR 20: SPY 3,747 trades, -0.10R after
+costs, every year lost; Bitcoin worse), so version 2 will be the best published S&P 500 day-trading rule from that thread, with its honest numbers.
 
 **Clock.** Decisions at every finished 5-minute bar. Orders fill at the next 1-minute open. Stops are checked on 1-minute prices; if
 the price opens beyond a stop, it fills there. Never held overnight: SPY is flat from 15:55 New York (new trades 10:00 to 15:00),
