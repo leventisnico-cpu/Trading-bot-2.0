@@ -18,7 +18,7 @@ def test_kinds_of_day_use_nothing_after_the_open():
     assert a.D1.iloc[-1] in (0, 1) and a.D3.dtype == bool
 
 
-def test_fed_and_first_friday_are_news_days():
-    idx = pd.to_datetime(["2010-01-27", "2010-02-05", "2010-02-12"])
-    one = np.ones(3)
-    assert frame(one, one, one, one, idx).D3.tolist() == [False, False, True]
+def test_fed_jobs_and_prices_are_news_days():
+    idx = pd.to_datetime(["2010-01-27", "2010-02-05", "2010-02-19", "2010-02-12"])
+    one = np.ones(4)
+    assert frame(one, one, one, one, idx).D3.tolist() == [False, False, False, True]

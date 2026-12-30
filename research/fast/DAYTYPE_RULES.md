@@ -11,7 +11,7 @@ by kind of day has not been looked at. 2024-01-01 to 2026-09-30 stays closed.
 |---|---|---|---|
 | D1 | Wild: standard deviation of the last 14 daily moves above its median of the last 252 sessions | on wild days | Zarattini et al. report better results when VIX is high |
 | D2 | Big gap: today's open is further from yesterday's close than the average of the last 14 gaps | on big gaps | Overnight news starts trends |
-| D3 | News: scheduled Fed decision (federalreserve.gov) or first Friday of the month (stand-in for the jobs report, wrong on some months) | not on news days | Moves jump and turn |
+| D3 | News: scheduled Fed decision (federalreserve.gov), US jobs report or consumer prices (release dates from bls.gov) | not on news days | Moves jump and turn |
 | D4 | Quiet yesterday: yesterday's high-low range below the average of the 14 sessions before it | after a quiet day | Crabel: wide days follow narrow ones |
 | D5 | At least three of the four above in favour | then only | Playbook of all four |
 | D6 | D1 | S1 on wild days, F4 of SECOND_RULES.md (trade back to the open) on calm days | Trend when wild, reversal when calm |
@@ -22,4 +22,13 @@ days out as zero; and the gain itself must be real, with t of at least 2.4: for 
 daily difference from plain S1. Without that last one, any part of S1 that happened to be lucky would pass.
 **Final check**, once, for the passing one with the highest gain t, on 2024-01-01 to 2026-09-30: above zero with t of at least 1.65, Sharpe above 0.5 and above plain S1.
 
-Seven tries, about 117 in all. No threshold will be changed after the run. Whatever fails goes into the team's playbook as "makes no proven difference".
+## Added before the run: the team's own six kinds of day
+
+From `team/PLAYBOOK.md` (branch claude/project-thread-lhik0b, commit 96210e1), definitions unchanged; the first that fits counts: news (as D3), short (13:00 close),
+wild (standard deviation of the last 14 daily moves 1.2% or more), gap (open at least half of that away from yesterday's close), quiet (under 0.6%), ordinary.
+- **S1 by type**, six tries: a type counts as different only if S1's average there differs from all other days with t beyond 2.64 either way (5% shared over six), in the
+  same direction in both halves. Worse and below zero in both halves: stay out. Otherwise the row stays S1.
+- **Another strategy by type**, 30 tries: S3, F1, F2, F3, F4 on each type. It replaces S1 there only if its average after costs has t of at least 3.2 (5% over 30), is above zero in
+  both halves, and is above S1's on those days.
+
+7 + 6 + 30 = 43 tries, about 153 in all. No threshold will be changed after the run. Whatever fails goes into the team's playbook as "makes no proven difference".
