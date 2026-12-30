@@ -58,6 +58,7 @@ def run(bars, minutes, start, holds=None, reports=()):
 
 
 def record(folder, bars, start, holds, reports, sent, now):
+    """Writes the big-size records. Returns what the agents say about them and what goes in their messages."""
     folder.mkdir(exist_ok=True)
     attempts, p = run(bars["5m"], bars["1m"], start, holds, reports)
     b = bars["5m"]["SPY"]
@@ -108,3 +109,7 @@ def record(folder, bars, start, holds, reports, sent, now):
         print("BIG OPEN SPY", json.dumps(live["position"]))
     for t in trips[len(old):]:
         print("BIG NEW CLOSED TRADE", json.dumps(t))
+    says = {"planner": {"view": day_live.side(held["side"]).replace("long", "up").replace("short", "down") if held else "flat", "says": f"{text}. Size 1.9 times the account"[:199]},
+            "alerts": {"view": "none", "says": f"Emergency stop at {held['stop']:.2f}, last price {a['last']['SPY']:.2f}" if held else "No position. The emergency stop sits three normal days away; the attempt fails at a 6% fall"},
+            "journal": {"view": "none", "says": f"{len(trips)} closed big trades, {len(won)} won, result {sum(won) + sum(lost):+,.0f} dollars after costs, attempt {len(attempts)}"}}
+    return says, {"trades": [t for a in attempts for t in a["trades"]], "held": a["held"], "notes": [n for a in attempts for n in a["notes"]], "gaps": set(p["date"][p["way"] != 0])}

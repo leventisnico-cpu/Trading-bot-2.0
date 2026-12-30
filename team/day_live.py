@@ -104,22 +104,26 @@ def views(x, v):
     return out
 
 
-def feed(got, watch, start, kinds):
-    """What the agents passed to each other at every look, in order. Every line comes from their own numbers."""
+def feed(got, watch, start, kinds, book):
+    """What the agents passed to each other at every look, in order. Every line comes from their own numbers. Orders and fills are those of `book`, the big size."""
     out = []
     add = lambda t, a, b, kind, text: out.append({"ts": iso(t), "from": a, "to": b, "market": "SPY", "kind": kind, "text": text[:199]})
     d = got["plan"]["SPY"]
     for t, x in d[d.index >= start].iterrows():
         if x["minute"] == breakaway.LOOKS[0]:
-            add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: {'stay out today' if kinds[x['date']] in playbook.STAY_OUT else 'trade the breakaway'}")
+            add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: {'gap and go' if x['date'] in book['gaps'] else 'stay out today' if kinds[x['date']] in playbook.STAY_OUT else 'trade the breakaway'}")
         for a, (_, text) in views(x, watch.loc[t]).items():
             add(t, a, "planner" if a in ("analytics", "bigmoney") else "team", "analysis", text)
+        if x["date"] in book["gaps"]:
+            if x["minute"] == breakaway.LOOKS[0]:
+                add(t, "planner", "team", "signal", f"Gap and go: {'long' if x['open'] > x['before'] else 'short'}, out on a 5-minute close back through the open at {x['open']:.2f}")
+            continue
         quiet = kinds[x["date"]] in playbook.STAY_OUT
         call = "Quiet day: the playbook says stay out" if quiet else {1: "Above both: long", -1: "Below both: short", 0: "Not beyond both the band and the average: no position"}[int(x["want"])]
         add(t, "planner", "team", "signal", call)
-    for t, _, a, text in got["notes"]:
+    for t, _, a, text in book["notes"]:
         add(t, a, "planner", "risk", text)
-    for p in [*got["trades"], *got["held"].values()]:
+    for p in [*book["trades"], *book["held"].values()]:
         stop = p.get("stop0", p["stop"])
         add(p["opened"], "planner", "alerts", "order", f"{side(p['side']).capitalize()} {p['qty']:.0f} shares at {p['entry']:,.2f}, emergency stop {stop:,.2f}: {p.get('why_in') or p.get('why')}")
         if "closed" in p:
@@ -205,10 +209,13 @@ def main(folder, now=None):
         w.writerows(begin["earlier_trades"])
         w.writerows([str(t)[:16], "SPY", "buy" if s > 0 else "sell", round(100 * q * p / first, 2), round(p, 4), why]
                     for t, s, q, p, why in sorted(fills, key=lambda x: x[0]))
+    told = big.record(folder / "big", bars, start, holds(folder), reports(folder), sent, now)
+    if not told:
+        return
     path = folder / "feed.jsonl"
     seen = set(path.read_text().splitlines()) if path.exists() else set()
     with path.open("a") as f:
-        f.writelines(x + "\n" for x in map(json.dumps, feed(got, watch, start, kinds)) if x not in seen)
+        f.writelines(x + "\n" for x in map(json.dumps, feed(got, watch, start, kinds, told[1])) if x not in seen)
 
     b5 = bars["5m"]["SPY"]
     x, p, ahead = table.iloc[-1], got["held"].get("SPY"), breakaway.next_levels(b5, now)
@@ -229,6 +236,7 @@ def main(folder, now=None):
     share = min(breakaway.CAP, breakaway.RISK / unit)
     agents["planner"] = {"view": ("up" if p["side"] > 0 else "down") if p else "flat", "says": f"{plan}. Size {100 * share:.0f}% of the account"[:199]}
     agents["alerts"] = {"view": "none", "says": f"Emergency stop at {p['stop']:.2f}, last price {got['last']['SPY']:.2f}" if p else f"No position. A normal day moves {100 * unit:.2f}%; the emergency stop sits three times that away"}
+    agents.update(told[0])                            # the big size is the main trade; version 3's own numbers are in the fields below
     position = {"side": side(p["side"]), "qty": p["qty"], "entry": round(p["entry"], 2), "stop": round(p["stop"], 2), "target": None, "opened": iso(p["opened"]),
                 "why": p["why"], "on_tradingview": ("SPY", iso(p["opened"])) in sent} if p else None
     opening = next((x["equity"] for x in reversed(rows) if x["day"] < str(today.date())), begin["peak"])
@@ -247,7 +255,6 @@ def main(folder, now=None):
         print("OPEN SPY", side(p["side"]), p["qty"], "at", round(p["entry"], 2), "stop", round(p["stop"], 2), "since", iso(p["opened"]), "-", p["why"])
     for x in trips[len(old):]:
         print("NEW CLOSED TRADE", json.dumps(x))
-    big.record(folder / "big", bars, start, holds(folder), reports(folder), sent, now)
     store.refresh(folder / "bars", now)               # hourly prices for the cockpit's long charts
 
 
