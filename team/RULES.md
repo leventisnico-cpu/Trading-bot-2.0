@@ -9,6 +9,9 @@ evening before its first trade. What differs from the text below, decided before
 - Loss brakes, taken from the risk office: half size after a 4% fall from the peak until it is back to 2%, everything
   off at 7%, and then only Nico restarts it. Decided when a UTC day ends, traded at the next open. Agents are compared
   without the brakes. The sizes and brakes were set before the first trade, to survive, not to improve a replay.
+- Levels in force, the same for both markets: buy at a team score of +0.5 or more with 2 votes or more; sell at -0.2 or
+  less, after at least 5 trading days' worth of hours (120 for Bitcoin, 35 for SPY). The emergency stop and the loss brakes can sell sooner. The
+  +0.3 and 0 in the first table belong to the planner fired on 2026-12-29. (Clarified 2026-12-30, no rule changed.)
 - Every part, the line-up, the costs, the firing rule and the go-live rule are the same.
 
 Replayed once before the smaller sizes and the brakes, with at most half the account in each market: 2025 -0.5% (fall 4.3%; always holding the same sizes +3.8%), 2026 -2.1% (fall
