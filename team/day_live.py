@@ -17,6 +17,7 @@ import day
 import news
 import numpy as np
 import pandas as pd
+import playbook
 import store
 
 EVERY = 60
@@ -102,12 +103,14 @@ def views(x, v):
     return out
 
 
-def feed(got, watch, start):
+def feed(got, watch, start, kinds):
     """What the agents passed to each other at every look, in order. Every line comes from their own numbers."""
     out = []
     add = lambda t, a, b, kind, text: out.append({"ts": iso(t), "from": a, "to": b, "market": "SPY", "kind": kind, "text": text[:199]})
     d = got["plan"]["SPY"]
     for t, x in d[d.index >= start].iterrows():
+        if x["minute"] == breakaway.LOOKS[0]:
+            add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: version 2")
         for a, (_, text) in views(x, watch.loc[t]).items():
             add(t, a, "planner" if a in ("analytics", "bigmoney") else "team", "analysis", text)
         call = {1: "Above both: long", -1: "Below both: short", 0: "Not beyond both the band and the average: no position"}[int(x["want"])]
@@ -140,6 +143,13 @@ def round_trips(trades, sent=()):
              "on_tradingview": "yes" if (KEY[x["market"]], iso(x["opened"])) in sent else "no"} for x in trades]
 
 
+def reports(folder):
+    """Days with a US jobs or consumer price report, from the holds written beforehand."""
+    path = folder / "holds.csv"
+    rows = csv.DictReader(path.open(newline="")) if path.exists() else []
+    return {str(news.utc(x["to_utc"]).tz_convert("America/New_York").date()) for x in rows if x["reason"].startswith(("US jobs", "US consumer"))}
+
+
 def on_time(folder):
     """The team trades that were really placed on TradingView in time, as the TradingView thread logged them."""
     path = folder / "tradingview" / "day_orders.csv"
@@ -164,7 +174,11 @@ def main(folder, now=None):
     watch = day.votes({"SPY": bars["5m"]["SPY"]}, day.FULL)["SPY"]
     watch = watch[1].join(watch[0]).set_axis(bars["5m"]["SPY"].index + day.BAR)
     sent = on_time(folder)
-    trips = begin["earlier_round_trips"] + round_trips(got["trades"], sent)
+    table = breakaway.table(bars["5m"]["SPY"])
+    kinds = playbook.by_day(table, reports(folder))
+    kind = lambda t: kinds[day.clock("SPY", pd.DatetimeIndex([pd.Timestamp(t)]))[0][0]]
+    trips = [{**x, "day_type": ""} for x in begin["earlier_round_trips"]]
+    trips += [{**x, "day_type": kind(x["opened_utc"])} for x in round_trips(got["trades"], sent)]
     path = folder / "daytrades.csv"
     old = list(csv.DictReader(path.open(newline=""))) if path.exists() else []
     if [(x["opened_utc"], x["side"]) for x in old] != [(x["opened_utc"], x["side"]) for x in trips[: len(old)]]:
@@ -190,10 +204,10 @@ def main(folder, now=None):
     path = folder / "feed.jsonl"
     seen = set(path.read_text().splitlines()) if path.exists() else set()
     with path.open("a") as f:
-        f.writelines(x + "\n" for x in map(json.dumps, feed(got, watch, start)) if x not in seen)
+        f.writelines(x + "\n" for x in map(json.dumps, feed(got, watch, start, kinds)) if x not in seen)
 
     b5 = bars["5m"]["SPY"]
-    x, p, ahead = breakaway.table(b5).iloc[-1], got["held"].get("SPY"), breakaway.next_levels(b5, now)
+    x, p, ahead = table.iloc[-1], got["held"].get("SPY"), breakaway.next_levels(b5, now)
     agents = {a: {"view": v, "says": text[:199]} for a, (v, text) in views(x, watch.iloc[-1]).items()}
     when = lambda m: "%d:%02d %s" % ((m // 60 - 1) % 12 + 1, m % 60, "AM" if m < 720 else "PM")
     if ahead:
@@ -204,6 +218,7 @@ def main(folder, now=None):
     agents["journal"] = {"view": "none", "says": f"{done['trades']} closed trades under these rules" + (f", {done['won_pct']}% won, {done['average_r']:+.2f}R on average" if done["trades"] > 1 else "")}
     held_back = day.closed_for_news(pd.DatetimeIndex([now]), holds(folder).get("SPY", ()), fed=False)[0]
     agents["calendar"] = {"view": "none", "says": "News hold: no new trades now" if held_back else "No news hold right now"}
+    agents["calendar"]["says"] += f". Day type on {x['date'].date()}: {kinds[x['date']]}"
     unit = b5["close"].groupby(day.clock("SPY", b5.index)[0]).last().pct_change().tail(breakaway.DAYS).std()
     share = min(breakaway.CAP, breakaway.RISK / unit)
     agents["planner"] = {"view": ("up" if p["side"] > 0 else "down") if p else "flat", "says": f"{plan}. Size {100 * share:.0f}% of the account"[:199]}
@@ -214,7 +229,7 @@ def main(folder, now=None):
     live = {"written": iso(now), "next_check": iso((now - pd.Timedelta(minutes=3)).floor("h") + pd.Timedelta(minutes=63)), "check_every_min": EVERY, "equity": round(got["equity"], 2),
             "day_pnl_usd": round(got["equity"] - opening, 2), "day_trades": sum(x["closed_utc"][:10] == str(today.date()) for x in trips),
             "status": "stopped" if got["stopped"] else "trading", "rules": RULES, "strategy": STRATEGY, "result": done,
-            "markets": {"SPY": {"position": position, "plan": plan, "decided": iso(got["plan"]["SPY"].index[-1]), "agents": agents}}}
+            "markets": {"SPY": {"position": position, "plan": plan, "day_type": kinds[x["date"]], "day_type_of": str(x["date"].date()), "decided": iso(got["plan"]["SPY"].index[-1]), "agents": agents}}}
     board = {"written": str(now)[:16], "equity": live["equity"], "stopped": got["stopped"], "size_dial": 0.5 if got["half"] else 1.0,
              "holding_pct": {"SPY": round(100 * p["side"] * p["qty"] * got["last"]["SPY"] / got["equity"], 2)} if p else {}, "open_orders": {},
              "last_price": {"SPY": [str(b5.index[-1])[:16], round(float(b5["close"].iloc[-1]), 2)]}, "review": {}}

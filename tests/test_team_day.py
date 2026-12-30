@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "team"))
 import breakaway  # noqa: E402
 import day  # noqa: E402
 import day_live  # noqa: E402
+import playbook  # noqa: E402
 
 START = pd.Timestamp("2025-06-25", tz="UTC")
 MIN = pd.Timedelta(minutes=1)
@@ -162,3 +163,14 @@ def test_the_levels_told_beforehand_are_the_ones_used_at_the_look(prices):
         minute, top, bottom = breakaway.next_levels(b[b.index + day.BAR <= now], now)
         row = breakaway.plan(b)["SPY"].loc[pd.Timestamp("2025-07-02", tz="America/New_York").tz_convert("UTC") + minute * MIN]
         assert (row["top"], row["bottom"]) == (pytest.approx(top), pytest.approx(bottom))
+
+
+def test_the_day_is_named_from_what_is_known_at_the_open(prices):
+    b = prices[0]["SPY"]
+    full = playbook.by_day(breakaway.table(b))
+    for d in list(full)[16:20]:
+        end = d.tz_localize("America/New_York") + pd.Timedelta(hours=9, minutes=35)
+        assert playbook.by_day(breakaway.table(b[b.index < end]))[d] == full[d] != "unknown"
+    ask = lambda d, unit, gap: playbook.name(d, unit, gap, {"2027-01-08"})
+    assert [ask("2027-01-27", 0.02, 0), ask("2027-01-08", 0.02, 0), ask("2026-12-24", 0.02, 0), ask("2027-01-11", 0.012, 0.01), ask("2027-01-11", 0.008, -0.004),
+            ask("2027-01-11", 0.005, 0.002), ask("2027-01-11", 0.008, 0.001)] == ["news", "news", "short", "wild", "gap", "quiet", "ordinary"]
