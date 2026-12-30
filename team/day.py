@@ -13,6 +13,8 @@ CAP = {"SPY": 0.60, "BTC-USD": 0.40}
 BAR, HOUR = pd.Timedelta(minutes=5), 12
 LEVEL, LEAST, RISK = 0.6, 3, 0.0025
 DAY_LOSS, HALF_AT, FULL_AT, STOP_AT = 0.01, 0.04, 0.02, 0.06
+EARLY = pd.to_datetime(["2023-07-03", "2023-11-24", "2024-07-03", "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28", "2025-12-24",
+                        "2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"])   # stock market closes at 13:00
 REST = pd.Timedelta(minutes=30)
 
 
@@ -24,9 +26,10 @@ def clock(m, idx):
 
 def windows(m, idx):
     """At these moments: may a trade be opened, must everything be closed?"""
-    _, minute = clock(m, idx)
+    date, minute = clock(m, idx)
     if m == "SPY":
-        return (minute >= 600) & (minute <= 900), (minute >= 955) | (minute < 570)
+        end = np.where(date.isin(EARLY), 780, 960)
+        return (minute >= 600) & (minute <= end - 60), (minute >= end - 5) | (minute < 570)
     return (minute >= 30) & (minute <= 1380), minute >= 1435
 
 

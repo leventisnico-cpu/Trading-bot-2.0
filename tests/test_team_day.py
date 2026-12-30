@@ -114,3 +114,8 @@ def test_feed_is_built_from_the_records(full):
     assert sum(x["kind"] == "order" for x in lines) == len(full["trades"]) + len(full["held"])
     assert sum(x["kind"] == "fill" for x in lines) == len(full["trades"])
     assert all(len(x["text"]) < 200 for x in lines) and lines == sorted(lines, key=lambda x: x["ts"])
+
+
+def test_a_short_stock_day_ends_early():
+    t = pd.DatetimeIndex(["2026-12-24 12:30", "2026-12-24 12:55", "2026-12-23 12:55"]).tz_localize("America/New_York").tz_convert("UTC")
+    assert day.windows("SPY", t)[0].tolist() == [False, False, True] and day.windows("SPY", t)[1].tolist() == [False, True, False]
