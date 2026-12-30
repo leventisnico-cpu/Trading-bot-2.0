@@ -16,19 +16,19 @@ Read as: a size at which a typical winning trade is about $1,000. An average of 
 This account is written to the `big/` folder. Gap and go and the size were chosen after seeing the results, and gap and go was practically zero on 2024 to 2026
 (+0.6% a year at full size, t 0.11), so this is practice, not proof.
 
-## Past trades at this size, run once after the rules above were committed (4f7bc38)
+## Past trades at this size, run after the rules above were committed (4f7bc38)
 
 2020-01 to 2026-12, put together from the test thread's trade lists for gap and go and version 3 (prices already used for choosing). After costs:
 
-| | Trades | Won | Average win | Average loss | Average trade |
+| At 1.9 times the account | Trades | Won | Average win | Average loss | Average trade |
 |---|---|---|---|---|---|
-| All | 1,337 | 39% | +$1,230 | -$640 | +$87 |
-| 2020 to 2023 | 751 | 41% | +$1,436 | -$744 | +$156 |
-| 2024 to 2026 | 586 | 36% | +$925 | -$517 | $0 |
-| Gap and go, 2024 to 2026 | 135 | 33% | +$1,558 | -$584 | +$114 (t 1.0) |
-| Breakaway, 2024 to 2026 | 451 | 37% | +$758 | -$496 | -$35 |
+| All | 1,333 | 39% | +$1,162 | -$603 | +$82 |
+| 2020 to 2023 | 749 | 41% | +$1,353 | -$703 | +$148 |
+| 2024 to 2026 | 584 | 36% | +$877 | -$488 | -$2 |
+| Gap and go, 2024 to 2026 | 135 | 33% | +$1,469 | -$551 | +$107 (t 1.0) |
+| Breakaway, 2024 to 2026 | 449 | 37% | +$718 | -$467 | -$34 |
 
-13 attempts failed at the 6% fall, 5 of them started in 2025-06 or later. Worst day -$7,578. So a typical win is about $1,000, and since 2024 the losses have eaten all of it.
+13 attempts failed at the 6% fall. Worst day -$7,217. So a typical win is about $1,000, and since 2024 the losses have eaten all of it.
 The code gives the same gap-and-go trades as the lists on October to December 2026, and on the other days the same trades as version 3's own code.
 
-The table was run at 2.0 times the account. At the 1.9 in force every dollar figure is about 5% smaller.
+First run at 2.0 times the account, before the size was lowered so the order fits: average win $1,230, loss $640, trade $87, also 13 failed attempts; since 2024 $925, $517 and $0.
