@@ -13,10 +13,10 @@ URL = "https://query1.finance.yahoo.com/v8/finance/chart/%s?interval=1h&range=%s
 COLUMNS = ["open", "high", "low", "close", "volume"]
 
 
-def fetch(symbol, span):
+def fetch(symbol, span, url=URL):
     for wait in (2, 5, 15, None):
         try:
-            req = urllib.request.Request(URL % (symbol, span), headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(url % (symbol, span), headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=60) as f:
                 return json.load(f)["chart"]["result"][0]
         except (OSError, ValueError, KeyError, TypeError):

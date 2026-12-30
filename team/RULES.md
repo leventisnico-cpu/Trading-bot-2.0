@@ -1,5 +1,7 @@
 # The team: ten agents, one strategy, one account
 
+**Ended 2026-12-30 on Nico's order. The team now day trades, long and short: see DAY_RULES.md.** This file is the record of the old strategy.
+
 **Changed on Nico's order, 2026-12-29: the team trades SPY and Bitcoin only.** The account was restarted that
 evening before its first trade. What differs from the text below, decided before any replay of it:
 

@@ -91,8 +91,8 @@ def say(bars, ballots, on=True):
         v, saw = ballots[m]
         ahead = (b["close"].shift(-HOUR) / b["close"] - 1) / saw["hour"]
         x = v.mul(ahead, axis=0).where(v != 0)
-        day = (b.index + BAR * (HOUR + 1)).normalize()  # the UTC day in which the answer was known
-        marks.append(x.groupby(day).mean())
+        known = pd.Series(b.index, b.index).shift(-HOUR) + BAR  # a fund's answer may come the next morning
+        marks.append(x[known.notna()].groupby(known.dropna().dt.normalize()).mean())
     mark = pd.concat(marks).groupby(level=0).mean()
     t = mark.rolling(20, min_periods=5).mean() / mark.rolling(20, min_periods=5).std().replace(0, np.nan) * 20 ** 0.5
     w = (1 + t.fillna(0) / 2).clip(0, 2)

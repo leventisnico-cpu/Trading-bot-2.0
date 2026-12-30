@@ -28,14 +28,26 @@ that capping momentum trades at twice the risk lost on 2020-2023, so winners run
 **Costs, each side:** SPY 0.01% of the amount, Bitcoin 0.05%, as in `research/fast`. Bitcoin's is that of a futures contract, because
 shorting it needs one; the 0.20% of the old strategy was for buying coins. Cash earns nothing and short funding is not counted.
 
-## When something is replaced
+## When something is replaced, and what would prove it
 
-- After every 100 closed trades: if the average trade after costs is below zero, the strategy is replaced by one written down first.
-- An agent is fired when the team is reliably better without it: t of -2 or lower on daily differences after 20 days. Checked on Saturdays.
-- Rules are not changed because of a bad day.
+`boss/RULES.md` decides, on live practice trades only: results are judged at 100, 200, 300 and 400 closed trades of one version of these
+rules, and there a version passes, carries on or is dropped. This is version 1. The number goes up when anything that decides entries, exits or
+size changes, a replaced agent included, and the count starts again. So agents are replaced at those checkpoints: the one the team is
+reliably better without (t of -2 or lower on daily differences, after 20 days). Nothing is changed because of a bad day.
 
-## What would prove it
+The fast-test thread tests the same rules on older prices alongside. Replays of past days are for watching and are never counted in the live
+record. The hourly run works trades out from the prices after the fact, so a trade counts as really placed only when it reached
+TradingView in time (`on_tradingview`). Real money stays Nico's decision.
 
-At least 300 closed trades on new prices with an average above zero after costs and t of 2 or more, and a fall under 10%. At 5 to 10 trades a
-day that takes one to three months. The fast-test thread tests the same rules on older prices alongside. Real money stays Nico's decision.
-Replays of past days are for watching and are never counted in the live record.
+## Replay of version 1, 2026-12-30, after the rules were committed (54380d2)
+
+Oct 6 to Dec 30, 2026 for SPY, Nov 6 to Dec 30 for Bitcoin, decided and filled on 5-minute prices, $100,000:
+
+| Alone | Trades | Won | Average after costs | Before costs | After costs | Largest fall |
+|---|---|---|---|---|---|---|
+| SPY | 117 | 37% | +0.14R (t +1.4) | +$4,550 | +$3,285 | 0.9% |
+| Bitcoin | 339 | 27% | -0.07R (t -0.7) | +$3,608 | -$3,708 | 6.4% |
+| Both, from Nov 6 | 419 | 28% | -0.04R (t -0.5) | +$4,783 | -$3,031 | 6.1% |
+
+Not proven. Neither market is reliably different from zero, and Bitcoin's costs eat more than it makes. Nothing was changed because of this.
+These dates are now used and may not be used to choose rules.
