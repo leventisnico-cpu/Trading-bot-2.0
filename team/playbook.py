@@ -1,9 +1,10 @@
-"""Names the kind of day at the open, before any trade. Rules in PLAYBOOK.md. It decides nothing yet: it only labels."""
+"""Names the kind of day at the open, before any trade. Rules in PLAYBOOK.md. Only a quiet day changes anything: no trades."""
 
 import day
 import pandas as pd
 
 WILD, QUIET, GAP = 0.012, 0.006, 0.5                 # a normal day's move, and an opening gap counted in normal days
+STAY_OUT = ("quiet",)
 TYPES = ("news", "short", "wild", "gap", "quiet", "ordinary")
 
 

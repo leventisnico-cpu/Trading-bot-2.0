@@ -165,6 +165,13 @@ def test_the_levels_told_beforehand_are_the_ones_used_at_the_look(prices):
         assert (row["top"], row["bottom"]) == (pytest.approx(top), pytest.approx(bottom))
 
 
+def test_no_trades_on_quiet_days(prices, monkeypatch):
+    five, one = prices
+    assert breakaway.run(five, one, START, 100_000.0)["trades"]
+    monkeypatch.setattr(playbook, "by_day", lambda t, *_: dict.fromkeys(t["date"].unique(), "quiet"))
+    assert not breakaway.run(five, one, START, 100_000.0)["trades"]
+
+
 def test_the_day_is_named_from_what_is_known_at_the_open(prices):
     b = prices[0]["SPY"]
     full = playbook.by_day(breakaway.table(b))

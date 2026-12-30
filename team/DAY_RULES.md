@@ -1,6 +1,6 @@
 # The team day trades the S&P 500 (SPY), long and short
 
-**In force: version 2, from the open of 2026-12-31.** Practice money only, one team, the S&P 500 only (through SPY), nothing overnight.
+**In force: version 3, from the open of 2026-12-31: version 2 below, but no trades on quiet days (PLAYBOOK.md).** Version 2 never traded. Practice money only, one team, the S&P 500 only (through SPY), nothing overnight.
 Nico, 2026-12-30: "just focus on the S&P 500 and just trade that ... copy profitable traders that publicize their strategies".
 
 The rule is the half-hourly breakaway of Zarattini, Aziz and Barbon ("Beat the Market"), chosen by the fast-test thread
@@ -35,7 +35,7 @@ were up 60% of the time, and telling edge from luck on live trades alone would t
 ## When something is replaced, and what would prove it
 
 `boss/RULES.md` decides, on live practice trades only: results are judged at 100, 200, 300 and 400 closed trades of one version of these
-rules, and there a version passes, carries on or is dropped. This is version 2. The number goes up when anything that decides entries, exits or
+rules, and there a version passes, carries on or is dropped. This is version 3. The number goes up when anything that decides entries, exits or
 size changes, a replaced agent included, and the count starts again. Nothing is changed because of a bad day.
 
 The fast-test thread tests the same rules on older prices alongside. Replays of past days are for watching and are never counted in the live

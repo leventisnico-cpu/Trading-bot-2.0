@@ -21,7 +21,7 @@ import playbook
 import store
 
 EVERY = 60
-RULES = 2                                            # goes up when anything that decides entries, exits or size changes
+RULES = 3                                            # goes up when anything that decides entries, exits or size changes
 KEY = {"SPY": "SPY", "BTC-USD": "BTC"}
 STEP = {"1m": pd.Timedelta(minutes=1), "5m": pd.Timedelta(minutes=5)}
 PATIENCE = pd.Timedelta(minutes=2)
@@ -29,9 +29,9 @@ STRATEGY = {
     "name": "Half-hourly breakaway (published by Zarattini, Aziz and Barbon)", "timeframe": "5m, looked at every half hour",
     "idea": "When the S&P 500 leaves the range it usually keeps at that time of day, the move often runs on until the close.",
     "entry": "At 10:00, 10:30 ... 3:30 PM: long above the band and the day's average price, short below both",
-    "exit": "At the first half hour where that is no longer true, or at 3:55 PM (12:55 PM on short days). Never overnight",
+    "exit": "At the first half hour where that is no longer true, or at 3:55 PM (12:55 PM on short days). Never overnight. No trades on quiet days",
     "risk": "0.25% of the account on a normal day's move, at most 50% in SPY; emergency stop at 3 normal days; done for the day after a 1% loss; all stops at 6%",
-    "tested": "Best of 8 published rules, not proven: 2005-2023, 4,221 trades, 36% won, about +1.3% a year at this size. Others report it weak since 2024.",
+    "tested": "Best of 8 published rules, not proven: 2005-2023, 4,221 trades, 36% won, about +1.3% a year at this size. Staying out on quiet days looked better in both halves, but was chosen on the same prices.",
 }
 MARKETS = ("SPY",)
 
@@ -110,10 +110,11 @@ def feed(got, watch, start, kinds):
     d = got["plan"]["SPY"]
     for t, x in d[d.index >= start].iterrows():
         if x["minute"] == breakaway.LOOKS[0]:
-            add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: version 2")
+            add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: {'stay out today' if kinds[x['date']] in playbook.STAY_OUT else 'trade the breakaway'}")
         for a, (_, text) in views(x, watch.loc[t]).items():
             add(t, a, "planner" if a in ("analytics", "bigmoney") else "team", "analysis", text)
-        call = {1: "Above both: long", -1: "Below both: short", 0: "Not beyond both the band and the average: no position"}[int(x["want"])]
+        quiet = kinds[x["date"]] in playbook.STAY_OUT
+        call = "Quiet day: the playbook says stay out" if quiet else {1: "Above both: long", -1: "Below both: short", 0: "Not beyond both the band and the average: no position"}[int(x["want"])]
         add(t, "planner", "team", "signal", call)
     for t, _, a, text in got["notes"]:
         add(t, a, "planner", "risk", text)
@@ -170,7 +171,7 @@ def main(folder, now=None):
     begin = json.loads((folder / "day_start.json").read_text())
     start, first = pd.Timestamp(begin["from"]), begin["equity"]
     bars = refresh(folder / "daybars", now)
-    got = breakaway.run(bars["5m"], bars["1m"], start, first, holds(folder), begin["peak"])
+    got = breakaway.run(bars["5m"], bars["1m"], start, first, holds(folder), begin["peak"], reports(folder))
     watch = day.votes({"SPY": bars["5m"]["SPY"]}, day.FULL)["SPY"]
     watch = watch[1].join(watch[0]).set_axis(bars["5m"]["SPY"].index + day.BAR)
     sent = on_time(folder)
@@ -210,7 +211,9 @@ def main(folder, now=None):
     x, p, ahead = table.iloc[-1], got["held"].get("SPY"), breakaway.next_levels(b5, now)
     agents = {a: {"view": v, "says": text[:199]} for a, (v, text) in views(x, watch.iloc[-1]).items()}
     when = lambda m: "%d:%02d %s" % ((m // 60 - 1) % 12 + 1, m % 60, "AM" if m < 720 else "PM")
-    if ahead:
+    if ahead and kinds.get(x["date"]) in playbook.STAY_OUT:
+        plan = "A quiet day: the playbook says no trades today"
+    elif ahead:
         plan = f"Next look {when(ahead[0])}: long above {ahead[1]:.2f}, short below {ahead[2]:.2f}, if the average price agrees; otherwise no position"
     else:
         plan = "Next look at 10:00 AM on the next stock market day. The levels are known once it opens"

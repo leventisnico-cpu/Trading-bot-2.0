@@ -1,8 +1,9 @@
-"""Version 2: the half-hourly breakaway published by Zarattini, Aziz and Barbon. Rules in DAY_RULES.md. Pure."""
+"""The half-hourly breakaway published by Zarattini, Aziz and Barbon, without quiet days. Rules in DAY_RULES.md. Pure."""
 
 import day
 import numpy as np
 import pandas as pd
+import playbook
 
 RISK, CAP, DAYS, STOP = 0.0025, 0.50, 14, 3          # one normal day's move, largest position, sessions looked back, emergency stop
 CENT = 0.01                                          # cost a share, each side
@@ -34,11 +35,13 @@ def table(b):
     return d.set_axis(b.index + day.BAR)
 
 
-def plan(b, holds=()):
+def plan(b, holds=(), reports=()):
     """The looks: one row for every half hour, 10:00 to 15:30."""
     d = table(b)
+    kinds = playbook.by_day(d, reports)
     d = d[d["minute"].isin(LOOKS)].copy()
     ready = d[["top", "bottom", "unit"]].notna().all(axis=1) & (d["unit"] > 0)
+    ready &= ~d["date"].map(kinds).isin(playbook.STAY_OUT)
     up = (d["close"] > d[["top", "average"]].max(axis=1)) & ready
     down = (d["close"] < d[["bottom", "average"]].min(axis=1)) & ready
     d["score"] = d["want"] = up.astype(float) - down.astype(float)
@@ -73,8 +76,8 @@ def plainly(x):
         x["why_out"] = "planner: no longer %s the band and average price" % ("above" if x["side"] > 0 else "below")
 
 
-def run(bars, minutes, start, equity, holds=None, peak=None):
-    p = plan(bars["SPY"], (holds or {}).get("SPY", ()))
+def run(bars, minutes, start, equity, holds=None, peak=None, reports=()):
+    p = plan(bars["SPY"], (holds or {}).get("SPY", ()), reports)
     got = {**day.trade(p, {"SPY": minutes["SPY"]}, start, equity, day.FULL, peak, cost=cost), "plan": p}
     for x in [*got["trades"], *got["held"].values()]:
         plainly(x)

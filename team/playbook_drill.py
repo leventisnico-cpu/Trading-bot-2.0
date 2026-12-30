@@ -20,7 +20,7 @@ def drill(b):
         mine = [x for x in got["trades"] if day.clock("SPY", pd.DatetimeIndex([x["opened"]]))[0][0] == d]
         x = first.loc[d]
         rows.append({"day": str(d.date()), "day_type": kind, "normal_day_pct": round(100 * x["unit"], 2), "gap_pct": round(100 * (x["open"] / x["before"] - 1), 2),
-                     "strategy": "version 2", "trades": len(mine), "sides": " ".join("long" if t["side"] > 0 else "short" for t in mine),
+                     "strategy": "stay out" if kind in playbook.STAY_OUT else "breakaway", "trades": len(mine), "sides": " ".join("long" if t["side"] > 0 else "short" for t in mine),
                      "r": round(sum(t["r"] for t in mine), 2), "after_costs_usd": round(sum(t["pnl"] for t in mine), 2)})
     return rows
 
