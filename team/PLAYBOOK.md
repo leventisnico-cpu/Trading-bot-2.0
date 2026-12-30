@@ -30,3 +30,16 @@ Before 10:00, after 15:30 and overnight the team stays out, always.
 
 `python3 team/playbook_drill.py /mnt/project-files/team/ OUT.csv` goes through stored past days: name the day at the open, follow the playbook, write down the
 result. Drills use prices that are already used up. They are practice, never proof, and never enter the live record.
+
+### First drill, 2026-12-30: 45 days, October 26 to December 30, 2026
+
+| Day type | Days | Trades | Result after costs on $100,000 |
+|---|---|---|---|
+| Wild | 32 | 25 | +$745 |
+| Ordinary | 5 | 9 | +$597 |
+| Short | 2 | 1 | +$24 |
+| News (Fed days only, past report dates are not stored) | 2 | 2 | -$163 |
+| Gap | 4 | 5 | -$176 |
+| Quiet | 0 | 0 | |
+
+42 trades are far too few to choose by, so the playbook did not change.
