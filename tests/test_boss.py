@@ -1,6 +1,5 @@
-"""boss/: the practice account waits for complete signals, and the review fires only by the rules."""
+"""boss/: the practice account waits for complete signals, and the go-live review follows its checkpoints."""
 
-import csv
 import datetime as dt
 import importlib.util
 from pathlib import Path
@@ -53,31 +52,53 @@ def test_a_session_counts_only_after_the_close():
     assert credit.last_close(dt.datetime(2026, 12, 30, 17, 52)) == "2026-12-30"
 
 
-def team(tmp_path, daily):
-    e, rows, day = 1e5, [], dt.date(2026, 12, 30)
-    for i, r in enumerate(daily):
-        e *= 1 + r
-        rows.append({"day": day + dt.timedelta(days=i), "equity": e, "always_long_equity": 1e5})
-    (tmp_path / "team").mkdir()
-    with (tmp_path / "team" / "days.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, rows[0])
-        w.writeheader()
-        w.writerows(rows)
-    return review.account("Desk team", tmp_path, rows[-1]["day"])
+def trades(results, rules=1, placed="yes", per_day=5):
+    """One trade per result in R, risking $500 each."""
+    day = dt.date(2027, 1, 1)
+    return [{"closed_utc": "%sT%02d:00:00Z" % (day + dt.timedelta(days=i // per_day), i % per_day),
+             "pnl_usd": str(500 * x), "risk_usd": "500", "rules": str(rules), "on_tradingview": placed}
+            for i, x in enumerate(results)]
 
 
-LOSER = [-0.002, 0.001]     # t near -2.6 after 60 days
+WINNER = [1.5, -1, 1.5, -1, 1.5, 1.5, -1, 1.5, -1, -1]     # +0.25R, days of +2.5R and 0R
 
 
-def test_a_short_losing_run_does_not_fire(tmp_path):
-    assert team(tmp_path, LOSER * 25)["verdict"] == "KEEP"
+def test_no_verdict_between_checkpoints():
+    assert review.review(trades(WINNER * 9))["verdict"] == "KEEP TRADING"
 
 
-def test_a_long_reliable_loser_is_fired(tmp_path):
-    got = team(tmp_path, LOSER * 40)
-    assert (got["verdict"], got["why"]) == ("FIRE", "reliable live loser")
+def test_a_clear_winner_passes_every_point():
+    got = review.review(trades(WINNER * 10))
+    assert got["verdict"] == "PASSED" and all(got["points"].values())
 
 
-def test_the_loss_limit_fires_at_once(tmp_path):
-    got = team(tmp_path, [-0.06, -0.06])
-    assert got["verdict"] == "FIRE" and not got["funded_account_survives"]
+def test_a_later_loss_does_not_reopen_a_passed_checkpoint_and_a_later_win_does_not_rescue_a_drop():
+    assert review.review(trades(WINNER * 10 + [-1] * 20))["verdict"] == "PASSED"
+    assert review.review(trades([-1, -1, 1.5, -1, -1, 1.5, -1, -1, 1.5, -1] * 10 + [1.5] * 200))["verdict"] == "DROP"
+
+
+def test_no_edge_is_dropped_at_the_second_checkpoint():
+    flat = [1, -1, 1, -1, 1, -1, 1, -1, 1, -1]
+    assert review.review(trades(flat * 15))["verdict"] == "KEEP TRADING"
+    assert review.review(trades(flat * 20))["verdict"] == "DROP"
+
+
+def test_a_change_of_rules_restarts_the_count_and_raises_the_bar():
+    got = review.review(trades(WINNER * 10) + trades(WINNER, rules=2))
+    assert (got["rules"], got["trades"], got["verdict"]) == (2, 10, "KEEP TRADING")
+    assert review.BARS[0] < review.BARS[1] < review.BARS[2]
+
+
+def test_trades_worked_out_afterwards_do_not_prove_we_can_place_them():
+    got = review.review(trades(WINNER * 10, placed="no"))
+    assert got["verdict"] == "PASSED" and not got["points"]["5 enough trades really placed"]
+
+
+def test_one_day_past_the_daily_limit_fails_the_firm_point():
+    got = review.review(trades([-2.2] * 5 + WINNER * 10))
+    assert not got["points"]["3 inside the firm's limits"]
+
+
+def test_the_firm_test_is_likely_for_a_winner_and_rare_for_a_loser():
+    assert review.chance([1.0, -0.5]) > 0.9
+    assert review.chance([0.5, -0.6]) < 0.1
