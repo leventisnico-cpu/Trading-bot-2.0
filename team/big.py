@@ -1,4 +1,4 @@
-"""The team's big-size practice account: positions of twice the account, gap and go added. Rules in BIG_SIZE.md. Never counted for going live."""
+"""The team's big-size practice account: positions of 1.9 times the account, gap and go added. Rules in BIG_SIZE.md. Never counted for going live."""
 
 import csv
 import json
@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 import playbook
 
-ACCOUNT, TIMES, GAP = 100_000.0, 2.0, 0.5
+ACCOUNT, TIMES, GAP = 100_000.0, 1.9, 0.5
 LIMITS = 0.03, 1.0, 1.0, 0.06                        # done for the day, half size (off), back to full (off), attempt failed
 
 
@@ -95,7 +95,7 @@ def record(folder, bars, start, holds, reports, sent, now):
     won, lost = ([t["pnl_usd"] for t in trips if (t["pnl_usd"] > 0) == w] for w in (True, False))
     mean = lambda v: round(sum(v) / len(v), 2) if v else None
     live = {"written": day_live.iso(now), "equity": round(a["equity"], 2), "attempt": len(attempts), "failed_attempts": sum(bool(r["ended"]) for r in rows),
-            "status": "attempt failed" if a["stopped"] else "trading", "position_size": "twice the account, about $200,000", "plan": text,
+            "status": "attempt failed" if a["stopped"] else "trading", "position_size": "1.9 times the account, about $190,000", "plan": text,
             "day_trades": len(mine), "day_closed_pnl_usd": round(sum(t["pnl_usd"] for t in mine), 2),
             "result": {"trades": len(trips), "total_usd": round(sum(won) + sum(lost), 2), "average_usd": mean(won + lost), "average_win_usd": mean(won), "average_loss_usd": mean(lost), "won": len(won)},
             "position": {"side": day_live.side(held["side"]), "qty": held["qty"], "entry": round(held["entry"], 2), "stop": round(held["stop"], 2), "opened": day_live.iso(held["opened"]), "why": held["why"],

@@ -208,7 +208,7 @@ def test_big_size_gap_and_go_and_attempts(prices, monkeypatch):
     x = next(x for x in trades if x["why_in"].startswith("gap") and x["opened"] == gap + 30 * MIN)
     assert x["side"] == 1 and x["closed"] == gap + 95 * MIN and "open" in x["why_out"]
     assert sum(day.clock("SPY", pd.DatetimeIndex([y["opened"]]))[0][0] == pd.Timestamp("2025-07-01") for y in trades) == 1
-    assert all(1.8 < y["qty"] * y["entry"] / 100_000 < 2.4 for y in trades)
+    assert all(1.7 < y["qty"] * y["entry"] / 100_000 < 2.4 for y in trades)
     monkeypatch.setattr(big, "LIMITS", (0.03, 1.0, 1.0, 0.004))
     attempts, _ = big.run(five, one, START)
     assert len(attempts) > 1 and all(a["stopped"] for a in attempts[:-1])

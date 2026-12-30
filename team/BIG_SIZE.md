@@ -1,10 +1,10 @@
-# Big size: the same team, about $200,000 a position, on paper
+# Big size: the same team, about $190,000 a position, on paper
 
 Written 2026-12-30, before this combination was run on any price. In force from the open of 2026-12-31.
 Nico, 2026-12-30: "we should be making 1,000$ per trade not 1,000$ a month. Fix it. Then we'll test it out on paper trade".
 Read as: a size at which a typical winning trade is about $1,000. An average of $1,000 a trade, losers included, is out of reach with these strategies.
 
-- **Size:** twice the account on every trade, whatever the day's normal move, so about $200,000. One position at a time.
+- **Size:** 1.9 times the account on every trade, whatever the day's normal move, so about $190,000 (lowered from 2.0 before the first trade, so a paper account with 2x buying power does not refuse it). One position at a time.
 - **Gap and go** first: if the open is at least half a normal day's move away from yesterday's close, and the price at 10:00 is further out than the open, go
   with it at the next price. Out on the first 5-minute close back through the open, or at 15:55 (12:55 on short days). Nothing else is traded that day. Quiet days included, as in its test.
 - **All other days:** version 3 of DAY_RULES.md, unchanged (half-hourly breakaway, no quiet days).
@@ -30,3 +30,5 @@ This account is written to the `big/` folder. Gap and go and the size were chose
 
 13 attempts failed at the 6% fall, 5 of them started in 2025-06 or later. Worst day -$7,578. So a typical win is about $1,000, and since 2024 the losses have eaten all of it.
 The code gives the same gap-and-go trades as the lists on October to December 2026, and on the other days the same trades as version 3's own code.
+
+The table was run at 2.0 times the account. At the 1.9 in force every dollar figure is about 5% smaller.
