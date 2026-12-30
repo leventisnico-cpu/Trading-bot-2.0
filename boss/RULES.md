@@ -47,20 +47,23 @@ The team is proposed for a funded account when all of these are true:
 
 1. It passed a checkpoint.
 2. Those trades cover at least 20 days.
-3. A funded account would have survived them: no day down 5%, never 10% below the start.
+3. A funded account would have survived them: no day down 4%, never 8% below the start.
 4. Drawing its own days at random, it passes the firm's test at least 70% of the time.
 5. At least 50 trades were really placed on TradingView in time, and those lost no more than 0.10R a trade
    against the team's own record. Trades worked out after the fact show an edge, not that we can catch it.
 6. It still makes money with the firm's own costs, and the firm has confirmed in writing that it allows our bot.
 
 Then Nico decides. Paying a firm, connecting an account and going live are never automatic. The limits in points
-3 and 4 (5% a day, 10% in total, targets of 10% and then 5%) must be checked with the firm chosen.
+3 and 4 are those reported for The5ers High Stakes, $100K: 4% a day, 8% in total from the starting balance, targets
+of 10% and then 5%. They were set before the first day trade and must be confirmed with the firm before paying.
+The firm also counts open losses in its daily limit, which closed trades alone do not show.
 
-**Passing a firm's test is not proof.** In the same simulation, risking 0.5% a trade, a team with no edge at all
-passes about 1 time in 3 by luck, and one that loses 0.1R a trade about 1 time in 50. So the test is not a
+**Passing a firm's test is not proof.** In the same simulation, risking 0.25% to 0.5% a trade, a team with no edge
+at all passes about 1 time in 4 by luck, and one that loses 0.1R a trade less than 1 time in 100. So the test is not a
 substitute for point 1.
 
-The practice account also stops at once at a 10% fall, whatever the checkpoint.
+The practice account also stops at once at its own loss limit (`team/RULES.md`), whatever the checkpoint. That limit
+should sit inside the firm's 8%.
 
 ---
 
