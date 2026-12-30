@@ -85,3 +85,34 @@ Not fully independent: before this list was written, S1 was already known to do 
 - **P**: one third of the size in each of the three, every day. This is the main one, because it is the system the team would trade.
 
 Final check as written above, on 2024-01-01 to 2026-09-30. The last quarter of 2026 was used by the team already and is only shown.
+
+## Final check, 2024-01-01 to 2026-09-30, opened once on 2026-12-30
+
+**Nothing is confirmed. The main one, P, lost.** After costs, full position size:
+
+| | Trades | t | A year | Years up | Largest fall | Verdict |
+|---|---|---|---|---|---|---|
+| **P** (main) | 846 | -0.39 | -1.6% | 1/3 | 18% | **contradicted** |
+| S1Q (team version 3) | 553 | -0.63 | -4.7% | 1/3 | 37% | **contradicted** |
+| W1 | 125 | 0.11 | +0.6% | 1/3 | 14% | not contradicted, but practically zero |
+| W16 | 168 | -0.23 | -0.8% | 2/3 | 9% | **contradicted** |
+| S1 (team version 2, for comparison) | 625 | 0.04 | +0.4% | 1/3 | 28% | |
+
+By year, P: 2024 +9.7%, 2025 -6.3%, 2026 to September -8.0%.
+
+**Leaving out quiet days went the wrong way.** On the 77 quiet days since 2024 S1 made +17.8 bp a day, on the others -2.1 bp (t of the difference 1.33, so noise is enough to
+explain it). Over 2005 to 2026 quiet days are still worse (t -2.89), but that number contains the years in which the rule was found.
+
+**Short only.** K5 (down at least one unit at 14:00: short to the close) made +5.4% a year (t 1.61, 78 trades, 3/3 years), and W8, the two-sided version, +5.5% (t 1.33).
+Both had failed round 1, so they are not on the final list and cannot be added because of this: they are the best of 36 looked at afterwards. K5 over 2005 to 2026: t 1.07.
+Only new days can test them. K8 (short the day after a big fall) lost again: -7.8% a year.
+
+Data: 5-minute SPY from Astral, 750 days, equal to the older file on all 10,062 shared bars. Two trading days are missing at the source, 2026-04-14 and 2026-04-28. They
+cannot turn P or S1Q into a confirmed result, but W1 is so close to zero that its sign could change. News days: bls.gov and federalreserve.gov.
+
+SPY 5-minute prices from 2005 to 2026 are now used up for choosing rules. Anything new has to be judged on days that have not happened yet.
+
+## Trade lists
+
+`trade_lists.py` writes one csv per strategy for the TradingView replays: 2020-01-01 to 2026-12-30, $100,000 account, at most half of it in SPY and 0.25% at stake on a normal day's
+move, after costs. P is S1Q, W1 and W16 at one third size each and has no list of its own. These rules have no fixed stop price; they leave on their signal or at the end of the day.
