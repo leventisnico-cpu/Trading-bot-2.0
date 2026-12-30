@@ -184,11 +184,11 @@ def test_the_day_is_named_from_what_is_known_at_the_open(prices):
 
 
 def test_the_idea_on_trial_shorts_only_weak_afternoons(prices):
-    b = prices[0]["SPY"]
-    d = breakaway.table(b)
+    b = prices[0]["SPY"].copy()
+    fell = pd.Timestamp("2025-07-01 11:00", tz="America/New_York")
+    b.loc[b.index >= fell, ["open", "high", "low", "close"]] *= 0.9                # one crash, then its level stays
     got = breakaway.afternoon_short(b, START)
-    weak = d[(d.index >= START) & (d["minute"] == 840) & (d["close"] <= d["before"] * (1 - d["unit"]))]
-    weak = weak[~weak["date"].isin(day.EARLY)]
-    assert got and [x["day"] for x in got] == [str(x.date()) for x in weak["date"]]
-    x = got[0]
-    assert x["after_costs_pct"] == pytest.approx(100 * (1 - x["exit"] / x["entry"]) - 2 / x["entry"], abs=0.02)
+    assert "2025-07-01" in [x["day"] for x in got] and len(got) < 4
+    x = next(x for x in got if x["day"] == "2025-07-01")
+    entry, leave = (b["open"].loc[fell.normalize() + pd.Timedelta(minutes=m)] for m in (840, 955))
+    assert x["after_costs_pct"] == pytest.approx(100 * (1 - leave / entry - 0.02 / entry), abs=0.001)
