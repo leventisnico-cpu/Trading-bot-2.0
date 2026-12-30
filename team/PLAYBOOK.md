@@ -58,4 +58,6 @@ same direction in both halves):
 | Ordinary | +3.7 bp | 0.00 | Unchanged |
 
 No other tested strategy passed on any type, so nothing replaces it on quiet days. Leaving quiet days out was chosen on the same prices it is
-measured on, so expect less than the test shows. The prices of 2024 to 2026 are still to be opened, once.
+measured on, so expect less than the test shows. The final check on 2024 to
+September 2026 went the other way: quiet days made money (+17.8 bp on 77 days, within luck). The row stays, because one reversal within luck supports no switch
+either, but the case for it is weak.

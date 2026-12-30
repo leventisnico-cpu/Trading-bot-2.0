@@ -31,7 +31,7 @@ STRATEGY = {
     "entry": "At 10:00, 10:30 ... 3:30 PM: long above the band and the day's average price, short below both",
     "exit": "At the first half hour where that is no longer true, or at 3:55 PM (12:55 PM on short days). Never overnight. No trades on quiet days",
     "risk": "0.25% of the account on a normal day's move, at most 50% in SPY; emergency stop at 3 normal days; done for the day after a 1% loss; all stops at 6%",
-    "tested": "Best of 8 published rules, not proven: 2005-2023, 4,221 trades, 36% won, about +1.3% a year at this size. Staying out on quiet days looked better in both halves, but was chosen on the same prices.",
+    "tested": "FAILED its final check on unseen prices, 2024 to Sept 2026: 553 trades, -4.7% a year at full size, about -0.6% at ours. 2005-2023 had shown a small gain. Paper only.",
 }
 MARKETS = ("SPY",)
 
@@ -193,6 +193,8 @@ def main(folder, now=None):
             rows.append({"day": str(d.date()), "equity": round(e, 2), "fall_pct": round(100 * (1 - e / peak), 2),
                          "trades": sum(x["closed_utc"][:10] == str(d.date()) for x in trips)})
     write_rows(folder / "days.csv", rows)
+    (folder / "ideas").mkdir(exist_ok=True)
+    write_rows(folder / "ideas" / "afternoon-short.csv", breakaway.afternoon_short(bars["5m"]["SPY"], start))
     fills = [[x["opened"], x["side"], x["qty"], x["entry"], x["why_in"]] for x in got["trades"]]
     fills += [[x["closed"], -x["side"], x["qty"], x["exit"], x["why_out"]] for x in got["trades"]]
     fills += [[p["opened"], p["side"], p["qty"], p["entry"], p["why"]] for p in got["held"].values()]

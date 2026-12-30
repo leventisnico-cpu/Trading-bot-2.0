@@ -82,3 +82,16 @@ def run(bars, minutes, start, equity, holds=None, peak=None, reports=()):
     for x in [*got["trades"], *got["held"].values()]:
         plainly(x)
     return got
+
+
+def afternoon_short(b, start):
+    """An idea on trial, never traded: down a normal day's move at 14:00, short the next price, out at 15:55. $100,000 a trade."""
+    d, out = table(b), []
+    d = d[(d.index >= start) & (d["minute"] == 840) & ~d["date"].isin(day.EARLY)]
+    for t, x in d[d["close"] <= d["before"] * (1 - d["unit"])].iterrows():
+        rest = b[(b.index >= t) & (b.index <= t + pd.Timedelta(minutes=115))]
+        if len(rest) and rest.index[0] == t and rest.index[-1] == t + pd.Timedelta(minutes=115):
+            entry, leave = rest["open"].iloc[0], rest["open"].iloc[-1]
+            out.append({"day": str(x["date"].date()), "entry": round(entry, 2), "exit": round(leave, 2),
+                        "after_costs_pct": round(100 * (1 - leave / entry - 2 * CENT / entry), 3)})
+    return out

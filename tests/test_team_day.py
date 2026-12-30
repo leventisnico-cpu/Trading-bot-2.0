@@ -181,3 +181,14 @@ def test_the_day_is_named_from_what_is_known_at_the_open(prices):
     ask = lambda d, unit, gap: playbook.name(d, unit, gap, {"2027-01-08"})
     assert [ask("2027-01-27", 0.02, 0), ask("2027-01-08", 0.02, 0), ask("2026-12-24", 0.02, 0), ask("2027-01-11", 0.012, 0.01), ask("2027-01-11", 0.008, -0.004),
             ask("2027-01-11", 0.005, 0.002), ask("2027-01-11", 0.008, 0.001)] == ["news", "news", "short", "wild", "gap", "quiet", "ordinary"]
+
+
+def test_the_idea_on_trial_shorts_only_weak_afternoons(prices):
+    b = prices[0]["SPY"]
+    d = breakaway.table(b)
+    got = breakaway.afternoon_short(b, START)
+    weak = d[(d.index >= START) & (d["minute"] == 840) & (d["close"] <= d["before"] * (1 - d["unit"]))]
+    weak = weak[~weak["date"].isin(day.EARLY)]
+    assert got and [x["day"] for x in got] == [str(x.date()) for x in weak["date"]]
+    x = got[0]
+    assert x["after_costs_pct"] == pytest.approx(100 * (1 - x["exit"] / x["entry"]) - 2 / x["entry"], abs=0.02)

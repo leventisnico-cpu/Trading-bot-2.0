@@ -32,6 +32,15 @@ t 3.15, about +1.3% a year at this size, largest fall 5.0%, up in 14 of 19 years
 Looked at after about 102 tries, where luck alone can reach t 3.3, so **not proven**. Others report it weak since 2024. 100 trades in a row
 were up 60% of the time, and telling edge from luck on live trades alone would take about 3,000.
 
+**Final check, opened once, 2024-01 to 2026-09: FAILED.** Version 3 as it stands: 553 trades, -4.7% a year at the paper's full size (t -0.63): 2024 +17.8%,
+2025 -18.8%, 2026 -11.6%. At the team's size, about an eighth, that is about -0.6% a year. Version 2, with quiet days, was flat (+0.4%, t 0.04), so leaving them
+out did not help on unseen prices. The other finalists gave nothing either. Version 3 keeps trading on paper unchanged, because these results support no switch, and
+only as practice. SPY 5-minute prices from 2005 to 2026 are now all used for choosing rules: only new days can prove anything.
+
+**Idea on trial, recorded but never traded** (`ideas/afternoon-short.csv` in the team folder, from the open of 2026-12-31): if SPY at 14:00 is down at least one normal
+day's move from yesterday's close, short at the next price, out at 15:55. It was picked out of 36 afterwards (+5.4% a year in 2024 to 2026, 78 trades, but it failed
+2020 to 2023), so its past proves nothing. It is outside version 3's account and count.
+
 ## When something is replaced, and what would prove it
 
 `boss/RULES.md` decides, on live practice trades only: results are judged at 100, 200, 300 and 400 closed trades of one version of these
