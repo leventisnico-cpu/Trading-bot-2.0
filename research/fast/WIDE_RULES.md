@@ -63,3 +63,25 @@ Tries so far 153, now 188. W16 to W18 and K1, K2 build on S1, whose totals in bo
 
 Also reported for the short rules: result in the big falls (2007-10 to 2009-03, 2011-07 to 2011-10, 2018-10 to 2018-12, 2020-02-20 to 2020-03-23, 2022-01 to 2022-10) and
 what they cost in the rest of the time. Concretum (the S1 authors) found no link between VIX and S1's short profits and that a 200-day filter gave profit away.
+
+## Round 1 (2020 to 2023) and round 2 (2005-10 to 2019), 2026-12-30
+
+Round 1 let three of 35 through; one or two were expected by luck alone.
+
+| | Round 1: t | A year | Round 2: t (needs 2.13) | A year | Years up | Largest fall | |
+|---|---|---|---|---|---|---|---|
+| W1 gap and go | 2.37 | +12.0% | **3.17** | +7.1% | 12/15 | 10% | **passed** |
+| W16 S1 after the narrowest day of 4 | 3.54 | +9.9% | **2.62** | +4.8% | 11/15 | 13% | **passed** |
+| W18 S1 Wednesday to Friday | 3.70 | +22.0% | 0.55 | +1.7% | 9/15 | 39% | failed |
+
+**None of the 13 short-only rules passed round 1.** Best t: K5 0.76 and K3 0.75. K7, K12 and K13 lost. W6, W10 to W14 (the common indicator rules) lost clearly.
+Not fully independent: before this list was written, S1 was already known to do well on gap days in 2005 to 2023, and W1 is also a gap-day trend trade. W16 comes from the S1 paper, which used
+2007 to 2024 itself.
+
+## The final list (committed before opening 2024 to 2026)
+
+- **S1Q**: S1 without quiet days (the team's version 3, exactly as it stands)
+- **W1**, **W16**: as above
+- **P**: one third of the size in each of the three, every day. This is the main one, because it is the system the team would trade.
+
+Final check as written above, on 2024-01-01 to 2026-09-30. The last quarter of 2026 was used by the team already and is only shown.
