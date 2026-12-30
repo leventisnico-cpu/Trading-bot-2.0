@@ -54,3 +54,43 @@ Four tries (about 102 in all): S1, S3 and S4 alone, and S8 = one third of the si
 (2008 could otherwise carry everything). Only the passing rule with the highest t goes on to the final check on 2024-01-01 to 2026-09-30.
 The S1 paper covers 2007-2024, so older years are not unseen by its authors. Their choice of numbers may flatter S1 there; S3 and S4 date from
 the 1980s and 1990 and have no such problem.
+
+## Results of the second test, 2026-12-30 (SPY, 2005-10 to 2015-11, 2,547 days)
+
+Nothing passed (all rules are run by the script; the registered ones are S1, S3, S4 and S8). The 2024 to 2026 prices stay closed.
+
+| | Trades | Won | Before costs, a trade | t after costs | A year, after costs | Same at 1 bp | Halves, a year | Largest fall |
+|---|---|---|---|---|---|---|---|---|
+| S1 | 2,319 | 35% | +3.5 bp | 1.90 | +8.1% | +3.5% | +12.2% / +4.1% | 18% |
+| S3 | 1,706 | 49% | +2.0 bp | 0.57 | +2.8% | -0.5% | +8.9% / -3.2% | 33% |
+| S4 | 375 | 46% | +1.6 bp | 0.23 | +0.5% | -0.2% | +3.5% / -2.4% | 25% |
+| S8 | S1, S3, S4 | | | 1.23 | +3.8% | +0.9% | +8.2% / -0.5% | 17% |
+
+S1 is the only one that did about the same on unused prices as before (Sharpe 0.60, then 0.62). S3 and S4 faded, so they were mostly luck.
+
+### S1 on all 18 years together (looked at afterwards, not a registered test)
+
+2005-10 to 2023, 4,080 trades, about one a day, a trade on 61% of days. `s1_all_years.py`.
+
+| Cost, each side | t | Sharpe | A year | Largest fall | Years up | After costs, a trade |
+|---|---|---|---|---|---|---|
+| 1 cent a share (half the 1 cent spread plus commission) | 2.82 | 0.66 | +9.0% | 39% | 12 of 19 | +2.0 bp |
+| 0.6 bp | 2.61 | 0.61 | +8.3% | 46% | 12 of 19 | +2.0 bp |
+| 2 cents a share | 0.85 | 0.20 | +2.7% | 79% | 11 of 19 | +0.9 bp |
+
+- These are at the paper's size, on average 2.5 times the account. 2016 and 2017 lost about 20% and 15%.
+- Not proven: with about 102 tries the best t by luck alone can be near 3.3. Others report it weak since 2024 (above).
+- **At the size a funded account allows** (one eighth: 0.25% / normal daily move, at most half the account) the largest fall was 4.9% and the
+  worst day 0.6%, and it made about 1.1% a year. The edge per trade is small: +2 bp against a usual swing of 47 bp.
+- 100 trades in a row ended up 58% of the time. Telling this edge from luck on live trades alone would take about 3,000 trades.
+
+## What the team paper trades as version 2: S1
+
+The best candidate, not a proven one. Paper trades from 2026-12-31 on are its first unseen prices.
+SPY 5-minute bars, regular session, New York time. u(t) = average over the previous 14 sessions of |close at t / that day's 9:30 open - 1|.
+Upper(t) = max(today's open, yesterday's close) x (1 + u); lower(t) = min(today's open, yesterday's close) x (1 - u).
+VWAP = running sum of (high+low+close)/3 x volume, over volume, from 9:30.
+1. Look only when a half hour has just ended: 10:00, 10:30, ... 15:30. Use the close of the bar that just ended.
+2. Close above both upper and VWAP: be long. Close below both lower and VWAP: be short. Otherwise be flat. This is entry, exit and reversal in one.
+3. Fill at the next price after the look. Flat at 15:55 (12:55 on 13:00 closes), never overnight.
+4. Size, set once at the open: account x 0.25% / (standard deviation of the last 14 daily close-to-close moves), at most 50% of the account.
