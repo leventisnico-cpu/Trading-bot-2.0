@@ -10,6 +10,7 @@ from research.entry_signal.index_run import trades as index_trades
 from research.entry_signal.monte_carlo import paths, summary
 from research.entry_signal.run import fade, left_over
 from research.entry_signal.spy_run import surprise
+from research.entry_signal.vwap_pullback import SPANS, bands, day_trades
 
 
 @pytest.fixture
@@ -94,3 +95,50 @@ def test_index_addition_is_traded_the_day_before():
         px, pd.DataFrame({"date": ["2024-03-18"], "added": ["NEW"]}), cost=0
     )
     assert t["net_bp"].tolist() == pytest.approx([1000])
+
+
+def _bars(rows):
+    d = np.array(rows, dtype=float)
+    return np.c_[d, np.full(len(d), 100.0)], 570 + 5 * np.arange(len(d))
+
+
+def test_vwap_long_waits_for_two_closes_then_first_touch():
+    up = [
+        [100, 100.2, 99.8, 100],
+        [100, 100.2, 99.8, 100],
+        [100, 101, 100, 101],
+        [101, 102, 101, 102],
+        [102, 103, 101.9, 103],
+        [103, 103, 100, 101],
+        [101, 101, 101, 101],
+    ]
+    d, m = _bars(up)
+    mid, sd = bands(d)
+    t = day_trades(d, m, SPANS["N1 out by 11:00"])
+    first = t[0]
+    assert first.side == 1
+    assert first.bar >= 4
+    assert first.entry == pytest.approx(
+        min(d[first.bar, 0], mid[first.bar - 1] + sd[first.bar - 1])
+    )
+
+
+def test_vwap_shorts_mirror_and_later_bars_change_no_entry():
+    rng = np.random.default_rng(5)
+    c = 100 + rng.normal(0, 0.1, (40, 18)).cumsum(axis=1)
+    for path in c:
+        o = np.r_[100, path[:-1]]
+        rows = np.c_[o, np.maximum(o, path) + 0.03, np.minimum(o, path) - 0.03, path]
+        d, m = _bars(rows)
+        flipped, _ = _bars(
+            np.c_[
+                200 - rows[:, 0], 200 - rows[:, 2], 200 - rows[:, 1], 200 - rows[:, 3]
+            ]
+        )
+        a, b = (day_trades(x, m, SPANS["N1 out by 11:00"]) for x in (d, flipped))
+        assert (a[0].bar, a[0].side) == (b[0].bar, -b[0].side) if a else not b
+        if a:
+            cut = day_trades(
+                d[: a[0].bar + 1], m[: a[0].bar + 1], SPANS["N1 out by 11:00"]
+            )
+            assert cut[0].entry == a[0].entry
