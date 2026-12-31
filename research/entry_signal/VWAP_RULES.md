@@ -1,27 +1,29 @@
 # Nico's VWAP pullback: rules, written before any run (2026-12-31)
 
-Nico: "VWAP with 2 sets of deviation bands, 1 and 2 standard deviations. If price rises and holds above the first band,
-you buy the first pullback. If it closes below the first bottom band and holds, you sell the first pullback. 5 minute timeframe."
-Not defined by Nico, so fixed here, one reading each:
+Source: a video by Trader Drysdale on Nasdaq futures, 5-minute chart, passed on by Nico in words and three pictures.
+Version 1 of this page was replaced before anything was run, when Nico sent the settings and exits. Nothing was tested in between.
 
-| | Reading |
-|---|---|
-| Lines | VWAP from 9:30, and bands at 1 and 2 volume-weighted standard deviations, as TradingView draws them |
-| Holds | Two 5-minute closes in a row above the upper first band |
-| First pullback | The first bar after that whose low touches the first band. If it closes above VWAP, buy at the next bar's open. If it closes at or below VWAP, no trade |
-| Stop | VWAP as it stood at entry |
-| Target | The second band as it stood at entry |
-| Again | Only after two new closes in a row beyond the band |
-| Short | The mirror image |
-| Out | 11:00 at the latest. Last entry at 10:50. No trade if the entry is already beyond the stop or target |
+| | Rule | From |
+|---|---|---|
+| Lines | VWAP of (open+high+low+close)/4, restarted each session (SPY: 9:30), bands at 1 and 2 volume-weighted standard deviations | Nico |
+| Rises and holds | Two 5-minute closes in a row beyond the first band, counted from the third bar of the day so that the bands mean something | our reading of "holds"; matches both examples |
+| First pullback | A waiting order at the first band; its price is the band at the last finished bar. The first touch fills it, or the open if that is already past it | pictures |
+| Stop | Two thirds of the way from the first band to VWAP, fixed at entry | measured from the pictures |
+| Long exit | Half off at the second band (it moves along), the other half rides to 11:00 | Nico |
+| Stop of the riding half | Moved to the entry price | our choice |
+| Short exit | Everything off at the second band | Nico |
+| Again | Only after two new closes beyond the band | our choice |
+| Time | Out at 11:00 at the latest, last entry in the 10:50 bar | Nico |
 
-If a bar touches both stop and target, the stop counts. A stop jumped over by a bar's open fills at that open.
-- **N1 (main):** SPY, out by 11:00.
-- N2: the same all day, last entry 15:30, out 15:55. Only to compare.
-Cost 1.2 bp a trade on SPY.
+When it is unclear which came first inside a bar, the worse one counts: stop before target, and no target in the bar of entry.
+A stop jumped over by an open fills at that open.
 
-Prices: Dukascopy 1-minute SPY from the first year it has, made into 5-minute bars. Its volume is its own, not the whole
-market's, so it is first compared with Yahoo on the days both have. SPY prices of these years were used to choose other rules, never this one: a pass
-is a reason to practise, not proof. Also shown: Yahoo's last 60 days on SPY and QQQ (Nico's image shows the Nasdaq), and on the S&P 500
-stocks at 5 bp, where the t value counts days.
-Pass for N1: t of 2 or more, above zero in both halves of the years, longs and shorts both above zero. Then the Monte Carlo. Tries: 2 more, about 213.
+- **N1 (main):** SPY, out by 11:00. Cost 1.2 bp a trade.
+- N2: the same all day, last entry 15:30, out 15:55. To compare only.
+- N3: Nasdaq futures as in the video, session from 18:00 the evening before, entries 9:30 to 10:50, out by 11:00. Free 5-minute
+  prices reach back only 60 days, so this can show nothing either way. SPY and QQQ are shown for the same 60 days.
+
+Prices: SPY 1-minute bars 2005-01 to 2025-10 from a public GitHub collection (prsdro/spy), made into 5-minute bars and first compared
+with a second collection. These SPY years were used to choose other rules, never this one. A pass would be a reason to practise, not proof.
+Pass for N1: t of 2 or more, above zero in 2005-2014, 2015-2025 and since 2022, and longs and shorts both above zero. Then the Monte Carlo.
+Tries: 2 more, about 213 (N3 is too short to choose anything on).
