@@ -17,7 +17,34 @@ The report writes it once a day before the 10:00 look to `quant-desk/sizes.csv` 
 | Same risk every day? | `steady_size`: volatility targeting | [Moreira and Muir 2017](https://www.nber.org/papers/w22208.pdf) |
 | How bad can a trade or a year be? | `tail`: value at risk and expected shortfall; `ruin`: past days drawn at random against the 6% limit | textbook |
 | What does trading cost? | `impact`: square-root law | [Latent order book](https://arxiv.org/pdf/1802.06101) |
-| Which agent helps? | `skill` (information coefficient), `blend`, `looks_needed` | Grinold and Kahn, fundamental law |
+| Which agent helps? | `skill` (information coefficient), `looks_needed`; `agree`: every view counts the same | Grinold and Kahn; DeMiguel, Garlappi and Uppal 2009 |
+
+## Who confirmed them
+
+Nico, 2026-12-31: "use proven formulas that were revised by 3rd parties and implement them". Read as: checked by people other than the authors. "Read" says what was opened.
+
+| Formula | Checked by others | Held up? | Here |
+|---|---|---|---|
+| HAR movement forecast (Corsi 2009) | [Pollok](https://arxiv.org/pdf/2506.07928): 1,078 US companies, 1993 to 2019 | Yes, hard to beat | Used; also won on our own check |
+| VIX beside past movement | [Bekaert and Hoerova 2014](https://econpapers.repec.org/RePEc:eee:econom:v:183:y:2014:i:2:p:181-192) compare many such models (abstract read) | Our own check is the main evidence | Used |
+| Range-based daily variance (Garman and Klass 1980) | [Molnar 2012](https://econpapers.repec.org/RePEc:eee:finana:v:23:y:2012:i:c:p:20-29) (abstract read) | Yes, much more precise than closing prices, still noisy | Used |
+| Square-root cost law | [Sato and Kanazawa](https://arxiv.org/abs/2411.13965): every account on the Tokyo exchange, eight years | Yes | Used, as an upper estimate |
+| Smaller bets when unsure (Kelly) | Mathematics, plus Baker and McHale's own tests. No outside replication was found | Partly | Used only as a warning; it says 0 |
+| Steady-risk size (Moreira and Muir 2017) | [Harvey and others](https://people.duke.edu/~charvey/Research/Published_Papers/P135_The_impact_of.pdf): fewer extreme losses in 60+ markets, US stocks' Sharpe 0.40 to about 0.5. [Cederburg and others 2020](https://econpapers.repec.org/RePEc:eee:jfinec:v:138:y:2020:i:1:p:95-117): no reliable gain in return over 103 strategies. [Bongaerts and others 2020](https://rpc.cfainstitute.org/research/financial-analysts-journal/2020/conditional-volatility-targeting): larger falls in four countries | **Mixed**: calmer, not richer | Used, chosen by Nico |
+| Best weights for each opinion (Grinold and Kahn) | [DeMiguel and others 2009](https://econpapers.repec.org/RePEc:oup:rfinst:v:22:y:2009:i:5:p:1915-1953): none of 14 fitted weightings beat equal weights consistently | **No** | Removed, replaced by equal weights |
+
+### Formulas that say up or down
+
+| Formula | Checked by others | Held up? | Here |
+|---|---|---|---|
+| Half-hourly breakaway (Zarattini, Aziz and Barbon), **the team's own rule on most days** | [Paz Serpa](https://github.com/PazSheimy/spy-intraday-momentum-oos): Sharpe 1.34 before, 0.39 from May 2024 to March 2026, after costs. [Brusco](https://github.com/giovannibrusco/zarattini-2024-momentum-spy): last two years below zero. [TestedAlpha](https://testedalpha.com/en/research/ssrn-4824172-spy-noise-area-intraday-momentum): -8.1% from September 2025 to August 2026 | **Real once, faded since** | Same as our own final check |
+| First half hour predicts the last (Gao and others 2018) | [Temperance Capital](https://temperancecapital.substack.com/p/market-intraday-momentum-replicates): there to 2012, gone 2013 to 2019. [Krueger](https://kruegeralgorithms.com/en/research/intraday-momentum-paper-replication): loses after costs on five indexes, 2015 to 2026 | **No** | Not used; failed here too (W6), and it trades after 3:30 PM |
+| Variance premium: VIX against real movement (Bollerslev and others 2009) | [Six countries](https://www.federalreserve.gov/econres/feds/stock-return-predictability-and-variance-risk-premia-statistical-inference-and-international-evidence.htm), partly the same authors | Best over 2 to 4 months | Not used: says nothing about one morning, needs holding |
+
+The replications of trading rules are by independent practitioners, not peer-reviewed. Across finance, published stock-picking effects were
+[26 points lower on new data and 58 points lower after publication](https://rpc.cfainstitute.org/research/cfa-digest/2016/06/does-academic-research-destroy-stock-return-predictability-digest-summary),
+and most formulas for the direction of the whole market [no longer have support](https://econpapers.repec.org/RePEc:oup:rfinst:v:37:y:2024:i:11:p:3490-3557.).
+**No formula was found that says up or down for 10:00 to 11:00 AM on SPY, was confirmed by others, and still works after costs.** The search was short and covers what could be opened, not everything ever written.
 
 ## What was checked
 

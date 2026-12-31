@@ -167,12 +167,10 @@ def skill(views, moves):
     return ic, ic * math.sqrt((len(a) - 2) / max(1e-12, 1 - ic * ic))
 
 
-def blend(ics, together, pull=0.5):
-    """Grinold and Kahn: weights = inverse correlation of the views times their skill. `pull` moves the correlations towards none."""
-    c = np.asarray(together, float)
-    c = (1 - pull) * c + pull * np.eye(len(c))
-    w = np.linalg.solve(c, np.asarray(ics, float))
-    return w / np.abs(w).sum() if np.abs(w).sum() > 0 else w
+def agree(views):
+    """Every opinion counts the same. Fitted weights have lost to this on new data (DeMiguel, Garlappi and Uppal 2009)."""
+    v = np.asarray(views, float)
+    return float(v.mean()) if len(v) else 0.0
 
 
 def looks_needed(ic, t=2.0):

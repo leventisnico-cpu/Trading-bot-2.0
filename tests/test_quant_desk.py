@@ -92,13 +92,10 @@ def test_costs():
     assert f.round_trip(100, 500, 1e8, 0.0) == pytest.approx(1.0)
 
 
-def test_skill_and_blend():
+def test_skill_and_agree():
     assert f.skill([1, -1, 1, -1], [1, -1, 1, -1])[0] == pytest.approx(1)
     assert f.skill([1, 1, 1], [1, 2, 3]) is None
-    np.testing.assert_allclose(f.blend([0.1, 0.1], np.eye(2)), [0.5, 0.5])
-    twins = np.array([[1, 1, 0], [1, 1, 0], [0, 0, 1.0]])
-    w = f.blend([0.1, 0.1, 0.1], twins)
-    assert w[2] > w[0] == pytest.approx(w[1])                      # two voices saying the same count for less each
+    assert f.agree([1, 1, -1, 0]) == 0.25 and f.agree([]) == 0
     assert f.looks_needed(0.05) == 1600
 
 
@@ -177,7 +174,7 @@ def test_views_are_kept_once_and_marked_with_the_next_hour(root):
     assert report.note_views(path, live, upto) == []
     assert report.note_views(path, live, upto) == []
     rows = report.note_views(path, live, b)
-    assert len(rows) == 1 and rows[0]["analytics"] == "1"
+    assert len(rows) == 1 and rows[0]["analytics"] == "1" and report.agents(rows)["average_view"] == 1
     a = pd.Timestamp("2026-12-30T15:00:00Z").tz_convert(report.NY)
     assert rows[0]["next_hour"] == round(b["close"][a + pd.Timedelta(minutes=55)] / b["open"][a] - 1, 6)
 

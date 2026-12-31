@@ -154,14 +154,12 @@ def note_views(path, live, b):
 
 def agents(rows):
     moves = [float(r["next_hour"]) for r in rows]
-    out = {"looks": len(rows), "days": len({r["at"][:10] for r in rows}), "enough_at": ENOUGH, "skill": {}, "weights": None}
+    out = {"looks": len(rows), "days": len({r["at"][:10] for r in rows}), "enough_at": ENOUGH, "skill": {}}
     for a in VOTERS:
         s = f.skill([float(r[a]) for r in rows], moves)
         out["skill"][a] = {"ic": round(s[0], 3), "t": round(s[1], 2)} if s else None
-    if len(rows) >= ENOUGH and all(out["skill"].values()):
-        views = np.array([[float(r[a]) for a in VOTERS] for r in rows])
-        w = f.blend([out["skill"][a]["ic"] for a in VOTERS], np.corrcoef(views.T))
-        out["weights"] = dict(zip(VOTERS, w.round(2).tolist()))
+    if rows:
+        out["average_view"] = round(f.agree([float(rows[-1][a]) for a in VOTERS]), 2)
     return out
 
 
