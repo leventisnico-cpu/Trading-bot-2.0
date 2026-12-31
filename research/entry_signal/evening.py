@@ -2,6 +2,7 @@
 Rules: NEXT_RULES.md, part 4.
 
 python3 -m research.entry_signal.evening STOCK_FOLDER FUND_FOLDER LAST_YEAR [MODEL ...]
+MODEL trees:5 is part 5: only stocks whose expected gain is more than 5 bp.
 
 Needs scikit-learn, which the trading code does not use.
 """
@@ -54,7 +55,9 @@ def rank(
     ok: pd.DataFrame,
     model: str,
     last: int,
+    worth: float = 0.0,
 ) -> pd.DataFrame:
+    """Best and worst 25 each day or, with `worth`, every stock whose expected gain beats that many bp."""
     a = np.stack([t.to_numpy(dtype=np.float32) for t in x.values()], axis=2)
     usual = np.exp(x["usual"])
     y = (day.sub(day.mean(axis=1), axis=0) / usual).clip(-3, 3).to_numpy()
@@ -72,7 +75,10 @@ def rank(
         full[may[new]] = p
         for i, t in enumerate(new):
             seen = np.flatnonzero(~np.isnan(full[i]))
-            if len(seen) >= 200:
+            if worth and len(seen) >= 200:
+                gain = (full[i] - np.nanmean(full[i])) * usual.to_numpy()[t] * 1e4
+                side[t] = np.where(np.abs(gain) > worth, np.sign(gain), 0.0)
+            elif len(seen) >= 200:
                 order = seen[np.argsort(full[i][seen], kind="stable")]
                 side[t, order[:25]], side[t, order[-25:]] = -1, 1
     return pd.DataFrame(side, day.index, day.columns)
@@ -85,7 +91,8 @@ def main(stocks: str, funds: str, last: int, only: list[str]) -> None:
     x, day, ok = inputs(px, vix)
     spy = px["close"]["SPY"] / px["open"]["SPY"] - 1
     for model in only or list(MODELS):
-        side = rank(x, day, ok, model, last)
+        name, _, worth = model.partition(":")
+        side = rank(x, day, ok, name, last, float(worth or 0))
         begin = "2020" if last > 2019 else "2012"
         s, d, m = (v.loc[begin:] for v in (side, day, spy))
         s = s.where(d.notna(), 0.0)
@@ -93,7 +100,7 @@ def main(stocks: str, funds: str, last: int, only: list[str]) -> None:
         r5, r10 = account(s, d.fillna(0.0), m, 5.0), account(s, d.fillna(0.0), m, 10.0)
         years = r5.groupby(r5.index.year).sum()
         print(
-            f"{model:6} {int(ex.count().sum())} trades, {np.nanmean(ex.to_numpy()) * 1e4:+.1f} bp before costs "
+            f"{model:7} {int(ex.count().sum())} trades, {np.nanmean(ex.to_numpy()) * 1e4:+.1f} bp before costs "
             f"(t {tstat(ex.mean(axis=1).dropna()):+.2f}); 5 bp: t {tstat(r5):+.2f}, {r5.mean() * 252:+.1%} a year; "
             f"10 bp: t {tstat(r10):+.2f}; "
             + " ".join(f"{y}:{v:+.0%}" for y, v in years.items())

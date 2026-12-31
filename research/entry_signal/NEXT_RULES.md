@@ -117,3 +117,23 @@ Lou, Polk and Skouras (2019) found that what stocks do during the day and overni
 - Buy the best 25, short the worst 25, 2% each. 5 bp and 10 bp a trade.
 - 2 tries, project total about 254. **Mark: t of 3 or more at 5 bp on 2012 to 2019**, then 2 or more on 2020 to
   2026. The bar is higher because the list holds today's members only, which flatters any rule that buys losers.
+
+## Results of part 4 (run once, after commit c240edb)
+
+| Model, 2012 to 2019 | trades | before costs | t before costs | t at 5 bp | t at 10 bp |
+|---|---|---|---|---|---|
+| line | 100,599 | +1.2 bp | +1.66 | -5.43 | -12.51 |
+| trees | 100,600 | +3.7 bp | +5.47 | -1.83 | -9.13 |
+
+Both failed. The tree model does rank stocks (t 5.5 before costs, on a flattering list of stocks), but it pays
+for 50 trades every day whether or not they are worth it.
+
+## Part 5, one follow-up of the tree ranking (written after part 4, before its run)
+
+Chosen after seeing part 4, so it is a new try and 2012 to 2019 cannot judge it. It gets **one run, on 2020 to
+2026**, which part 4 never opened.
+
+- Same tree model, inputs and training. The forecast, minus the day's average forecast, times the stock's usual
+  day move, is the expected gain. Trade a stock only when that is more than the 5 bp a trade costs; long when
+  up, short when down. At most 5% a stock and 1 times the account.
+- 1 try, project total about 255. **Mark: t of 2.5 or more at 5 bp on 2020 to 2026-12-30.** No other limit is tried.
