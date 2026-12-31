@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from quant_desk import formulas as f
+from quant_desk import kelly
 from quant_desk import report
 
 
@@ -198,3 +199,34 @@ def test_sizes_use_only_the_days_before():
     s[299] = 0.02
     x = report.sizes(s)
     assert x[298] == pytest.approx(1.9) and x[299] == pytest.approx(0.95) and x[10] == report.SIZE
+
+
+def test_growth_surface():
+    assert kelly.best(0.6, 1) == pytest.approx(0.2) and kelly.best(0.4, 1) == 0
+    g = kelly.growth(np.array([0.19, 0.2, 0.21]), 0.6, 1)
+    assert g[1] > g[0] and g[1] > g[2] and kelly.growth(0, 0.6, 1) == 0
+    assert kelly.growth(0.01, kelly.break_even(1.5), 1.5) < 0                       # no edge: any bet shrinks the account
+    r = np.array([1.0] * 6 + [-1.0] * 4)
+    assert kelly.real_best(r) == pytest.approx(0.2) and kelly.real_growth(0.2, r) == pytest.approx(kelly.growth(0.2, 0.6, 1))
+    assert kelly.real_best([1, -2]) == 0
+    assert np.isnan(kelly.real_growth(0.6, [1, -2]))
+
+
+def test_estimates_and_day_clusters():
+    x = np.array([2.0, -1.0] * 100)
+    e = kelly.estimate(x)
+    assert (e["p"], e["b"], e["edge_r"], e["best_f"]) == (0.5, 2.0, 0.5, 0.25)
+    assert e["p_range"][0] == pytest.approx(0.5 - 1.96 * 0.5 / 200 ** 0.5, abs=0.01)
+    same = kelly.estimate(np.repeat(np.array([2.0, -1.0] * 10), 10), np.repeat(np.arange(20), 10))
+    assert same["days"] == 20 and np.ptp(same["p_range"]) > 2 * np.ptp(e["p_range"])     # ten copies of a trade are not ten trades
+
+
+def test_density_and_correlation():
+    rng = np.random.default_rng(6)
+    at = np.linspace(-8, 8, 801)
+    d = kelly.density(rng.normal(0, 1, 5000), at)
+    assert d.sum() * 0.02 == pytest.approx(1, abs=0.01) and d.max() == pytest.approx(0.4, abs=0.03)
+    day = np.repeat(np.arange(2000), 5)
+    x = rng.normal(0, 1, 2000)[day] * 0.6 + rng.normal(0, 0.8, 10000)
+    assert kelly.same_day_correlation(x, day) == pytest.approx(0.36, abs=0.04)
+    assert kelly.separate_bets(10, 0) == 10 and kelly.separate_bets(10, 1) == 1

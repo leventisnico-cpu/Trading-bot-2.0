@@ -69,6 +69,21 @@ On plain squared daily moves, which no model was fitted to, the last one also wi
 
 So about half of the gain comes from simply being smaller. Since 2024 the average trade was +$3 against +$9, within luck. It creates no edge.
 
+**Kelly growth surface** (`kelly.py`, asked for by Nico on 2026-12-31): g(f, p) = p ln(1 + f b) + (1 - p) ln(1 - f), with estimates of p and b, results in R, correlations.
+1R is the average loss, because the rules have no fixed stop. Ranges draw whole days again, since trades of one day go together.
+
+| | S&P 500 team since 2024, 11:00 exit | Stock gap fade, October to December 2026 |
+|---|---|---|
+| Trades, days | 282, 282 | 2,248, 57 (unusually good months) |
+| Win rate p | 47.9% (42.2 to 53.9) | 60.1% (50.7 to 66.7) |
+| Win divided by loss b | 1.14 (0.91 to 1.42) | 0.88 (0.81 to 1.00) |
+| Break-even win rate | 46.8% | 53.2% |
+| Best risk by the formula | 2.0% (-14.4 to 15.7) | 14.7% (-4.0 to 30.2), one trade at a time |
+| Best risk on the real results | 1.0% | 6.6%, one trade at a time |
+| Risk now | 0.41% | 0.08% |
+
+The two-outcome formula overstates the best risk, because real wins and losses differ in size. Two gap-fade trades of one day correlate at 0.04 (0.01 to 0.07), so 24 of them are worth about 13 separate bets.
+
 ## Limits
 
 - The past trades come from prices already used to choose the rules, so their average is flattering.
