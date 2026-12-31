@@ -18,7 +18,20 @@ import pandas as pd
 from research.entry_signal.run import account, tstat
 from research.stock_day.run import load
 
-FUNDS = ["TLT", "HYG", "GLD", "USO", "UUP", "EEM", "QQQ", "IWM", "XLF", "XLE", "XLK", "VIXY"]
+FUNDS = [
+    "TLT",
+    "HYG",
+    "GLD",
+    "USO",
+    "UUP",
+    "EEM",
+    "QQQ",
+    "IWM",
+    "XLF",
+    "XLE",
+    "XLK",
+    "VIXY",
+]
 TIMES = {"9:35": 5, "10:00": 30, "10:30": 60}
 OUT, COST, KEEP = 90, 1.2, 250
 
