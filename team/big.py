@@ -108,7 +108,7 @@ def record(folder, bars, start, holds, reports, sent, now):
     mean = lambda v: round(sum(v) / len(v), 2) if v else None
     live = {"written": day_live.iso(now), "equity": round(a["equity"], 2), "attempt": len(attempts), "failed_attempts": sum(bool(r["ended"]) for r in rows),
             "status": "attempt failed" if a["stopped"] else "trading", "position_size": "1.9 times the account, about $190,000", "plan": text,
-            "day_trades": len(mine), "day_closed_pnl_usd": round(sum(t["pnl_usd"] for t in mine), 2),
+            "day_trades": len(mine), "day_closed_pnl_usd": round(sum(t["pnl_usd"] for t in mine), 2), "day_target_usd": 1000,
             "result": {"trades": len(trips), "total_usd": round(sum(won) + sum(lost), 2), "average_usd": mean(won + lost), "average_win_usd": mean(won), "average_loss_usd": mean(lost), "won": len(won)},
             "position": {"side": day_live.side(held["side"]), "qty": held["qty"], "entry": round(held["entry"], 2), "stop": round(held["stop"], 2), "opened": day_live.iso(held["opened"]), "why": held["why"],
                          "open_pnl_usd": round(held["side"] * held["qty"] * (a["last"]["SPY"] - held["entry"]), 2), "on_tradingview": ("SPY", day_live.iso(held["opened"])) in sent} if held else None,
@@ -116,6 +116,8 @@ def record(folder, bars, start, holds, reports, sent, now):
     (folder / "live.json").write_text(json.dumps(live, indent=1))
     print("BIG", json.dumps({k: live[k] for k in ("equity", "attempt", "status", "result")}))
     print("BIG", text)
+    if over:
+        print(f"BIG TODAY {live['day_closed_pnl_usd']:+,.2f} dollars from {len(mine)} trades, measured against Nico's 1,000 a day (a yardstick: never a reason to trade more or bigger)")
     if held:
         print("BIG OPEN SPY", json.dumps(live["position"]))
     for t in trips[len(old):]:

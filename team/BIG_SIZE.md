@@ -7,6 +7,8 @@ Read as: a size at which a typical winning trade is about $1,000. An average of 
 - **Size:** 1.9 times the account on every trade, whatever the day's normal move, so about $190,000 (lowered from 2.0 before the first trade, so a paper account with 2x buying power does not refuse it). One position at a time.
 - **Out by 11:00 AM, from 2026-12-31, on Nico's order** ("the market moves between 9:30 am to 11:00 am the most, we should be out the latest by 11"): whatever is open at 11:00 is
   closed at that price, and nothing new is opened from 11:00 on. So the only entries are at 10:00 and 10:30. This replaces 15:55 below. Written before it was run on any price, and before the first trade.
+- **Yardstick, Nico, 2026-12-31:** "making 1000$ a day no matter if it's bullish or bearish". Each day's result is reported against $1,000. It is a target, not a promise, and never a reason to
+  force a trade or go bigger. The size is the same every day, long and short.
 - **Gap and go** first: if the open is at least half a normal day's move away from yesterday's close, and the price at 10:00 is further out than the open, go
   with it at the next price. Out on the first 5-minute close back through the open, or at 15:55 (12:55 on short days). Nothing else is traded that day. Quiet days included, as in its test.
 - **All other days:** version 3 of DAY_RULES.md, unchanged (half-hourly breakaway, no quiet days).
