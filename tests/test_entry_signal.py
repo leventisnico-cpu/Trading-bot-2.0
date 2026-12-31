@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import before_open, evening, learned, vwap_wave
+from research.entry_signal import before_open, evening, joining, learned, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -248,3 +248,22 @@ def test_evening_inputs_do_not_change_with_the_day_itself() -> None:
     for k, table in x.items():
         assert table.iloc[-1].notna().all()
         pd.testing.assert_frame_equal(table, x2[k])
+
+
+def test_joining_record_waits_for_the_join_and_measures_the_short() -> None:
+    days = pd.to_datetime(["2027-01-14", "2027-01-15", "2027-01-19"])
+    flat = pd.DataFrame({"SPY": 100.0, "AAA": 50.0, "OLD": 50.0}, days)
+    px = {t: flat.copy() for t in (570, 575, 775, 955)}
+    px[955].loc["2027-01-15", ["SPY", "AAA"]] = [101.0, 49.0]
+    adds = pd.DataFrame(
+        {
+            "announced": ["2027-01-08", "2027-01-15", "2027-01-15", "2026-12-28"],
+            "joins": ["2027-01-19", "2027-01-19", "2027-01-20", "2027-01-04"],
+            "stock": ["AAA", "OLD", "AAA", "OLD"],
+            "skip": ["", "", "", ""],
+        }
+    )
+    got = joining.lines(adds, px)
+    assert got["day"].tolist() == ["2027-01-15", "2027-01-15"]
+    assert got["bp_0935"].iloc[0] == pytest.approx(300)
+    assert got["note"].tolist() == ["", "announced too late"]
