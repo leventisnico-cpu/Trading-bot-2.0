@@ -65,9 +65,11 @@ def entries(d: np.ndarray, setup: str) -> list[tuple[int, int, float]]:
         elif setup == "D2":
             # Either band can be tested next; the touch decides the side.
             if inside >= 3 and i + 1 < len(d):
-                if h[i + 1] >= mid[i] + sd[i]:
+                up = h[i + 1] >= mid[i] + sd[i]
+                down = lo[i + 1] <= mid[i] - sd[i]
+                if up and not down:
                     armed = -1
-                elif lo[i + 1] <= mid[i] - sd[i]:
+                elif down and not up:
                     armed = 1
                 else:
                     armed = 0
