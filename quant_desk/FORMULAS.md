@@ -84,6 +84,18 @@ So about half of the gain comes from simply being smaller. Since 2024 the averag
 
 The two-outcome formula overstates the best risk, because real wins and losses differ in size. Two gap-fade trades of one day correlate at 0.04 (0.01 to 0.07), so 24 of them are worth about 13 separate bets.
 
+**Model diagnostics** (`diagnostics.py`, the rest of the image Nico sent on 2026-12-31). They measure trades and never pick one. 1R is the average loss. Trades since 2024 with the 11:00 exit; days without a trade count as 0.
+
+| | S&P 500 team | Stock gap fade | The image (its author's own replay, unchecked) |
+|---|---|---|---|
+| Trades | 282 | 2,248 | 3,225 |
+| Expected result E[R], spread | +0.02R, 1.49R | +0.13R, 1.33R | +0.14R, 1.00R |
+| Sharpe, Sortino (a year) | 0.15, 0.24 | 2.46, 4.42 (57 days only) | 2.89, 4.90 |
+| t, p-value | 0.26, 0.80 | 1.17, 0.24 (by day) | 7.79, below 0.01 |
+| Skew, excess kurtosis (daily) | 1.68, 15.0 | 0.76, 1.97 | 0.11, 0.39 |
+
+The team's daily results do not echo: 2 of 20 lags leave the 95% band, about 1 would by chance. Eight of our rules, daily since 2024: average correlation 0.04. Only gap and go and the breakaway are traded (0.00 with each other); the other six failed their tests.
+
 ## Limits
 
 - The past trades come from prices already used to choose the rules, so their average is flattering.

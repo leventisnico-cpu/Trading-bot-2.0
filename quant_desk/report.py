@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from quant_desk import diagnostics
 from quant_desk import formulas as f
 from quant_desk import kelly
 
@@ -138,6 +139,17 @@ def surface(ret, day, times):
             "growth_best": float(kelly.growth(e["best_f"], e["p"], e["b"]))}
 
 
+def measures(ret, day, calendar, loss):
+    """Expected R, Sharpe, Sortino, t, p-value, skew, kurtosis and day-to-day echo, quiet days counted as 0."""
+    r = np.asarray(ret, float) / loss
+    by_day = pd.Series(r).groupby(pd.to_datetime(pd.Series(day)).to_numpy()).sum()
+    by_day = by_day.reindex(by_day.index.union(calendar), fill_value=0.0)
+    t, p = diagnostics.luck(r)
+    rho, band = diagnostics.echo(by_day)
+    return {"expected_r": round(float(r.mean()), 3), "sd_r": round(float(r.std(ddof=1)), 3), "t": round(t, 2), "p_value": round(p, 3), "days": len(by_day),
+            **{a: None if v is None else round(v, 2) for a, v in diagnostics.ratios(by_day).items()}, "echo": [round(v, 3) for v in rho], "echo_band": round(band, 3)}
+
+
 def note_views(path, live, b):
     """Keeps each voter's view at each check, once, and marks earlier ones with the next hour's move."""
     rows = list(csv.DictReader(path.open(newline=""))) if path.exists() else []
@@ -219,6 +231,8 @@ def main(root, now=None):
     recent = old[old["day"] >= RECENT]
     live_days = mine["opened_utc"].str[:10].tolist() if len(mine) else []
     k = surface(np.concatenate([recent["ret"], live]), recent["day"].dt.strftime("%Y-%m-%d").tolist() + live_days, force)
+    calendar = d.index[d.index >= RECENT] if fresh else pd.bdate_range(RECENT, done.index[-1])
+    marks = measures(np.concatenate([recent["ret"], live]), recent["day"].dt.strftime("%Y-%m-%d").tolist() + live_days, calendar, k["average_loss"])
     if fresh:                                                       # past trades in units of their own day's forecast, at today's movement (Hull and White 1998)
         moved = old["ret"] / old["day"].map(each_day) * sd
     else:
@@ -234,7 +248,7 @@ def main(root, now=None):
         w = s * window_scale(b, max(600, min(655, t.hour * 60 + t.minute // 5 * 5)), each_day)
         r = float(x["pnl_usd"]) / (float(x["qty"]) * float(x["entry"]))
         trades.append({"opened_utc": x["opened_utc"], "side": x["side"], "pnl_usd": float(x["pnl_usd"]), "day_forecast_pct": round(100 * s, 2),
-                       "result_in_expected_moves": round(r / w, 2)})
+                       "result_in_expected_moves": round(r / w, 2), "result_r": round(r / k["average_loss"], 2)})
     try:
         crew = agents(note_views(root / "quant-desk" / "views.csv", json.loads((team / "live.json").read_text()), b))
     except (KeyError, ValueError, OSError) as e:
@@ -243,6 +257,7 @@ def main(root, now=None):
     m = lambda x: f"{'-' if x < 0 else '+'}${abs(x):,.0f}"
     at = lambda x: f"{x // 60}:{x % 60:02d}"
     maybe = ", but the range starts below zero" if k["best_f_range"][0] < 0 else ""
+    last = f" Latest trade: {trades[-1]['result_r']:+.1f}R." if trades else ""
     lines = [
         f"Movement: a {100 * sd:.2f}% day expected ({model}); the team's 14-day figure says {100 * normal:.2f}%.",
         f"From {at(start)} to 11:00: about {100 * move:.2f}%, or ${dollars * move:,.0f} either way on ${dollars:,.0f}. {100 * thousand:.0f} in 100 past trades would have made $1,000 on a day like this.",
@@ -250,13 +265,14 @@ def main(root, now=None):
         f"Edge: {m(worth['average_usd'])} a trade since 2024 on {worth['trades']} trades, range {m(worth['low_usd'])} to {m(worth['high_usd'])} (t {worth['t']}); {m(worth['after_all_tries_usd'])} after counting the {worth['strategies_compared']} strategies tried.",
         f"Size: Kelly says {worth['kelly_times_account']} times the account, in force today is {force:.2f}. Chance an attempt fails at 6% within a year: {100 * worth['chance_attempt_fails_in_a_year']:.0f}%.",
         f"Kelly surface: {100 * k['p']:.0f}% won, break-even {100 * k['break_even_p']:.0f}%, a win is {k['b']:.2f} times a loss. Best risk a trade {100 * k['best_f']:.1f}% by the formula, {100 * k['best_f_real_results']:.1f}% on the real results{maybe}; now {100 * k['risk_now']:.2f}%. Chance the edge is above zero: {100 * k['chance_edge_above_zero']:.0f}%.",
+        f"Diagnostics: {marks['expected_r']:+.2f}R expected a trade, give or take {marks['sd_r']:.1f}R; Sharpe {marks['sharpe']:.2f}, Sortino {marks['sortino'] or 0:.2f}, t {marks['t']}, p-value {marks['p_value']:.2f} (below 0.05 would hint at an edge).{last}",
         f"Steady-risk size for this day: {steady:.2f} times the account{'' if varies else ', used from ' + SIZED_FROM}.",
         f"Agents: {crew['looks']} looks scored over {crew.get('days', 0)} days; at least {ENOUGH} needed before the scores mean anything.",
     ]
     out = {"written": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model, "day_move_pct": round(100 * sd, 3), "team_normal_day_pct": round(100 * normal, 3),
            "window": {"from": at(start), "to": "11:00", "move_pct": round(100 * move, 3), "move_usd": round(dollars * move), "chance_end_1000": round(end, 3), "chance_touch_1000": round(touch, 3), "past_trades_at_1000": round(thousand, 3)},
            "position_usd": round(dollars), "holding": bool(held), "loss_1_in_20_usd": round(dollars * bad), "average_of_worst_usd": round(dollars * worse), "cost_usd": round(cost, 2),
-           "edge": worth, "kelly_surface": k, "size": {"in_force": force, "steady_from": SIZED_FROM, "kelly": worth["kelly_times_account"], "steady_risk": round(steady, 2)}, "agents": crew, "trades": trades, "lines": lines}
+           "edge": worth, "kelly_surface": k, "diagnostics": marks, "size": {"in_force": force, "steady_from": SIZED_FROM, "kelly": worth["kelly_times_account"], "steady_risk": round(steady, 2)}, "agents": crew, "trades": trades, "lines": lines}
     (team / "quant.json").write_text(json.dumps(out, indent=1))
     print("\n".join("QUANT " + x for x in lines))
     return out

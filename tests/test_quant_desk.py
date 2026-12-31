@@ -10,6 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from quant_desk import diagnostics
 from quant_desk import formulas as f
 from quant_desk import kelly
 from quant_desk import report
@@ -165,7 +166,8 @@ def test_report_with_an_open_short_and_a_closed_trade(root, monkeypatch):
     out = report.main(root, NOW)
     assert out["holding"] and out["window"]["chance_end_1000"] == pytest.approx(0.5, abs=0.001)
     assert out["edge"]["live_trades"] == 1 and out["edge"]["trades"] == 301
-    assert out["trades"][0]["result_in_expected_moves"] > 0
+    assert out["trades"][0]["result_in_expected_moves"] > 0 and out["trades"][0]["result_r"] > 0
+    assert "Latest trade: +" in "".join(out["lines"]) and out["diagnostics"]["days"] > 700
 
 
 def test_views_are_kept_once_and_marked_with_the_next_hour(root):
@@ -230,3 +232,22 @@ def test_density_and_correlation():
     x = rng.normal(0, 1, 2000)[day] * 0.6 + rng.normal(0, 0.8, 10000)
     assert kelly.same_day_correlation(x, day) == pytest.approx(0.36, abs=0.04)
     assert kelly.separate_bets(10, 0) == 10 and kelly.separate_bets(10, 1) == 1
+
+
+def test_diagnostics():
+    x = np.array([1.0, -1.0, 3.0, 0.0])
+    d = diagnostics.ratios(x, year=4)
+    assert d["sharpe"] == pytest.approx(2 * 0.75 / x.std(ddof=1)) and d["sortino"] == pytest.approx(2 * 0.75 / 0.5)
+    y = np.random.default_rng(7).normal(0, 1, 40000)
+    d = diagnostics.ratios(y)
+    assert abs(d["skew"]) < 0.05 and abs(d["excess_kurtosis"]) < 0.1
+    assert diagnostics.ratios(np.exp(y))["skew"] > 2
+    # the image's own numbers fit together: mean 0.136, sd 0.995, 3,225 trades give t near 7.8
+    z = (y[:3225] - y[:3225].mean()) / y[:3225].std(ddof=1) * 0.995 + 0.136
+    t, p = diagnostics.luck(z)
+    assert t == pytest.approx(7.76, abs=0.01) and p < 1e-13
+    rho, band = diagnostics.echo(y)
+    assert len(rho) == 20 and np.mean(np.abs(rho) < band) > 0.8
+    assert diagnostics.echo(np.tile([1.0, -1.0], 100))[0][0] < -0.9
+    c, mean = diagnostics.grid([y[:1000], -y[:1000], y[1000:2000]])
+    assert c[0, 1] == pytest.approx(-1) and mean == pytest.approx((c[0, 1] + c[0, 2] + c[1, 2]) / 3)
