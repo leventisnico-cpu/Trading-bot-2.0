@@ -26,3 +26,21 @@ M passes a period when the result after costs has t of 2 or more and is above ze
 
 Known weakness: today's members are the survivors. Failed companies are missing, which flatters the long side.
 So the long and short sides are also shown apart, and a pass earns a paper test, not money.
+
+## Second rule, written after M failed 2015 to 2021 (M's 2022 to 2026 stays closed)
+
+M: passed 2005-2014 (t 3.4 after costs) and failed 2015-2021 (t -2.3). Dropped.
+G was only a diagnosis, but the size of the gap could be explored on 2005-2014. The bigger the gap, the bigger the
+reversal: gaps of 2 or more normal sizes gave back 33 to 57 bp a trade. Seven size bands were looked at, one is used.
+
+- X (big gap fade): z = (stock's gap minus SPY's gap) / the usual size of that number over the last 63 days.
+  z of 2 or more: short at the open. z of -2 or less: buy at the open. Close at the close. No other filter, news included.
+- Tradeable at the open because a limit-on-open order fills only if the opening price is beyond the limit.
+- Each position is 10% of the account, all positions together at most 200% (shared equally above that).
+  The difference between longs and shorts is offset with SPY, bought or sold at the open and closed at the close.
+- Costs: 5 bp a position per round trip (opening prices are rougher), 1 bp on the SPY offset. Also shown at 10 bp.
+
+Pass mark on 2015-2021, opened once for X: t of 3 or more after costs and 60% of years up. Only then 2022-2026, once: t of 2 or more.
+Two known ways to be fooled, both checked: survivors flatter the buys, so the shorts must also earn on their own;
+and Yahoo's opening price may not be a price one could get, so recent trades are repeated with entry at the end of
+the first 5 minutes, using 5-minute prices.

@@ -83,6 +83,57 @@ def sides(score: pd.DataFrame, day: pd.DataFrame, ok: pd.DataFrame) -> pd.DataFr
     return out.dropna()
 
 
+def big_gaps(
+    px: dict[str, pd.DataFrame], size: float = 2.0
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Side of each trade (+1 buy, -1 short, 0 none) and each stock's open-to-close return."""
+    day, night, ok = returns(px)
+    spy = px["open"]["SPY"] / px["close"]["SPY"].shift() - 1
+    extra = night.sub(spy, axis=0)
+    z = extra / extra.rolling(63, min_periods=50).std().shift()
+    return (-np.sign(z)).where((z.abs() >= size) & ok & day.notna(), 0.0), day
+
+
+def account(
+    side: pd.DataFrame, day: pd.DataFrame, spy_day: pd.Series, cost: float
+) -> pd.DataFrame:
+    n = side.abs().sum(axis=1)
+    weight = np.minimum(0.10, 2.0 / n.where(n > 0)).fillna(0.0)
+    net = side.sum(axis=1) * weight
+    gross = (side * day).sum(axis=1) * weight - net * spy_day
+    out = pd.DataFrame(
+        {"ret": gross - n * weight * cost / 1e4 - net.abs() / 1e4, "trades": n}
+    )
+    excess = (side * day.sub(spy_day, axis=0)).where(side != 0)
+    out["buys"] = excess.where(side > 0).mean(axis=1)
+    out["shorts"] = excess.where(side < 0).mean(axis=1)
+    return out
+
+
+def report_gaps(px: dict[str, pd.DataFrame], period: str) -> None:
+    first, last = period.split("-")
+    side, day = (x.loc[first:last] for x in big_gaps(px))
+    spy_day = (px["close"]["SPY"] / px["open"]["SPY"] - 1).loc[first:last]
+    for cost in (5.0, 10.0):
+        a = account(side, day, spy_day, cost)
+        print(
+            line(f"X at {cost:.0f} bp", a["ret"]),
+            f" trades/day {a['trades'].mean():.1f}",
+        )
+    ex = (side * day.sub(spy_day, axis=0)).where(side != 0)
+    for name, part in (("buys", ex.where(side > 0)), ("shorts", ex.where(side < 0))):
+        d = part.mean(axis=1).dropna()
+        print(
+            f"  {name}: {part.count().sum()} trades, {np.nanmean(part.to_numpy()) * 1e4:+.1f} bp each before costs, daily t {d.mean() / d.std() * len(d) ** 0.5:+.2f}"
+        )
+    r = account(side, day, spy_day, 5.0)["ret"]
+    print(
+        "  by year:",
+        "  ".join(f"{y} {v:+.1%}" for y, v in r.groupby(r.index.year).sum().items()),
+        f" worst day {r.min():.1%}",
+    )
+
+
 def line(name: str, r: pd.Series) -> str:
     years = r.groupby(r.index.year).sum()
     eq = (1 + r).cumprod()
@@ -93,7 +144,13 @@ def line(name: str, r: pd.Series) -> str:
 
 
 if __name__ == "__main__":
-    day, night, ok = returns(load(sys.argv[1]))
+    prices = load(sys.argv[1])
+    if sys.argv[2] == "gaps":
+        for period in sys.argv[3:]:
+            print(f"\n== {period}")
+            report_gaps(prices, period)
+        sys.exit()
+    day, night, ok = returns(prices)
     for period in sys.argv[2:]:
         first, last = period.split("-")
         print(

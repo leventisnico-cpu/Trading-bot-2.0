@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from research.stock_day.run import baskets, scores, sides
+from research.stock_day.run import account, baskets, scores, sides
 
 
 def frames(n: int = 200) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -31,3 +31,16 @@ def test_equal_sides_and_a_real_pattern_is_found() -> None:
     )
     s = sides(scores(day, night)["T1"], day, ok).iloc[25:]
     assert s["long"].mean() > 0.005 and s["short"].mean() > 0.005
+
+
+def test_big_gap_trades_against_the_gap_and_offsets_the_market() -> None:
+    side = pd.DataFrame([[1.0, -1.0, 1.0]])
+    day = pd.DataFrame([[0.02, -0.01, 0.01]])
+    a = account(side, day, pd.Series([0.01]), 0.0)
+    assert abs(a["ret"].iloc[0] - (0.1 * 0.04 - 0.1 * 0.01 - 0.1 / 1e4)) < 1e-12
+
+
+def test_all_positions_together_stay_within_twice_the_account() -> None:
+    side = pd.DataFrame(np.ones((1, 50)))
+    a = account(side, side * 0.01, pd.Series([0.0]), 0.0)
+    assert abs(a["ret"].iloc[0] - (0.02 - 2 / 1e4)) < 1e-12
