@@ -100,7 +100,9 @@ def record(folder, bars, start, holds, reports, sent, now):
     elif ahead:
         text = "At 10:00 AM: gap and go if the opening gap is big enough and still growing, otherwise the half-hourly breakaway"
     else:
-        text = "Next look at 10:00 AM on the next stock market day"
+        local = now.tz_convert("America/New_York")
+        due = local.dayofweek < 5 and local.hour < 10 and x["date"] < today
+        text = "First look today at 10:00 AM, if the stock market is open" if due else "Next look at 10:00 AM on the next stock market day"
     mine = [t for t in trips if t["closed_utc"][:10] == str(today.date())]
     won, lost = ([t["pnl_usd"] for t in trips if (t["pnl_usd"] > 0) == w] for w in (True, False))
     mean = lambda v: round(sum(v) / len(v), 2) if v else None
