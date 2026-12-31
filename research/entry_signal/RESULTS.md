@@ -53,3 +53,35 @@ Do not tune any of this on old prices. Tries in the project: about 208.
 
 Weak points: failed companies are missing from both stock lists (hence the look at the shorts), the lists are recent ones used for the whole
 period, dividends are not taken out of the gap, and real opening costs are not measured.
+
+# Monte Carlo (standing step for every signal, asked by Nico on 2026-12-31)
+Daily results 2022-2026 after costs, no-trade days included, drawn in runs of 10 days on average so streaks survive. Up to 100% of the account.
+
+| | Typical year | Bad year (1 in 20) | Losing year | 6% fall within a year | +10% before -8% |
+|---|---|---|---|---|---|
+| I at the open, 5 bp | +8.6% | -6.5% | 18% | 65% | 83% |
+| I at the open, 8 bp (closer to outside spread figures) | +3.1% | -12.0% | 37% | 81% | 61% |
+| I at the open, 10 bp | -0.6% | -15.8% | 53% | 89% | 42% |
+| I at 10:30, 5 bp (last 730 days) | -8.3% | -18.2% | 90% | 91% | 2% |
+| X, today's practice rule, at the open, 5 bp | +6.8% | -13.4% | 29% | 89% | 66% |
+| I at the open, 5 bp, half size | +4.3% | -3.2% | 18% | 10% | 96% |
+| I with its average taken out (no edge) | -0.2% | -15.3% | 51% | 88% | 44% |
+
+A Monte Carlo reshuffles the past. It shows how rough the ride is if the past average is true, and cannot show that it is true.
+For 9:35 there are only 60 days, too few to draw from.
+
+# Seven strategies from Nico's images
+**None can be used.** Four do not fit day trading with free data (merger, convertible, capital structure, volatility arbitrage). The other three were tested:
+
+| | Result after costs | Verdict |
+|---|---|---|
+| P pairs trading, 2005-2014 | 51,332 positions, +0.8 bp each before costs, t -8.3 at 5 bp | failed, later years not opened |
+| S statistical arbitrage, 2005-2014 | 196,045 positions, +0.8 bp each before costs, t -8.1 at 5 bp | failed, later years not opened |
+| R buy index additions on the last day before joining, 2010-2026 | 253 trades, -51 bp each, 43% won, t -2.9 | failed; since 2018 -55 bp, t -1.5 |
+
+Over one day pairs and statistical arbitrage move almost nothing back; the published versions hold for days or weeks.
+R lost, so the opposite (short the joining stock that day) looks good on these prices: about +31 bp a trade after 10 bp of costs. That was seen
+afterwards, so it proves nothing until new additions confirm it, at about 15 a year. Prices were found for 253 of 330 additions, and the list
+(a public snapshot to June 2026) includes a few renamed and split-off companies.
+Outside studies agree on R: the index effect fell from 7.4% in the 1990s to under 1% (Greenwood and Sammon).
+Nothing passed, so none of the three went through the Monte Carlo. Tries: about 211.

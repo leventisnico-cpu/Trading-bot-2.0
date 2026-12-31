@@ -5,6 +5,8 @@ import pandas as pd
 import pytest
 
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
+from research.entry_signal.images_run import closest_pairs, pairs_side
+from research.entry_signal.index_run import trades as index_trades
 from research.entry_signal.monte_carlo import paths, summary
 from research.entry_signal.run import fade, left_over
 from research.entry_signal.spy_run import surprise
@@ -62,3 +64,33 @@ def test_monte_carlo_knows_an_edge_from_none():
     none, edge = summary(r), summary(r + 0.002)
     assert none["+10% before -8%"] < edge["+10% before -8%"]
     assert paths(np.array([0.01]), 5, runs=3)[:, -1] == pytest.approx([0.05] * 3)
+
+
+def test_pairs_are_the_closest_and_decided_the_evening_before():
+    rng = np.random.default_rng(2)
+    days = pd.bdate_range("2020-01-01", periods=300)
+    base = np.exp(rng.normal(0, 0.01, 300).cumsum())
+    close = pd.DataFrame(
+        {
+            "A": base,
+            "B": base * (1 + rng.normal(0, 0.001, 300)),
+            "C": np.exp(rng.normal(0, 0.03, 300).cumsum()),
+        },
+        days,
+    )
+    a, b = closest_pairs(close.to_numpy()[:252], 1)
+    assert {a[0], b[0]} == {0, 1}
+    side = pairs_side(close, close.notna())
+    changed = close.copy()
+    changed.iloc[-1] *= [1.5, 1, 1]
+    pd.testing.assert_frame_equal(side, pairs_side(changed, close.notna()))
+
+
+def test_index_addition_is_traded_the_day_before():
+    days = pd.bdate_range("2024-03-14", periods=3)
+    close = pd.DataFrame({"NEW": [10.0, 11.0, 20.0], "SPY": 100.0}, days)
+    px = {"open": pd.DataFrame({"NEW": 10.0, "SPY": 100.0}, days), "close": close}
+    t = index_trades(
+        px, pd.DataFrame({"date": ["2024-03-18"], "added": ["NEW"]}), cost=0
+    )
+    assert t["net_bp"].tolist() == pytest.approx([1000])
