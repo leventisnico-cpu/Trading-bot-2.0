@@ -29,3 +29,9 @@ Possible reason: funds that know the date buy early, and the price sags once eve
 - Expected pace: 15 to 20 trades a year. One trade swings about 280 bp, so if the true gain is 31 bp, even 50
   trades will probably not be enough to prove it. This is a slow record, not a way to a signal soon.
 - After confirming it goes through the Monte Carlo, and only then to the team.
+
+## Result of part 1 (run once, after commit fae5f4a)
+
+151 of 191 Nasdaq 100 additions had prices, 79 days: the short **lost 76 bp a trade** after costs, won 38%, t -1.88.
+**Failed, and in the wrong direction:** there the joining stocks rose on that day. The gain seen on S&P 500 additions was
+therefore probably luck. Part 2 still records new S&P 500 additions as written, with low expectations.

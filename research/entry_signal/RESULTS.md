@@ -83,7 +83,7 @@ For 9:35 there are only 60 days, too few to draw from.
 
 Over one day pairs and statistical arbitrage move almost nothing back; the published versions hold for days or weeks.
 R lost, so the opposite (short the joining stock that day) looks good on these prices: about +31 bp a trade after 10 bp of costs. That was seen
-afterwards, so it proves nothing until new additions confirm it, at about 15 a year. Prices were found for 253 of 330 additions, and the list
+afterwards, so it proves nothing (a later check on Nasdaq 100 additions lost 76 bp a trade, see JOINING_RULES.md). Prices were found for 253 of 330 additions, and the list
 (a public snapshot to June 2026) includes a few renamed and split-off companies.
 Outside studies agree on R: the index effect fell from 7.4% in the 1990s to under 1% (Greenwood and Sammon).
 Nothing passed, so none of the three went through the Monte Carlo. Tries: about 211.
