@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
+from research.entry_signal.monte_carlo import paths, summary
 from research.entry_signal.run import fade, left_over
 from research.entry_signal.spy_run import surprise
 
@@ -54,3 +55,10 @@ def test_daily_line_compares_the_same_trades():
     assert row["trades"] == 1
     assert row["bp_open"] == pytest.approx(200)
     assert row["bp_0935"] == pytest.approx(101.01)
+
+
+def test_monte_carlo_knows_an_edge_from_none():
+    r = pd.Series(np.tile([0.01, -0.01], 100))
+    none, edge = summary(r), summary(r + 0.002)
+    assert none["+10% before -8%"] < edge["+10% before -8%"]
+    assert paths(np.array([0.01]), 5, runs=3)[:, -1] == pytest.approx([0.05] * 3)

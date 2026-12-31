@@ -48,3 +48,27 @@ at 9:35 (5-minute prices, last 60 days) and at 10:30 (hourly prices, last 730 da
 Also from the research team, one screen on hourly prices: at 10:30, RSP's return since 9:30 minus SPY's; top fifth of its last
 60 days buy SPY, bottom fifth short, out 11:30. Needs t of 2 after 1.2 bp. (Their version is 10:00 to 11:00; free prices of that kind
 reach back only 60 days.) Their second idea, bonds confirming the 10:00 news, gives about 20 trades a year and can never be proven: not run.
+
+# Seven strategies from Nico's images: which fit, and the tests (written before any run, 2026-12-31)
+
+| Strategy | Day trade in S&P 500 stocks with free data? |
+|---|---|
+| Merger, convertible, capital structure, volatility arbitrage | No: held for weeks or months, or need bonds or option prices |
+| Pairs trading | Yes, P below |
+| Statistical arbitrage | Yes, S below. Rule I above was already one |
+| Index rebalancing | Yes, R below, on a few days a year |
+
+P and S use only prices up to yesterday's close, so both can be sent as orders for the opening auction. That is the weak spot of I.
+- P: on the first day of each month, the 40 pairs of S&P 500 stocks whose prices (dividends left out) stayed closest over the last 252 days
+  (Gatev and others: smallest squared distance, each scaled to start at 1). Each evening: gap between the two in standard
+  deviations of those 252 days. At 2 or more: at the next open short the dear one, buy the cheap one, out at the close. A pair can trade every day.
+- S: Avellaneda and Lee: for each stock, 60 days of close-to-close returns explained by its industry fund (highest correlation of
+  the 25 or SPY); the summed leftovers treated as a value that returns to its mean; only if it returns within 30 days on average.
+  Score of 1.25 or more: short, -1.25 or less: buy, at the next open, out at the close. SPY offsets the difference.
+- R: on the last trading day before a stock joins the S&P 500, buy at the open and sell at the close, when index funds must buy.
+  SPY offsets it.
+
+Size and costs as above: 5% each, 100% together, 5 bp a stock position. R at 10 bp, 1 trade = 1 stock.
+Pass, P and S: t of 2 or more in 2005-2014, then 2015-2021, then 2022-2026, each opened only if the one before passed.
+R: all additions from 2010 on, t of 2 or more, and above zero since 2018. Tries: 3 more, about 211.
+Whatever passes goes through monte_carlo.py before it goes to the team (Nico, 2026-12-31).
