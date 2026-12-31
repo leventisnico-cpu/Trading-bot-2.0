@@ -1,0 +1,53 @@
+//@version=6
+strategy("Copied SPY trader (Claude test)", overlay=true, initial_capital=100000, default_qty_type=strategy.fixed, commission_type=strategy.commission.cash_per_contract, commission_value=0.01, margin_long=20, margin_short=20)
+// Copy of a public S&P 500 day trader, worked out from their public trades. 5-minute SPY chart. Test only.
+normal = request.security(syminfo.tickerid, "D", ta.sma(high - low, 14)[1], lookahead=barmerge.lookahead_on)
+prevClose = request.security(syminfo.tickerid, "D", close[1], lookahead=barmerge.lookahead_on)
+int m = hour(time, "America/New_York") * 60 + minute(time, "America/New_York")
+bool rth = m >= 570 and m < 960
+bool first = rth and ta.change(time("D")) != 0
+var float hi = na
+var float lo = na
+var int side = 0
+var bool armed = false
+var int done = 0
+var int seen = 0
+int total = strategy.closedtrades + strategy.opentrades
+if first
+    float gap = (open - prevClose) / normal
+    side := gap >= 0.1 ? 1 : gap <= -0.1 ? -1 : 0
+    hi := high
+    lo := low
+    armed := true
+    done := 0
+    seen := total
+else if rth
+    if total > seen
+        done += total - seen
+        seen := total
+        armed := false
+    if side > 0 ? high > hi : low < lo
+        armed := true
+    hi := math.max(hi, high)
+    lo := math.min(lo, low)
+float rng = hi - lo
+float ext = side > 0 ? hi : lo
+float level = ext - side * 0.25 * rng
+float stop = ext - side * 0.5 * rng
+bool lastBar = m >= 950 or session.islastbar
+bool ok = rth and side != 0 and armed and done < 3 and rng >= 0.25 * normal and m + 5 < 900 and strategy.position_size == 0 and not lastBar
+strategy.cancel_all()
+if ok
+    float qty = math.floor(math.min(strategy.equity * 0.01 / (0.25 * rng), strategy.equity * 4 / level))
+    string id = side > 0 ? "Long" : "Short"
+    strategy.entry(id, side > 0 ? strategy.long : strategy.short, qty=qty, limit=level)
+    strategy.exit("Stop " + id, id, stop=stop)
+var float heldStop = na
+if strategy.position_size != 0
+    if strategy.position_size[1] == 0
+        heldStop := stop[1]
+    strategy.exit(strategy.position_size > 0 ? "Stop Long" : "Stop Short", strategy.position_size > 0 ? "Long" : "Short", stop=heldStop)
+if lastBar
+    strategy.close_all("Day end", immediately=true)
+plot(strategy.position_size != 0 ? heldStop : na, "Stop", color.red, style=plot.style_linebr)
+plot(ok ? level : na, "Entry level", color.blue, style=plot.style_linebr)
