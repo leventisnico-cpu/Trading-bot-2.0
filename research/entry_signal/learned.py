@@ -18,7 +18,7 @@ import pandas as pd
 from research.entry_signal.run import account, tstat
 from research.stock_day.run import load
 
-FUNDS = "TLT HYG GLD USO UUP EEM QQQ IWM XLF XLE XLK VIXY".split()
+FUNDS = ["TLT", "HYG", "GLD", "USO", "UUP", "EEM", "QQQ", "IWM", "XLF", "XLE", "XLK", "VIXY"]
 TIMES = {"9:35": 5, "10:00": 30, "10:30": 60}
 OUT, COST, KEEP = 90, 1.2, 250
 
@@ -235,7 +235,10 @@ def stock_inputs(
         "same": rest.rolling(20, min_periods=15).mean().shift() / usual,
     }
     x = {k: v.replace([np.inf, -np.inf], np.nan) for k, v in x.items()}
-    return x, later.drop(columns="SPY").where(rest.notna()), later["SPY"]
+    # A few stocks have hourly prices but no daily ones; every table keeps the same columns.
+    both = usual.columns.intersection(rest.columns).intersection(close.columns)
+    x = {k: v[both] for k, v in x.items()}
+    return x, later[both].where(rest[both].notna()), later["SPY"]
 
 
 def ranked(

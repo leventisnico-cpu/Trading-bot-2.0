@@ -45,3 +45,43 @@ About 239 hand-written entries have been tried, one pattern at a time. Two thing
   are missing.
 
 9 tries, project total about 248. Anything that passes goes through the Monte Carlo before it goes to the team.
+
+## Results of parts 1 and 2 (run once, after commit db454ea)
+
+One crash was fixed between the two runs (two stocks without daily prices); no rule changed.
+
+| SPY, 2011 to 2019 | trades | before costs | after 1.2 bp | t |
+|---|---|---|---|---|
+| 9:35, line | 695 | +1.03 bp | -0.17 | -0.12 |
+| 9:35, trees | 734 | +1.76 | +0.56 | +0.42 |
+| 10:00, line | 692 | -1.64 | -2.84 | -2.57 |
+| 10:00, trees | 739 | +1.43 | +0.23 | +0.21 |
+| 10:30, line | 718 | -1.29 | -2.49 | -3.09 |
+| 10:30, trees | 729 | -0.65 | -1.85 | -2.44 |
+
+All six failed. 2020 to 2026 was not opened.
+
+| Stocks | days | trades | before costs | t at 5 bp | t at 10 bp |
+|---|---|---|---|---|---|
+| N1, 2024-02 to 2025-06 | 288 | 3,299 | -1.8 bp | -2.21 | -3.31 |
+| N2, 2024-02 to 2025-06 | 288 | 2,369 | +4.7 (t 1.86) | +0.56 | -0.10 |
+| N3, all days after learning | 480 | 9,440 | +0.6 | -1.91 | -4.10 |
+
+All three failed. N2 has the sign the theory asks for, but costs take it. Its later half was not opened.
+
+## Part 3, the gap fade decided before the open (written before any run)
+
+The gap fades X and I passed or nearly passed only at the opening price, which was also the price that told us
+to trade. That cannot be done. What can be done is to decide from the last price before the open and send an
+order for the opening auction, which fills at the opening price. Yahoo's hourly prices since 2024-02 include
+trading before the open, so this can be checked.
+
+- X and I as in RULES.md, but today's gap uses the last trade before the open, for the stock, SPY and the funds.
+  Yesterday's close, the usual size and the loadings use the same figures as before (earlier days only).
+- Two decision times: **9:29** (last price of the 9:00 to 9:30 bar; the bar must exist) and **9:00** (last price
+  of the 8:00 to 9:00 bar). The auction takes orders until 9:28, so the truth lies between them.
+- In at the official opening price, out at the official close, SPY against the difference, 5% a stock at most, 1
+  times the account. 5 bp and 10 bp a trade. All days from 2024-02-06 to 2026-12-30.
+- For comparison only: the same days decided from the opening price itself.
+- 4 tries, project total about 252. **Mark: t of 2 or more at 5 bp.** Whatever the result, no size, time or
+  cut-off is changed afterwards.

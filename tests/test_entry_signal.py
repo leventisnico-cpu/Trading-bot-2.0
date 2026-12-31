@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import learned, vwap_wave
+from research.entry_signal import before_open, learned, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -195,7 +195,7 @@ def test_learned_inputs_never_see_the_entry_minute_or_later() -> None:
         late = {k: v.copy() for k, v in t.items()}
         for v in late.values():
             v.iloc[-1, at:] *= 1.5
-        x2, y2 = learned.spy_inputs(late, funds, at)
+        x2, _ = learned.spy_inputs(late, funds, at)
         pd.testing.assert_frame_equal(x, x2)
         start = t["open"].iloc[-1]
         assert y.iloc[-1] == pytest.approx(start[90] / start[at] - 1)
@@ -209,3 +209,22 @@ def test_learned_side_uses_only_earlier_forecasts() -> None:
     q.iloc[300:] = 9.0
     pd.testing.assert_series_equal(side.iloc[:300], learned.strong(q).iloc[:300])
     assert set(side.unique()) == {-1.0, 0.0, 1.0}
+
+
+def test_gap_before_the_open_gives_the_old_answer_when_prices_agree() -> None:
+    rng = np.random.default_rng(5)
+    idx = pd.bdate_range("2020-01-01", periods=140)
+    spy = pd.Series(rng.normal(0, 0.01, 140), idx)
+    funds = pd.DataFrame(rng.normal(0, 0.01, (140, 3)), idx).add(spy, axis=0)
+    night = pd.DataFrame(rng.normal(0, 0.01, (140, 4)), idx).add(funds[1], axis=0)
+    past = (night, spy, funds)
+    pd.testing.assert_frame_equal(
+        before_open.left_over_now(past, past), left_over(night, spy, funds)
+    )
+    # Today's official gap must not matter once the early price is given.
+    late = night.copy()
+    late.iloc[-1] = 9.0
+    pd.testing.assert_frame_equal(
+        before_open.left_over_now((late, spy, funds), past),
+        before_open.left_over_now(past, past),
+    )
