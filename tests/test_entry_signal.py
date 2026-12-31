@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import vwap_wave
+from research.entry_signal import learned, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -174,3 +174,38 @@ def test_wave_signals_use_finished_bars_and_mirror(setup):
             (i, s) for i, s, _ in vwap_wave.entries(mirror, setup)
         ]
     assert seen > 10
+
+
+def _sessions(days: int = 60) -> dict[str, pd.DataFrame]:
+    rng = np.random.default_rng(3)
+    idx = pd.bdate_range("2012-01-02", periods=days)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 3e-4, days * 390))).reshape(days, 390)
+    frame = {"open": c, "high": c * 1.0002, "low": c * 0.9998, "close": c * 1.0001}
+    frame["volume"] = rng.integers(100, 1000, c.shape).astype(float)
+    return {k: pd.DataFrame(v, idx) for k, v in frame.items()}
+
+
+def test_learned_inputs_never_see_the_entry_minute_or_later() -> None:
+    t = _sessions()
+    idx = t["open"].index
+    names = [*learned.FUNDS, "SPY", "^VIX"]
+    funds = {k: pd.DataFrame(20.0, idx, names) for k in ("open", "close")}
+    for at in learned.TIMES.values():
+        x, y = learned.spy_inputs(t, funds, at)
+        late = {k: v.copy() for k, v in t.items()}
+        for v in late.values():
+            v.iloc[-1, at:] *= 1.5
+        x2, y2 = learned.spy_inputs(late, funds, at)
+        pd.testing.assert_frame_equal(x, x2)
+        start = t["open"].iloc[-1]
+        assert y.iloc[-1] == pytest.approx(start[90] / start[at] - 1)
+
+
+def test_learned_side_uses_only_earlier_forecasts() -> None:
+    p = pd.Series(np.random.default_rng(1).normal(size=400))
+    side = learned.strong(p)
+    assert (side.iloc[:250] == 0).all()
+    q = p.copy()
+    q.iloc[300:] = 9.0
+    pd.testing.assert_series_equal(side.iloc[:300], learned.strong(q).iloc[:300])
+    assert set(side.unique()) == {-1.0, 0.0, 1.0}
