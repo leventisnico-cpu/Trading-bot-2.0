@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,7 @@ import breakaway  # noqa: E402
 import day  # noqa: E402
 import day_live  # noqa: E402
 import playbook  # noqa: E402
+import tjr  # noqa: E402
 
 START = pd.Timestamp("2025-06-25", tz="UTC")
 MIN = pd.Timedelta(minutes=1)
@@ -234,3 +236,44 @@ def test_the_forecast_sets_the_size_only_when_written_in_time(prices, tmp_path, 
     assert times == {pd.Timestamp("2025-06-30"): 1.0, pd.Timestamp("2025-07-02"): 2.0}
     p = big.plan(prices[0]["SPY"], times=times)["SPY"].groupby("date")["share"].agg(["min", "max"])
     assert (p["min"] == p["max"]).all() and p["min"][pd.Timestamp("2025-06-30")] == 1.0 and p["min"][pd.Timestamp("2025-07-01")] == 1.9 and p["min"][pd.Timestamp("2025-07-02")] == 2.0
+
+
+def tjr_world(monkeypatch, path, side="long"):
+    """SPY and both futures at 100 on one morning; the future follows `path` from 10:00; one ready-made signal at 10:00."""
+    t = pd.Timestamp("2027-01-04 15:00", tz="UTC")
+    idx = pd.date_range(t - 30 * MIN, t + 70 * MIN, freq="min")
+    c = pd.Series(100.0, idx)
+    c[t : t + (len(path) - 1) * MIN] = path
+    c[t + len(path) * MIN :] = path[-1]
+    b = pd.DataFrame({x: c for x in ("open", "high", "low", "close")})
+    g = 1 if side == "long" else -1
+    s = SimpleNamespace(ts=t, side=side, symbol="US500", entry=100.0, stop=100 - g * 0.5, targets=(100 + g * 0.6, 100 + g * 1.0), swept=99.0)
+    monkeypatch.setattr(tjr, "signals", lambda f, after=None: [(t, g, s, s.targets[1])])
+    return {"US500": b, "NAS100": b}, b, t
+
+
+@pytest.mark.parametrize("side", ["long", "short"])
+def test_tjr_stop_target_entry_stop_and_eleven(monkeypatch, side):
+    g = 1 if side == "long" else -1
+    for path, why, r in (([100, 99.4], "hit its stop", -1.2), ([100, 101.1], "hit its target", 2.2), ([100, 100.7, 100], "back at the entry", 0), ([100, 100.3], "out by 11:00", 0.6)):
+        futures, spy, t = tjr_world(monkeypatch, [100 + g * (x - 100) for x in path], side)
+        got = tjr.trade(futures, spy)
+        (x,) = got["trades"]
+        assert why in x["why_out"] and x["r"] == pytest.approx(r, abs=0.05)
+        assert x["closed"] <= t + 60 * MIN and x["closed"].utcoffset() == pd.Timedelta(0) and x["qty"] * x["entry"] <= 1.9 * tjr.ACCOUNT
+
+
+def test_tjr_waits_for_late_futures_prices_and_respects_holds(monkeypatch):
+    futures, spy, t = tjr_world(monkeypatch, [100, 100.3])
+    late = {k: b[b.index < t + 50 * MIN] for k, b in futures.items()}
+    got = tjr.trade(late, spy)
+    assert got["held"] and not got["trades"]
+    assert not tjr.trade(futures, spy, holds=[(t - MIN, t + MIN)])["trades"]
+    assert not tjr.trade(futures, spy, start=pd.Timestamp("2027-01-05"))["trades"]
+
+
+def test_tjr_sees_a_contract_change_but_not_a_real_move():
+    idx = pd.date_range("2027-01-04 15:00", periods=10, freq="min", tz="UTC")
+    flat, jump = pd.DataFrame({"close": 100.0}, idx), pd.DataFrame({"close": [100.0] * 5 + [101.0] * 5}, idx)
+    assert tjr.contract_change({"US500": jump}, flat) == idx[5]
+    assert tjr.contract_change({"US500": jump}, jump) is None

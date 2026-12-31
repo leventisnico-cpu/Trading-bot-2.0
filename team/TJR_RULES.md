@@ -20,3 +20,7 @@ only. Written before the past trades were counted under these rules. No rule cha
 
 Known before the start: TJR's entry lost in both earlier tests. 81 trades in 2020 to 2023 lost 0.23R on average, and 14
 trades from June to November 2026 lost 0.57R on average.
+
+Counted afterwards, same day, with SPY's own prices and the 11:00 AM exit: 100 trades, +$12 on average after costs (t 0.28, no
+proof). 2020 to 2023: 81 trades, +$24. June to December 2026: 19 trades, -$41 (9 of them from index prices). In a Monte Carlo +10% came
+before -8% in 72% of runs, against 42% without an edge. Script and trades: `/mnt/project-files/quant-research/monte-carlo/tjr/`.

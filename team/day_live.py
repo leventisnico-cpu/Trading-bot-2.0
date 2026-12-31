@@ -160,9 +160,9 @@ def reports(folder):
     return {str(news.utc(x["to_utc"]).tz_convert("America/New_York").date()) for x in rows if x["reason"].startswith(("US jobs", "US consumer"))}
 
 
-def on_time(folder):
+def on_time(folder, name="day_orders.csv"):
     """The team trades that were really placed on TradingView in time, as the TradingView thread logged them."""
-    path = folder / "tradingview" / "day_orders.csv"
+    path = folder / "tradingview" / name
     rows = csv.DictReader(path.open(newline="")) if path.exists() else []
     return {(x["market"], x["opened_utc"]) for x in rows if x["placed_in_time"] == "yes"}
 
@@ -259,6 +259,11 @@ def main(folder, now=None):
         print("OPEN SPY", side(p["side"]), p["qty"], "at", round(p["entry"], 2), "stop", round(p["stop"], 2), "since", iso(p["opened"]), "-", p["why"])
     for x in trips[len(old):]:
         print("NEW CLOSED TRADE", json.dumps(x))
+    try:
+        import tjr
+        tjr.record(folder / "tjr", bars["1m"]["SPY"], holds(folder).get("SPY", ()), big.sizes(folder.parent / "quant-desk" / "sizes.csv"), on_time(folder, "tjr_orders.csv"), now)
+    except Exception as e:                            # TJR's own account: a problem there never stops the team
+        print("TJR FAILED:", type(e).__name__, e)
     store.refresh(folder / "bars", now)               # hourly prices for the cockpit's long charts
 
 
