@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 
+from research.stock_day.daily import add_days
 from research.stock_day.practice import book
 from research.stock_day.run import account, baskets, scores, sides
 
@@ -60,3 +61,25 @@ def test_practice_book_charges_costs_and_offsets() -> None:
         abs(days["profit"].iloc[0] - (5000 * 0.01 - 2 * 5000 * 5 / 1e4 - 10000 / 1e4))
         < 1e-9
     )
+
+
+def test_recorded_days_are_never_changed_and_the_account_carries_on() -> None:
+    def one(day: str, move: float) -> pd.DataFrame:
+        return pd.DataFrame([{"day": day, "stock": "A", "side": "buy", "move": move}])
+
+    t, d = add_days(
+        pd.DataFrame(), pd.DataFrame(), one("2026-12-31", 0.1), ["2026-12-31"]
+    )
+    t2, d2 = add_days(
+        t,
+        d,
+        pd.concat([one("2026-12-31", -0.5), one("2027-01-04", 0.0)]),
+        ["2026-12-31", "2027-01-04", "2027-01-05"],
+    )
+    assert (
+        d2["account"].iloc[0] == d["account"].iloc[0] and len(d2) == 3 and len(t2) == 2
+    )
+    assert (
+        abs(d2["account"].iloc[1] - d["account"].iloc[0] * (1 - 0.05 * 5 / 1e4)) < 0.01
+    )
+    assert d2["trades"].iloc[2] == 0 and d2["account"].iloc[2] == d2["account"].iloc[1]

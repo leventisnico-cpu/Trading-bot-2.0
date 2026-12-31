@@ -40,7 +40,8 @@ def five_minute(folder: str) -> dict[str, pd.DataFrame]:
         close = close[~close.index.duplicated()].between_time("09:30", "15:59").dropna()
         minute = close.index.hour * 60 + close.index.minute
         first = close[minute == 570]
-        last = close[minute < 955].groupby(lambda t: t.normalize()).last()
+        early = close[minute < 955]
+        last = early.groupby(early.index.normalize()).last()
         first.index = first.index.normalize()
         got[f.stem] = (
             pd.DataFrame({"in": first, "out": last}).dropna().tz_localize(None)
@@ -92,11 +93,17 @@ def trades(daily: str, minutes: str, first_day: str) -> pd.DataFrame:
                     "units": abs(net),
                 }
             )
-    return pd.DataFrame(rows)
+    t = pd.DataFrame(rows)
+    t.attrs["days"] = [
+        str(d.date())
+        for d in px["SPY"].index
+        if str(d.date()) >= first_day and d in side.index
+    ]
+    return t
 
 
-def book(t: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
-    equity, days, out = START, [], []
+def book(t: pd.DataFrame, start: float = START) -> tuple[pd.DataFrame, pd.DataFrame]:
+    equity, days, out = start, [], []
     for day, g in t.groupby("day"):
         g = g.copy()
         stocks = g["stock"] != "SPY offset"
