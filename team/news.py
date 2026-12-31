@@ -53,4 +53,4 @@ def mark(folder, bars):
 
 if __name__ == "__main__":
     write(*sys.argv[1:6])
-    print("hold written")
+    print("hold written. Tell the TradingView thread: its strategy and alert do not read holds.csv")
