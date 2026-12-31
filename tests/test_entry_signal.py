@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import before_open, learned, vwap_wave
+from research.entry_signal import before_open, evening, learned, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -228,3 +228,23 @@ def test_gap_before_the_open_gives_the_old_answer_when_prices_agree() -> None:
         before_open.left_over_now((late, spy, funds), past),
         before_open.left_over_now(past, past),
     )
+
+
+def test_evening_inputs_do_not_change_with_the_day_itself() -> None:
+    rng = np.random.default_rng(7)
+    idx = pd.bdate_range("2012-01-02", periods=300)
+    names = ["A", "B", "C", "SPY"]
+    c = pd.DataFrame(50 * np.exp(rng.normal(0, 0.01, (300, 4)).cumsum(0)), idx, names)
+    o = c.shift().bfill() * (1 + rng.normal(0, 0.003, (300, 4)))
+    px = {"open": o, "close": c, "volume": c * 0 + 1e7}
+    px["high"], px["low"] = np.maximum(o, c) * 1.001, np.minimum(o, c) * 0.999
+    vix = pd.Series(20.0, idx)
+    x, _, _ = evening.inputs(px, vix)
+    late = {k: v.copy() for k, v in px.items()}
+    for v in late.values():
+        v.iloc[-1] *= [1.1, 0.9, 1.05, 1.0]
+    late["close"].iloc[-1] *= 1.01
+    x2, _, _ = evening.inputs(late, vix)
+    for k, table in x.items():
+        assert table.iloc[-1].notna().all()
+        pd.testing.assert_frame_equal(table, x2[k])

@@ -85,3 +85,35 @@ trading before the open, so this can be checked.
 - For comparison only: the same days decided from the opening price itself.
 - 4 tries, project total about 252. **Mark: t of 2 or more at 5 bp.** Whatever the result, no size, time or
   cut-off is changed afterwards.
+
+## Results of part 3 (run once, after commit b252b07)
+
+2024-02-06 to 2026-12-30. The rows at 9:30 cannot be traded, they show what the same rule looks like on paper.
+
+| Rule | decided at | trades | before costs | t at 5 bp | t at 10 bp | same trades as 9:30 |
+|---|---|---|---|---|---|---|
+| X | 9:30 | 18,598 | +12.0 bp | +1.56 | +0.32 | |
+| I | 9:30 | 16,107 | +8.1 | +2.43 | +0.65 | |
+| X | 9:29 | 21,344 | +7.9 | -0.46 | -2.35 | 53% |
+| I | 9:29 | 26,246 | +2.3 | -1.68 | -4.49 | 35% |
+| X | 9:00 | 21,592 | +6.7 | -0.94 | -3.08 | 39% |
+| I | 9:00 | 28,849 | +2.2 | -1.59 | -4.63 | 26% |
+
+All four failed. **This closes the lead "I".** Its gain belongs to the opening price itself: a stock whose first
+price is a little too high or low comes back, and nobody can know that price before it is printed. It cannot be
+caught by deciding earlier (here) or by entering later (`entry_check.py`).
+
+## Part 4, a learned ranking of stocks, decided the evening before (written before any run)
+
+The one entry on many stocks that can be done exactly as tested: decide after yesterday's close, buy and short
+in the opening auction, leave in the closing auction. No opening price is needed for the decision.
+Lou, Polk and Skouras (2019) found that what stocks do during the day and overnight each tend to repeat.
+
+- Stocks and daily prices as in RULES.md. Inputs, all up to yesterday, all minus the average stock and divided
+  by the stock's usual day move: average day-session and overnight move over 1, 5, 20, 60 and 250 days, place of
+  the close in yesterday's range, volume against its 20 days, same weekday's day-session move over the last 10
+  weeks, usual move, and yesterday's VIX.
+- Same two models and settings as part 1 (ridge, trees). Trained each January on all earlier years from 2006.
+- Buy the best 25, short the worst 25, 2% each. 5 bp and 10 bp a trade.
+- 2 tries, project total about 254. **Mark: t of 3 or more at 5 bp on 2012 to 2019**, then 2 or more on 2020 to
+  2026. The bar is higher because the list holds today's members only, which flatters any rule that buys losers.
