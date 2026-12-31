@@ -1,5 +1,7 @@
 # A stronger entry signal: results, 2026-12-31
 
+> The next round (learned entries, volume, deciding before the open) is in NEXT_RULES.md. It closed the lead "I".
+
 **Nothing passed that the team can trade now.** One lead, I, is worth recording on new days.
 
 ## Many stocks: sharper gap fades

@@ -137,3 +137,15 @@ Chosen after seeing part 4, so it is a new try and 2012 to 2019 cannot judge it.
   day move, is the expected gain. Trade a stock only when that is more than the 5 bp a trade costs; long when
   up, short when down. At most 5% a stock and 1 times the account.
 - 1 try, project total about 255. **Mark: t of 2.5 or more at 5 bp on 2020 to 2026-12-30.** No other limit is tried.
+
+## Result of part 5 (run once)
+
+79,740 trades from 2020 to 2026 (the run also held the unfinished 2026-12-31, one day of about 1,760):
++9.7 bp a trade before costs (t 1.90 by day), **t -0.26 at 5 bp, -1.2% a year**, t -2.90 at 10 bp. 2020 +7%,
+2021 -1%, 2022 -3%, 2023 -11%, 2024 -1%, 2025 -9%, 2026 +8%. **Failed.** The average per trade looks better than
+the account because many trades fall on the same few wild days, when each one gets little money.
+
+## Round verdict
+
+16 tries, none passed, project total about 255. Nothing reached the Monte Carlo step. The lead "I" is closed. What little can be
+forecast is worth less than it costs to trade. All daily stock prices to 2026 have now been used for this ranking too.
