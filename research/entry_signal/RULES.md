@@ -41,3 +41,10 @@ A survivor is then looked at with the 11:00 exit.
 
 Tries before this: about 200. This adds 7. Also reported: how related the results are to each other and to the current entries.
 Nothing is changed after a run.
+
+## Added after the run above, before looking: is the entry real?
+The gap is measured with the opening price itself, so a false opening price would look like a reversal. Repeated with later entries:
+at 9:35 (5-minute prices, last 60 days) and at 10:30 (hourly prices, last 730 days), against the same trades from the open.
+Also from the research team, one screen on hourly prices: at 10:30, RSP's return since 9:30 minus SPY's; top fifth of its last
+60 days buy SPY, bottom fifth short, out 11:30. Needs t of 2 after 1.2 bp. (Their version is 10:00 to 11:00; free prices of that kind
+reach back only 60 days.) Their second idea, bonds confirming the 10:00 news, gives about 20 trades a year and can never be proven: not run.
