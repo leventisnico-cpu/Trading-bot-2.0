@@ -11,6 +11,7 @@ import pandas as pd
 import playbook
 
 ACCOUNT, TIMES, GAP = 100_000.0, 1.9, 0.5
+OUT = 660                                            # 11:00 New York: everything is closed, nothing new (Nico, 2026-12-31)
 LIMITS = 0.03, 1.0, 1.0, 0.06                        # done for the day, half size (off), back to full (off), attempt failed
 
 
@@ -34,6 +35,7 @@ def plan(b, holds=(), reports=()):
     out["count"], out["hour"], out["share"] = 2.0, breakaway.STOP * out["unit"], TIMES
     out["news"] = day.closed_for_news(out.index, holds, fed=False)
     _, closing = day.windows("SPY", out.index)
+    closing = closing | (out["minute"] >= OUT).to_numpy()
     out["open_ok"], out["must_close"] = ~closing, closing
     return {"SPY": out}
 
@@ -47,6 +49,8 @@ def run(bars, minutes, start, holds=None, reports=()):
         got = day.trade(p, minutes, start, ACCOUNT, day.FULL, cost=breakaway.cost, limits=LIMITS)
         for x in [*got["trades"], *got["held"].values()]:
             breakaway.plainly(x)
+            if x.get("why_out") == "planner: the day ends":
+                x["why_out"] = "planner: out by 11:00 AM"
             if gaps[opened(x["opened"])]:
                 x["why" if "why" in x else "why_in"] = "gap and go: gapped %s and kept going until 10:00" % ("up" if x["side"] > 0 else "down")
                 if x.get("why_out", "").startswith("planner: no longer"):
@@ -82,10 +86,15 @@ def record(folder, bars, start, holds, reports, sent, now):
     held = a["held"].get("SPY")
     today = day.clock("SPY", pd.DatetimeIndex([now]))[0][0]
     ahead = breakaway.next_levels(b, now)
+    over = x["date"] == today and x["minute"] >= OUT
     if a["stopped"]:
         text = "This attempt has failed at a 6% fall. A new one starts with $100,000 on the next stock market day"
+    elif over or (ahead and ahead[0] >= OUT and not held):
+        text = "Done for today: out by 11:00 AM. Next look at 10:00 AM on the next stock market day"
+    elif ahead and ahead[0] >= OUT:
+        text = "Holding until 11:00 AM at the latest"
     elif ahead and x["date"] == today and x["way"]:
-        text = "Gap and go day: one trade, out on a 5-minute close back through the open at %.2f, or at 3:55 PM" % x["open"]
+        text = "Gap and go day: one trade, out on a 5-minute close back through the open at %.2f, or at 11:00 AM" % x["open"]
     elif ahead and x["date"] == today:
         text = "Quiet day: no more trades today" if kinds[today] in playbook.STAY_OUT else f"No gap and go today. Next half-hourly look: long above {ahead[1]:.2f}, short below {ahead[2]:.2f}, if the average price agrees"
     elif ahead:

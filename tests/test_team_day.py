@@ -126,7 +126,8 @@ def test_a_live_check_writes_true_records(prices, tmp_path, monkeypatch, capsys)
         live = json_.loads((tmp_path / "live.json").read_text())
         assert set(live["markets"]["SPY"]["agents"]) == set(day.AGENTS)
     lines = [json_.loads(x) for x in (tmp_path / "feed.jsonl").read_text().splitlines()]
-    trips = (tmp_path / "daytrades.csv").read_text().splitlines()[1:]
+    assert (tmp_path / "daytrades.csv").read_text().splitlines()[1:]
+    trips = (tmp_path / "big" / "daytrades.csv").read_text().splitlines()[1:]
     assert trips and sum(x["kind"] == "fill" for x in lines) == len(trips) == sum(x["kind"] == "order" for x in lines)
     assert all(len(x["text"]) < 200 for x in lines)
 
@@ -198,15 +199,15 @@ def test_the_idea_on_trial_shorts_only_weak_afternoons(prices):
 def test_big_size_gap_and_go_and_attempts(prices, monkeypatch):
     five, one = ({"SPY": x["SPY"].copy()} for x in prices)
     gap = pd.Timestamp("2025-07-01 09:30", tz="America/New_York")
-    for x in (five, one):                                                  # opens 6% up and climbs, then falls through the open at 11:00
+    for x in (five, one):                                                  # opens 6% up and climbs, then falls through the open at 10:45
         b, cols = x["SPY"], ["open", "high", "low", "close"]
         b.loc[b.index >= gap, cols] *= 1.06
-        b.loc[(b.index >= gap + 5 * MIN) & (b.index < gap + 90 * MIN), cols] *= 1.01
-        b.loc[b.index >= gap + 90 * MIN, cols] *= 0.985
+        b.loc[(b.index >= gap + 5 * MIN) & (b.index < gap + 75 * MIN), cols] *= 1.01
+        b.loc[b.index >= gap + 75 * MIN, cols] *= 0.985
     attempts, _ = big.run(five, one, START)
     trades = [x for a in attempts for x in a["trades"]]
     x = next(x for x in trades if x["why_in"].startswith("gap") and x["opened"] == gap + 30 * MIN)
-    assert x["side"] == 1 and x["closed"] == gap + 95 * MIN and "open" in x["why_out"]
+    assert x["side"] == 1 and x["closed"] == gap + 80 * MIN and "open" in x["why_out"]
     assert sum(day.clock("SPY", pd.DatetimeIndex([y["opened"]]))[0][0] == pd.Timestamp("2025-07-01") for y in trades) == 1
     assert all(1.7 < y["qty"] * y["entry"] / 100_000 < 2.4 for y in trades)
     monkeypatch.setattr(big, "LIMITS", (0.03, 1.0, 1.0, 0.004))
@@ -214,3 +215,11 @@ def test_big_size_gap_and_go_and_attempts(prices, monkeypatch):
     assert len(attempts) > 1 and all(a["stopped"] for a in attempts[:-1])
     for a, b in zip(attempts, attempts[1:]):
         assert a["trades"][-1]["closed"] < b["start"] and all(y["opened"] >= b["start"] for y in b["trades"])
+
+
+def test_big_size_is_out_by_eleven(prices):
+    attempts, _ = big.run(*({"SPY": x["SPY"]} for x in prices), START)
+    trades = [x for a in attempts for x in a["trades"]]
+    minute = lambda k: day.clock("SPY", pd.DatetimeIndex([x[k] for x in trades]))[1]
+    assert trades and set(minute("opened")) <= {600, 630} and max(minute("closed")) == 660
+    assert any(x["why_out"].endswith("11:00 AM") for x in trades)

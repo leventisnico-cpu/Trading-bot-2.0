@@ -114,6 +114,10 @@ def feed(got, watch, start, kinds, book):
             add(t, "calendar", "team", "note", f"Day type: {kinds[x['date']]}. A normal day moves {100 * x['unit']:.2f}%, today opened {100 * (x['open'] / x['before'] - 1):+.2f}%. Playbook: {'gap and go' if x['date'] in book['gaps'] else 'stay out today' if kinds[x['date']] in playbook.STAY_OUT else 'trade the breakaway'}")
         for a, (_, text) in views(x, watch.loc[t]).items():
             add(t, a, "planner" if a in ("analytics", "bigmoney") else "team", "analysis", text)
+        if x["minute"] >= big.OUT:
+            if x["minute"] == big.OUT:
+                add(t, "planner", "team", "signal", "11:00: everything closed, no new trades today")
+            continue
         if x["date"] in book["gaps"]:
             if x["minute"] == breakaway.LOOKS[0]:
                 add(t, "planner", "team", "signal", f"Gap and go: {'long' if x['open'] > x['before'] else 'short'}, out on a 5-minute close back through the open at {x['open']:.2f}")
