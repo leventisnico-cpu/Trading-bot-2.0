@@ -50,3 +50,17 @@ $190,000 a position, after costs, prices already used. No other exit time was tr
 
 Seven years: 15:55 made $89,007 with a worst fall of $30,289; 11:00 made $21,742 and $11,503. Since 2024 the two are equal and neither shows an edge. (The first table above restarts at
 $100,000 after each failed attempt and lets positions grow, so its dollars differ.) 9:30 to 11:00 is 23% of the day and about 37% of its movement; the average move from 11:00 to the close (0.50%) is larger than from the open to 11:00 (0.37%).
+
+## Taking the profit at +$1,000, compared by the test thread on 2026-12-31 (not in force)
+
+Out by 11:00, $190,000 a position, after costs, prices already used, only this level tried. Average trade without and with the target:
+
+| | 2020 to 2023 | 2024 to 2026 |
+|---|---|---|
+| All | +$48, +$48 | +$9, -$3 |
+| Longs | +$80, +$73 | -$35, -$28 |
+| Shorts | +$9, +$18 | +$68, +$31 |
+| Days at +$1,000 or more | 3.4%, 6.5% | 1.7%, 3.3% |
+| Days with no trade | 60.3% | 62.4% |
+
+Seven years: $21,742 without it ($12 a trading day), $18,435 with it ($10). The difference is within luck. No reason to add it.
