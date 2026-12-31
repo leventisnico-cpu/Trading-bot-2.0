@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from research.entry_signal import vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -142,3 +143,34 @@ def test_vwap_shorts_mirror_and_later_bars_change_no_entry():
                 d[: a[0].bar + 1], m[: a[0].bar + 1], SPANS["N1 out by 11:00"]
             )
             assert cut[0].entry == a[0].entry
+
+
+@pytest.mark.parametrize("setup", vwap_wave.SETUPS)
+def test_wave_signals_use_finished_bars_and_mirror(setup):
+    rng = np.random.default_rng(7)
+    seen = 0
+    for path in 100 + rng.normal(0, 0.1, (30, 78)).cumsum(axis=1):
+        o = np.r_[100, path[:-1]]
+        rows = np.c_[
+            o,
+            np.maximum(o, path) + 0.03,
+            np.minimum(o, path) - 0.03,
+            path,
+            np.full(78, 100.0),
+        ]
+        full = vwap_wave.entries(rows, setup)
+        seen += len(full)
+        for i, side, stop in full[:3]:
+            assert (i, side, stop) in vwap_wave.entries(rows[: i + 1], setup)
+            assert (rows[i, 3] - stop) * side > 0
+        mirror = np.c_[
+            200 - rows[:, 0],
+            200 - rows[:, 2],
+            200 - rows[:, 1],
+            200 - rows[:, 3],
+            rows[:, 4],
+        ]
+        assert [(i, -s) for i, s, _ in full] == [
+            (i, s) for i, s, _ in vwap_wave.entries(mirror, setup)
+        ]
+    assert seen > 10

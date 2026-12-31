@@ -27,3 +27,10 @@ Prices, costs, fills on 1-minute bars: as in VWAP_RULES.md, 1.2 bp a trade.
 Round 1, 2005-2015: t of 1.65 or more after costs. By luck alone about one of 16 gets through.
 Round 2, 2016 to April 2026, survivors only: t of 1.65 for one, 1.96 for two, 2.13 for three, 2.24 for four, and above zero since 2022.
 Then the Monte Carlo, then new days. Tries: 16 more, about 229.
+
+## Round 1 on SPY: all 16 failed (see Results). Added before looking at the Nasdaq
+The open point from VWAP_RULES.md is the Nasdaq, the market in the video. Free 1-minute Nasdaq 100 prices from 2016 to 2026 exist (HistData, collected in
+github.com/Darthh/Nasdaq-QQQ-Options-Data), but without volume. SPY's volume of the same minute is used as the weight. Check on 57 recent
+days with QQQ: the lines move by 0.1 standard deviation in the middle case (0.5 in the worst 5%), and the width stays the same.
+Lines from 9:30. The video's rule (N1 and N2 of VWAP_RULES.md) and D1 to D4, each out by 11:00 and by 15:55: 10 versions. Same 1.2 bp cost.
+Round 1: 2016-2020, t of 1.65. Round 2: 2021 to April 2026, survivors only, limits as above. Tries: 10 more, about 239.
