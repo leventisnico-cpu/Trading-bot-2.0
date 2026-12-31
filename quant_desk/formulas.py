@@ -62,12 +62,10 @@ def qlike(real, forecast):
 
 def reach(level, sd):
     """Chance, with no edge at all, of (ending beyond, touching) a level this far away when the move has this sd."""
-    if level <= 0:
-        return 0.5, 1.0
     if sd <= 0:
-        return 0.0, 0.0
+        return (1.0, 1.0) if level <= 0 else (0.0, 0.0)
     end = 1 - cdf(level / sd)
-    return end, 2 * end                                             # reflection principle
+    return end, min(1.0, 2 * end)                                   # reflection principle; already beyond is touched
 
 
 # --- is there an edge -------------------------------------------------------------------------------

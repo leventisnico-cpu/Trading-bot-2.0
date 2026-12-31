@@ -49,7 +49,8 @@ def test_har_finds_lasting_movement_and_qlike_rewards_it():
 def test_reach():
     end, touch = f.reach(1.96, 1)
     assert end == pytest.approx(0.025, abs=1e-4) and touch == 2 * end
-    assert f.reach(-1, 1) == (0.5, 1.0) and f.reach(1, 0) == (0.0, 0.0)
+    assert f.reach(0, 1) == (0.5, 1.0) and f.reach(1, 0) == (0.0, 0.0) and f.reach(-1, 0) == (1.0, 1.0)
+    assert f.reach(-1.96, 1) == (pytest.approx(0.975, abs=1e-4), 1.0)                # already past the level
 
 
 def test_crowd_and_shrink():
@@ -161,7 +162,7 @@ def test_report_with_an_open_short_and_a_closed_trade(root, monkeypatch):
     (root / "team" / "big" / "live.json").write_text(json.dumps({"position": held, "equity": 100000.0}))
     pd.DataFrame([{"opened_utc": "2026-12-30T15:01:00Z", "side": "long", "qty": 270, "entry": 700.0, "pnl_usd": 500.0}]).to_csv(root / "team" / "big" / "daytrades.csv", index=False)
     out = report.main(root, NOW)
-    assert out["holding"] and out["window"]["chance_end_1000"] == 0.5
+    assert out["holding"] and out["window"]["chance_end_1000"] == pytest.approx(0.5, abs=0.001)
     assert out["edge"]["live_trades"] == 1 and out["edge"]["trades"] == 301
     assert out["trades"][0]["result_in_expected_moves"] > 0
 
