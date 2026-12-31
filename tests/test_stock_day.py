@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 
+from research.stock_day.practice import book
 from research.stock_day.run import account, baskets, scores, sides
 
 
@@ -44,3 +45,18 @@ def test_all_positions_together_stay_within_twice_the_account() -> None:
     side = pd.DataFrame(np.ones((1, 50)))
     a = account(side, side * 0.01, pd.Series([0.0]), 0.0)
     assert abs(a["ret"].iloc[0] - (0.02 - 2 / 1e4)) < 1e-12
+
+
+def test_practice_book_charges_costs_and_offsets() -> None:
+    rows = [("A", 0.02, np.nan), ("B", -0.01, np.nan), ("SPY offset", 0.0, 2.0)]
+    t = pd.DataFrame(
+        [
+            {"day": "2026-12-31", "stock": s, "side": "buy", "move": m, "units": u}
+            for s, m, u in rows
+        ]
+    )
+    _, days = book(t)
+    assert (
+        abs(days["profit"].iloc[0] - (5000 * 0.01 - 2 * 5000 * 5 / 1e4 - 10000 / 1e4))
+        < 1e-9
+    )

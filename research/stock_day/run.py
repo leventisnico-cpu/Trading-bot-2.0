@@ -26,11 +26,11 @@ def load(folder: str) -> dict[str, pd.DataFrame]:
             ).tz_convert("America/New_York")
         except (KeyError, TypeError, ValueError):
             continue
-        for k in cols:
+        for k, column in cols.items():
             s = pd.Series(
                 quote[k], index=idx.normalize().tz_localize(None), dtype=float
             )
-            cols[k][f.stem] = s[~s.index.duplicated()]
+            column[f.stem] = s[~s.index.duplicated()]
     return {k: pd.DataFrame(v).sort_index() for k, v in cols.items()}
 
 
