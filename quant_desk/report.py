@@ -1,9 +1,10 @@
-"""The numbers a quant fund would put next to the team's trade. Advice only: changes no entry, exit, size or record of the team.
+"""The numbers a quant fund would put next to the team's trade. Changes no entry, exit or record of the team.
+The one thing the team uses is the size for the day (Nico, 2026-12-31), written once before the 10:00 look and never changed.
 
 python3 -W ignore quant_desk/report.py /mnt/project-files/
 
 Reads team/ (prices, big-size trades, agents' views) and quant-research/replay-2020-2026/ (past trades).
-Writes team/quant.json and its own quant-desk/views.csv, nothing else.
+Writes team/quant.json and its own quant-desk/views.csv and sizes.csv, nothing else.
 """
 
 import csv
@@ -21,6 +22,7 @@ from quant_desk import formulas as f
 NY = "America/New_York"
 SIZE, ACCOUNT, TARGET, FAIL, OUT, MOST = 1.9, 100_000.0, 1000.0, 0.06, 660, 2.0    # as in team/BIG_SIZE.md; MOST: buying power
 VOTERS = ("scanner", "movers", "bigmoney", "timemachine", "analytics", "research")
+SIZED_FROM = "2027-01-04"                             # first day the forecast sets the size
 FIRST_LIVE, RECENT, ENOUGH = "2026-12-31", "2024-01-01", 100
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?period1=1072915200&period2=4102444800&interval=1d"
 
@@ -47,6 +49,30 @@ def forecasts(d):
     """Daily sd forecast for every day in `d` and, last, for the next one. Uses only days before."""
     v = f.day_variance(d.open, d.high, d.low, d.close, d.close.shift())[1:]
     return np.concatenate([[np.nan], np.sqrt(f.har(v, d.vix.iloc[1:]))])
+
+
+def sizes(sds):
+    """Steady-risk size for every forecast, as times the account: 1.9 on a day like the average of the 252 before it."""
+    s = pd.Series(sds)
+    usual = s.rolling(252).mean().shift()
+    return np.array([f.steady_size(SIZE, u, x, MOST) if u > 0 and x > 0 else SIZE for u, x in zip(usual, s)])
+
+
+def note_size(path, now, size, sd):
+    """Writes today's size once, before the 10:00 look. A recorded size never changes. Returns the size in force today."""
+    local = now.tz_convert(NY)
+    today = str(local.date())
+    rows = list(csv.DictReader(path.open(newline=""))) if path.exists() else []
+    known = {r["day"]: float(r["times_account"]) for r in rows}
+    if today not in known and today >= SIZED_FROM and size is not None and local.dayofweek < 5 and local.hour < 10:
+        known[today] = round(size, 2)
+        rows.append({"day": today, "times_account": f"{size:.2f}", "forecast_pct": round(100 * sd, 3), "written_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        path.parent.mkdir(exist_ok=True)
+        with path.open("w", newline="") as h:
+            w = csv.DictWriter(h, list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    return known.get(today, SIZE)
 
 
 def bars(folder):
@@ -91,10 +117,10 @@ def edge(big, live, tried, days):
     x = np.concatenate([recent["ret"], live])
     e = f.expected(x)
     mean, se = f.shrink(e["mean"], e["se"], *f.crowd([t["mean"] for t in tried], [t["se"] for t in tried]))
-    by_day = recent.groupby("day")["ret"].sum()
+    by_day = (recent["ret"] * recent["times"]).groupby(recent["day"]).sum()
     with_quiet = np.concatenate([by_day, np.zeros(max(0, days - len(by_day)))])
-    fail = f.ruin(with_quiet, SIZE, 252, FAIL)[0]
-    race = f.ruin(with_quiet, SIZE, 252, FAIL, goal=0.10)
+    fail = f.ruin(with_quiet, 1, 252, FAIL)[0]
+    race = f.ruin(with_quiet, 1, 252, FAIL, goal=0.10)
     usd = SIZE * ACCOUNT
     needed = f.looks_needed(e["mean"] / x.std(ddof=1)) if e["mean"] > 0 else None
     return {"since": RECENT, "trades": e["n"], "live_trades": len(live), "average_usd": round(usd * e["mean"], 2), "low_usd": round(usd * e["low"], 2), "high_usd": round(usd * e["high"], 2),
@@ -157,12 +183,13 @@ def main(root, now=None):
         print("daily prices not read:", type(e).__name__, e)
         fresh = False
     sd, model = (float(sds[-1]), "HAR with VIX") if fresh else (normal, "14-day (daily prices missing)")
-    usual = float(np.nanmean(sds[-253:-1])) if fresh else normal
+    steady = float(sizes(sds)[-1]) if fresh else SIZE
+    force = note_size(root / "quant-desk" / "sizes.csv", now, steady if fresh else None, sd)
 
     price = float(b["close"].iloc[-1])
     big = json.loads((team / "big" / "live.json").read_text())
     held, equity = big["position"], big["equity"]
-    dollars = held["qty"] * price if held else SIZE * equity
+    dollars = held["qty"] * price if held else force * equity
     begun = b["day"].iloc[-1] == today and 600 <= minute < OUT
     start = int(b["minute"].iloc[-1]) + 5 if begun else 600
     each_day = pd.Series(sds[:-1], d.index) if fresh else pd.Series(closes.pct_change().std(), closes.index)
@@ -179,13 +206,15 @@ def main(root, now=None):
     mine = pd.read_csv(path) if path.exists() else pd.DataFrame()
     live = per_dollar(mine).to_numpy() if len(mine) else np.array([])
     days = int((d.index >= RECENT).sum()) if fresh else 752
+    varies = fresh and str(local.date()) >= SIZED_FROM
+    old["times"] = old["day"].map(pd.Series(sizes(sds)[:-1], d.index)).fillna(SIZE) if varies else SIZE
     worth = edge(old, live, tried, days)
     if fresh:                                                       # past trades in units of their own day's forecast, at today's movement (Hull and White 1998)
         moved = old["ret"] / old["day"].map(each_day) * sd
     else:
         moved = old["ret"] / old["unit"] * sd
     bad, worse = f.tail(moved.dropna())
-    thousand = float((moved * SIZE * equity >= TARGET).mean())
+    thousand = float((moved * force * equity >= TARGET).mean())
 
     trades = []
     for _, x in mine.iterrows():
@@ -201,7 +230,6 @@ def main(root, now=None):
     except (KeyError, ValueError, OSError) as e:
         crew = {"looks": 0, "error": f"{type(e).__name__}: {e}"}
 
-    steady = f.steady_size(SIZE, usual, sd, MOST)
     m = lambda x: f"{'-' if x < 0 else '+'}${abs(x):,.0f}"
     at = lambda x: f"{x // 60}:{x % 60:02d}"
     lines = [
@@ -209,14 +237,14 @@ def main(root, now=None):
         f"From {at(start)} to 11:00: about {100 * move:.2f}%, or ${dollars * move:,.0f} either way on ${dollars:,.0f}. {100 * thousand:.0f} in 100 past trades would have made $1,000 on a day like this.",
         f"Bad case: 1 trade in 20 loses ${dollars * bad:,.0f} or more, ${dollars * worse:,.0f} on average when it does. Getting in and out costs about ${cost:,.0f}.",
         f"Edge: {m(worth['average_usd'])} a trade since 2024 on {worth['trades']} trades, range {m(worth['low_usd'])} to {m(worth['high_usd'])} (t {worth['t']}); {m(worth['after_all_tries_usd'])} after counting the {worth['strategies_compared']} strategies tried.",
-        f"Size: Kelly says {worth['kelly_times_account']} times the account, in force is {SIZE}. Chance an attempt fails at 6% within a year: {100 * worth['chance_attempt_fails_in_a_year']:.0f}%.",
-        f"Steady-risk size for this day: {steady:.2f} times the account.",
+        f"Size: Kelly says {worth['kelly_times_account']} times the account, in force today is {force:.2f}. Chance an attempt fails at 6% within a year: {100 * worth['chance_attempt_fails_in_a_year']:.0f}%.",
+        f"Steady-risk size for this day: {steady:.2f} times the account{'' if varies else ', used from ' + SIZED_FROM}.",
         f"Agents: {crew['looks']} looks scored over {crew.get('days', 0)} days; at least {ENOUGH} needed before the scores mean anything.",
     ]
-    out = {"written": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "advice_only": True, "model": model, "day_move_pct": round(100 * sd, 3), "team_normal_day_pct": round(100 * normal, 3),
+    out = {"written": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "model": model, "day_move_pct": round(100 * sd, 3), "team_normal_day_pct": round(100 * normal, 3),
            "window": {"from": at(start), "to": "11:00", "move_pct": round(100 * move, 3), "move_usd": round(dollars * move), "chance_end_1000": round(end, 3), "chance_touch_1000": round(touch, 3), "past_trades_at_1000": round(thousand, 3)},
            "position_usd": round(dollars), "holding": bool(held), "loss_1_in_20_usd": round(dollars * bad), "average_of_worst_usd": round(dollars * worse), "cost_usd": round(cost, 2),
-           "edge": worth, "size": {"in_force": SIZE, "kelly": worth["kelly_times_account"], "steady_risk": round(steady, 2)}, "agents": crew, "trades": trades, "lines": lines}
+           "edge": worth, "size": {"in_force": force, "steady_from": SIZED_FROM, "kelly": worth["kelly_times_account"], "steady_risk": round(steady, 2)}, "agents": crew, "trades": trades, "lines": lines}
     (team / "quant.json").write_text(json.dumps(out, indent=1))
     print("\n".join("QUANT " + x for x in lines))
     return out

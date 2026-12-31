@@ -1,9 +1,11 @@
 # Quant fund formulas next to the team's trades
 
 Nico, 2026-12-31: "build and implement hedge fund quant formulas". These are the published formulas funds use to measure movement, size, risk and cost.
-They are **advice only**. The entries, exits, size and records of the team do not change because of them. None of them makes a losing rule win.
+The entries, exits and records of the team do not change because of them, and none of them makes a losing rule win.
+**One of them sets something:** from 2027-01-04 the steady-risk size is the size of each big paper trade (Nico chose it on a decision card, 2026-12-31, after seeing the table below).
+The report writes it once a day before the 10:00 look to `quant-desk/sizes.csv` and never changes it. A day without a row is traded at 1.9.
 
-`python3 -W ignore quant_desk/report.py /mnt/project-files/` reads the team's files and writes `team/quant.json` (and its own `quant-desk/views.csv`).
+`python3 -W ignore quant_desk/report.py /mnt/project-files/` reads the team's files and writes `team/quant.json` (and its own `quant-desk/views.csv` and `sizes.csv`).
 
 | Question | Formula (`formulas.py`) | Source |
 |---|---|---|
@@ -30,11 +32,11 @@ They are **advice only**. The entries, exits, size and records of the team do no
 
 On plain squared daily moves, which no model was fitted to, the last one also wins (t 8.0). This is a better forecast of *how much*, not of *which way*.
 
-**Steady-risk size** (`size_check.py`, the 681 past big-size trades, used prices, one setting tried, not in force):
+**Steady-risk size** (`size_check.py`, the 681 past big-size trades, used prices, one setting tried):
 
 | 2020 to 2026 | Average size | Average trade | Worst fall | Attempt fails within a year |
 |---|---|---|---|---|
-| Same size every day (in force) | 1.90 | +$32 | $11,503 | 46% |
+| Same size every day (until 2026-12-31) | 1.90 | +$32 | $11,503 | 46% |
 | Steady risk | 1.73 | +$32 | $10,158 | 29% |
 | Same size, but as small as steady risk on average | 1.73 | +$29 | $10,483 | 38% |
 

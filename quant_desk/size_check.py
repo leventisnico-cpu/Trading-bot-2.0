@@ -17,9 +17,7 @@ from quant_desk import formulas as f
 if __name__ == "__main__":
     big, _ = report.past(Path(sys.argv[1]) / "quant-research" / "replay-2020-2026")
     d = report.daily()
-    sd = pd.Series(report.forecasts(d)[:len(d)], d.index)
-    usual = sd.rolling(252).mean().shift()
-    times = pd.Series({t: f.steady_size(report.SIZE, usual[t], sd[t], report.MOST) for t in big["day"].unique()})
+    times = pd.Series(report.sizes(report.forecasts(d))[:-1], d.index)
     for name, part in (("2020-2023", big[big["day"] < "2024"]), ("2024-2026", big[big["day"] >= "2024"]), ("all", big)):
         n = int(((d.index >= part["day"].min()) & (d.index <= part["day"].max())).sum())
         less = part["day"].map(times)                               # third row, added after the first run: is it the timing, or just being smaller?

@@ -180,3 +180,23 @@ def test_views_are_kept_once_and_marked_with_the_next_hour(root):
     assert len(rows) == 1 and rows[0]["analytics"] == "1"
     a = pd.Timestamp("2026-12-30T15:00:00Z").tz_convert(report.NY)
     assert rows[0]["next_hour"] == round(b["close"][a + pd.Timedelta(minutes=55)] / b["open"][a] - 1, 6)
+
+
+def test_the_size_is_written_once_before_ten_and_never_changes(tmp_path):
+    path = tmp_path / "quant-desk" / "sizes.csv"
+    at = lambda x: pd.Timestamp(x, tz=report.NY).tz_convert("UTC")
+    assert report.note_size(path, at("2026-12-31 09:03"), 1.2, 0.01) == report.SIZE       # not yet in force
+    assert report.note_size(path, at("2027-01-04 09:03"), None, 0.01) == report.SIZE      # no fresh forecast
+    assert not path.exists()
+    assert report.note_size(path, at("2027-01-04 09:33"), 1.234, 0.01) == 1.23
+    assert report.note_size(path, at("2027-01-04 09:43"), 1.9, 0.02) == 1.23
+    assert report.note_size(path, at("2027-01-05 10:03"), 1.5, 0.01) == report.SIZE       # too late for the first look
+    assert report.note_size(path, at("2027-01-09 08:03"), 1.5, 0.01) == report.SIZE       # Saturday
+    assert len(path.read_text().splitlines()) == 2
+
+
+def test_sizes_use_only_the_days_before():
+    s = np.full(300, 0.01)
+    s[299] = 0.02
+    x = report.sizes(s)
+    assert x[298] == pytest.approx(1.9) and x[299] == pytest.approx(0.95) and x[10] == report.SIZE
