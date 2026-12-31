@@ -34,4 +34,4 @@ Possible reason: funds that know the date buy early, and the price sags once eve
 
 151 of 191 Nasdaq 100 additions had prices, 79 days: the short **lost 76 bp a trade** after costs, won 38%, t -1.88.
 **Failed, and in the wrong direction:** there the joining stocks rose on that day. The gain seen on S&P 500 additions was
-therefore probably luck. Part 2 still records new S&P 500 additions as written, with low expectations.
+therefore probably luck. **Part 2 was dropped the same day, before it recorded anything.**
