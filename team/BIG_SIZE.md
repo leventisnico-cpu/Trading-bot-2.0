@@ -34,3 +34,17 @@ This account is written to the `big/` folder. Gap and go and the size were chose
 The code gives the same gap-and-go trades as the lists on October to December 2026, and on the other days the same trades as version 3's own code.
 
 First run at 2.0 times the account, before the size was lowered so the order fits: average win $1,230, loss $640, trade $87, also 13 failed attempts; since 2024 $925, $517 and $0.
+
+## Out by 11:00 against out by 15:55, compared by the test thread on 2026-12-31 after the rule was in force
+
+$190,000 a position, after costs, prices already used. No other exit time was tried.
+
+| | Trades | Won | Average win | Average loss | Average trade | t |
+|---|---|---|---|---|---|---|
+| 2020 to 2023, out by 15:55 | 759 | 41% | +$1,066 | -$549 | +$115 | 2.72 |
+| 2020 to 2023, out by 11:00 | 399 | 50% | +$605 | -$512 | +$48 | 1.30 |
+| 2024 to 2026, out by 15:55 | 587 | 36% | +$729 | -$405 | +$3 | 0.09 |
+| 2024 to 2026, out by 11:00 | 282 | 48% | +$466 | -$410 | +$9 | 0.26 |
+
+Seven years: 15:55 made $89,007 with a worst fall of $30,289; 11:00 made $21,742 and $11,503. Since 2024 the two are equal and neither shows an edge. (The first table above restarts at
+$100,000 after each failed attempt and lets positions grow, so its dollars differ.) 9:30 to 11:00 is 23% of the day and about 37% of its movement; the average move from 11:00 to the close (0.50%) is larger than from the open to 11:00 (0.37%).
