@@ -7,6 +7,9 @@ Read as: a size at which a typical winning trade is about $1,000. An average of 
 - **Size:** 1.9 times the account on every trade, whatever the day's normal move, so about $190,000 (lowered from 2.0 before the first trade, so a paper account with 2x buying power does not refuse it). One position at a time.
 - **Out by 11:00 AM, from 2026-12-31, on Nico's order** ("the market moves between 9:30 am to 11:00 am the most, we should be out the latest by 11"): whatever is open at 11:00 is
   closed at that price, and nothing new is opened from 11:00 on. So the only entries are at 10:00 and 10:30. This replaces 15:55 below. Written before it was run on any price, and before the first trade.
+- **From Monday 2027-01-04 the movement forecast sets the size, on Nico's choice of 2026-12-31 ("Size by expected movement").** Smaller on wild days, up to 2.0 times the account on calm ones,
+  1.9 on a usual day. The quant desk (`quant_desk/`, PR 22) writes the size once, before the 10:00 look, to `quant-desk/sizes.csv`; it never changes afterwards. A day without a row in time uses 1.9. If TradingView does not
+  accept the full size, that order is rounded down and the difference logged. Version 3 is not touched.
 - **Yardstick, Nico, 2026-12-31:** "making 1000$ a day no matter if it's bullish or bearish". Each day's result is reported against $1,000. It is a target, not a promise, and never a reason to
   force a trade or go bigger. The size is the same every day, long and short.
 - **Gap and go** first: if the open is at least half a normal day's move away from yesterday's close, and the price at 10:00 is further out than the open, go

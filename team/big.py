@@ -1,4 +1,4 @@
-"""The team's big-size practice account: positions of 1.9 times the account, gap and go added. Rules in BIG_SIZE.md. Never counted for going live."""
+"""The team's big-size practice account: positions of about 1.9 times the account, gap and go added. Rules in BIG_SIZE.md. Never counted for going live."""
 
 import csv
 import json
@@ -10,12 +10,23 @@ import numpy as np
 import pandas as pd
 import playbook
 
-ACCOUNT, TIMES, GAP = 100_000.0, 1.9, 0.5
+ACCOUNT, TIMES, MOST, GAP = 100_000.0, 1.9, 2.0, 0.5
+SIZED_FROM = pd.Timestamp("2027-01-04")               # from then the movement forecast sets the size (Nico, 2026-12-31)
 OUT = 660                                            # 11:00 New York: everything is closed, nothing new (Nico, 2026-12-31)
 LIMITS = 0.03, 1.0, 1.0, 0.06                        # done for the day, half size (off), back to full (off), attempt failed
 
 
-def plan(b, holds=(), reports=()):
+def sizes(path):
+    """{day: times the account} from the quant desk. Only rows written before that day's 10:00 look count, never above 2.0 times."""
+    out = {}
+    for x in csv.DictReader(path.open(newline="")) if path.exists() else []:
+        d, t = pd.Timestamp(x["day"]), float(x["times_account"])
+        if d >= SIZED_FROM and 0 < t and pd.Timestamp(x["written_utc"]) < (d + pd.Timedelta(hours=10)).tz_localize("America/New_York"):
+            out.setdefault(d, min(t, MOST))
+    return out
+
+
+def plan(b, holds=(), reports=(), times=None):
     """Gap-and-go days: one look at 10:00, then out on a close back through the open. Other days: the half-hourly breakaway."""
     d = breakaway.table(b)
     d = d[d["minute"] >= 600]
@@ -32,7 +43,7 @@ def plan(b, holds=(), reports=()):
     rest = rest[~rest["date"].isin(g["date"])]
     out = pd.concat([g, rest]).sort_index()
     out["way"] = out["way"].fillna(0)
-    out["count"], out["hour"], out["share"] = 2.0, breakaway.STOP * out["unit"], TIMES
+    out["count"], out["hour"], out["share"] = 2.0, breakaway.STOP * out["unit"], out["date"].map(times or {}).astype(float).fillna(TIMES)
     out["news"] = day.closed_for_news(out.index, holds, fed=False)
     _, closing = day.windows("SPY", out.index)
     closing = closing | (out["minute"] >= OUT).to_numpy()
@@ -40,9 +51,9 @@ def plan(b, holds=(), reports=()):
     return {"SPY": out}
 
 
-def run(bars, minutes, start, holds=None, reports=()):
+def run(bars, minutes, start, holds=None, reports=(), times=None):
     """Attempts one after the other: each starts with $100,000 and fails at a 6% fall from its best; the next starts the next day."""
-    p, attempts = plan(bars["SPY"], (holds or {}).get("SPY", ()), reports), []
+    p, attempts = plan(bars["SPY"], (holds or {}).get("SPY", ()), reports, times), []
     gaps = p["SPY"].groupby("date")["way"].first()
     opened = lambda t: day.clock("SPY", pd.DatetimeIndex([t]))[0][0]
     while True:
@@ -64,7 +75,8 @@ def run(bars, minutes, start, holds=None, reports=()):
 def record(folder, bars, start, holds, reports, sent, now):
     """Writes the big-size records. Returns what the agents say about them and what goes in their messages."""
     folder.mkdir(exist_ok=True)
-    attempts, p = run(bars["5m"], bars["1m"], start, holds, reports)
+    times = sizes(folder.parent.parent / "quant-desk" / "sizes.csv")
+    attempts, p = run(bars["5m"], bars["1m"], start, holds, reports, times)
     b = bars["5m"]["SPY"]
     kinds = playbook.by_day(breakaway.table(b), reports)
     trips = []
@@ -86,6 +98,8 @@ def record(folder, bars, start, holds, reports, sent, now):
     held = a["held"].get("SPY")
     today = day.clock("SPY", pd.DatetimeIndex([now]))[0][0]
     ahead = breakaway.next_levels(b, now)
+    size = times.get(today, TIMES)
+    sized = f"{size:.2f} times the account" + (", set by the movement forecast" if today in times else "")
     over = x["date"] == today and x["minute"] >= OUT
     if a["stopped"]:
         text = "This attempt has failed at a 6% fall. A new one starts with $100,000 on the next stock market day"
@@ -107,7 +121,7 @@ def record(folder, bars, start, holds, reports, sent, now):
     won, lost = ([t["pnl_usd"] for t in trips if (t["pnl_usd"] > 0) == w] for w in (True, False))
     mean = lambda v: round(sum(v) / len(v), 2) if v else None
     live = {"written": day_live.iso(now), "equity": round(a["equity"], 2), "attempt": len(attempts), "failed_attempts": sum(bool(r["ended"]) for r in rows),
-            "status": "attempt failed" if a["stopped"] else "trading", "position_size": "1.9 times the account, about $190,000", "plan": text,
+            "status": "attempt failed" if a["stopped"] else "trading", "position_size": f"{sized}, about ${size * a['equity']:,.0f}", "plan": text,
             "day_trades": len(mine), "day_closed_pnl_usd": round(sum(t["pnl_usd"] for t in mine), 2), "day_target_usd": 1000,
             "result": {"trades": len(trips), "total_usd": round(sum(won) + sum(lost), 2), "average_usd": mean(won + lost), "average_win_usd": mean(won), "average_loss_usd": mean(lost), "won": len(won)},
             "position": {"side": day_live.side(held["side"]), "qty": held["qty"], "entry": round(held["entry"], 2), "stop": round(held["stop"], 2), "opened": day_live.iso(held["opened"]), "why": held["why"],
@@ -122,7 +136,7 @@ def record(folder, bars, start, holds, reports, sent, now):
         print("BIG OPEN SPY", json.dumps(live["position"]))
     for t in trips[len(old):]:
         print("BIG NEW CLOSED TRADE", json.dumps(t))
-    says = {"planner": {"view": day_live.side(held["side"]).replace("long", "up").replace("short", "down") if held else "flat", "says": f"{text}. Size 1.9 times the account"[:199]},
+    says = {"planner": {"view": day_live.side(held["side"]).replace("long", "up").replace("short", "down") if held else "flat", "says": f"{text}. Size {sized}"[:199]},
             "alerts": {"view": "none", "says": f"Emergency stop at {held['stop']:.2f}, last price {a['last']['SPY']:.2f}" if held else "No position. The emergency stop sits three normal days away; the attempt fails at a 6% fall"},
             "journal": {"view": "none", "says": f"{len(trips)} closed big trades, {len(won)} won, result {sum(won) + sum(lost):+,.0f} dollars after costs, attempt {len(attempts)}"}}
     return says, {"trades": [t for a in attempts for t in a["trades"]], "held": a["held"], "notes": [n for a in attempts for n in a["notes"]], "gaps": set(p["date"][p["way"] != 0])}

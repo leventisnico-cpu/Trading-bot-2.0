@@ -223,3 +223,14 @@ def test_big_size_is_out_by_eleven(prices):
     minute = lambda k: day.clock("SPY", pd.DatetimeIndex([x[k] for x in trades]))[1]
     assert trades and set(minute("opened")) <= {600, 630} and max(minute("closed")) == 660
     assert any(x["why_out"].endswith("11:00 AM") for x in trades)
+
+
+def test_the_forecast_sets_the_size_only_when_written_in_time(prices, tmp_path, monkeypatch):
+    path = tmp_path / "sizes.csv"
+    path.write_text("day,times_account,forecast_pct,written_utc\n2025-06-30,1.00,2,2025-06-30T12:00:00Z\n2025-07-01,1.20,2,2025-07-01T14:30:00Z\n2025-07-02,3.00,0.4,2025-07-02T05:03:00Z\n")
+    assert big.sizes(path) == {} == big.sizes(tmp_path / "none.csv")               # before the start day
+    monkeypatch.setattr(big, "SIZED_FROM", pd.Timestamp("2025-06-01"))
+    times = big.sizes(path)
+    assert times == {pd.Timestamp("2025-06-30"): 1.0, pd.Timestamp("2025-07-02"): 2.0}
+    p = big.plan(prices[0]["SPY"], times=times)["SPY"].groupby("date")["share"].agg(["min", "max"])
+    assert (p["min"] == p["max"]).all() and p["min"][pd.Timestamp("2025-06-30")] == 1.0 and p["min"][pd.Timestamp("2025-07-01")] == 1.9 and p["min"][pd.Timestamp("2025-07-02")] == 2.0
