@@ -12,7 +12,9 @@ COST = 0.01  # dollars a share, each side
 
 def load(paths: list[str]) -> pd.DataFrame:
     d = pd.concat([pd.read_csv(p) for p in paths]).drop_duplicates("timestamp")
-    d.index = pd.DatetimeIndex(pd.to_datetime(d["timestamp"], utc=True)).tz_convert("America/New_York")
+    d.index = pd.DatetimeIndex(pd.to_datetime(d["timestamp"], utc=True)).tz_convert(
+        "America/New_York"
+    )
     return d.drop(columns="timestamp").sort_index().between_time("09:30", "15:59")
 
 
@@ -29,14 +31,26 @@ def trade_day(bars: pd.DataFrame, prev_close: float, normal: float) -> list[dict
     for i in range(1, len(bars)):
         if minutes[i] >= end:
             break
-        if pos is None and armed and len(out) < 3 and minutes[i] < 15 * 60 and hi - low >= 0.25 * normal:
+        if (
+            pos is None
+            and armed
+            and len(out) < 3
+            and minutes[i] < 15 * 60
+            and hi - low >= 0.25 * normal
+        ):
             ext, rng = (hi if side > 0 else low), hi - low
             level, stop = ext - side * 0.25 * rng, ext - side * 0.5 * rng
             touched = lo[i] <= level if side > 0 else h[i] >= level
             if touched:
                 fill = min(o[i], level) if side > 0 else max(o[i], level)
                 if side * (fill - stop) > 0:
-                    pos = {"time": bars.index[i], "side": side, "entry": fill, "stop": stop, "risk": 0.25 * rng}
+                    pos = {
+                        "time": bars.index[i],
+                        "side": side,
+                        "entry": fill,
+                        "stop": stop,
+                        "risk": 0.25 * rng,
+                    }
                 armed = False
         if pos is not None:
             hit = lo[i] <= pos["stop"] if side > 0 else h[i] >= pos["stop"]
@@ -47,7 +61,15 @@ def trade_day(bars: pd.DataFrame, prev_close: float, normal: float) -> list[dict
                     worse = pos["stop"]
                 px = worse if hit else c[i]
                 gain = side * (px - pos["entry"]) - 2 * COST
-                out.append({**pos, "exit": px, "exit_time": bars.index[i], "r": gain / pos["risk"], "gain": gain})
+                out.append(
+                    {
+                        **pos,
+                        "exit": px,
+                        "exit_time": bars.index[i],
+                        "r": gain / pos["risk"],
+                        "gain": gain,
+                    }
+                )
                 pos = None
         if (h[i] > hi) if side > 0 else (lo[i] < low):
             armed = True
@@ -77,7 +99,9 @@ def report(t: pd.DataFrame) -> str:
         return f"{name:12}{len(x):5} trades {(r > 0).mean():5.0%} won  {r.mean():+.3f} R  t {s:+.2f}  account {eq.iloc[-1] - 1:+.1%}  fall {fall:.1%}"
 
     y = t["time"].dt.year
-    rows = [line("all", t), line("to 2025", t[y < 2026])] + [line(str(k), g) for k, g in t.groupby(y)]
+    rows = [line("all", t), line("to 2025", t[y < 2026])] + [
+        line(str(k), g) for k, g in t.groupby(y)
+    ]
     rows += [line("long", t[t.side > 0]), line("short", t[t.side < 0])]
     return "\n".join(rows)
 
