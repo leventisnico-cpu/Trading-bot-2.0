@@ -64,3 +64,11 @@ def test_summary_counts_a_first_loss_as_a_fall():
     t = pd.DataFrame({"opened": pd.to_datetime(["2020-01-01", "2021-01-01"]),
                       "closed": pd.to_datetime(["2020-02-01", "2021-02-01"]), "r": [-1.0, 1.0]})
     assert system.summary(t)["max_fall_pct"] == pytest.approx(-0.5)
+
+
+def test_trader_check_separates_hidden_from_visible_losses():
+    from research.alphaledger.trader_check import flags
+    base = {"equity_pct_of_balance": "100", "style": "breakout with stop", "months": "40"}
+    hidden = flags({**base, "max_fall_pct": "-39", "worst_month_pct": "0.1"})
+    assert any("hides" in f for f in hidden)
+    assert flags({**base, "max_fall_pct": "-7", "worst_month_pct": "-3"}) == []
