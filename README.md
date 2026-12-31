@@ -22,6 +22,7 @@ allocation the evidence actually supports.
 
 | | |
 |---|---|
+| `quant_desk/` | Published quant fund formulas (movement forecast, edge, Kelly, risk, cost) reported next to the paper trades. Advice only: [FORMULAS.md](quant_desk/FORMULAS.md) |
 | `docs/PHASE_0-2_REPORT.md` | Asset class derived from capital ($100/wk, Canada), venue research, strategy evidence |
 | `docs/PHASE_4_RESULTS.md` / `PHASE_4_REPORT.md` | Measurements and the verdict |
 | `engine/` | Backtester (t+1 lag, shared live code path), risk layer with structural veto, atomic state, per-order cost model, execution sequencing |
