@@ -12,10 +12,33 @@ import pandas as pd
 
 from research.stock_day.run import big_gaps, load, returns
 
-FUNDS = (
-    "XLK XLF XLV XLY XLP XLE XLI XLB XLU XLRE XLC SMH IGV XBI KRE XHB ITB XRT XOP GDX IYT ITA "
-    "IYZ KIE IHI"
-).split()
+FUNDS = [
+    "XLK",
+    "XLF",
+    "XLV",
+    "XLY",
+    "XLP",
+    "XLE",
+    "XLI",
+    "XLB",
+    "XLU",
+    "XLRE",
+    "XLC",
+    "SMH",
+    "IGV",
+    "XBI",
+    "KRE",
+    "XHB",
+    "ITB",
+    "XRT",
+    "XOP",
+    "GDX",
+    "IYT",
+    "ITA",
+    "IYZ",
+    "KIE",
+    "IHI",
+]
 EACH, TOTAL, BACK = 0.05, 1.0, 126
 
 
@@ -77,7 +100,9 @@ def tstat(r: pd.Series) -> float:
     return float(r.mean() / r.std() * len(r) ** 0.5)
 
 
-def signals(stocks: str, funds: str) -> tuple[dict[str, pd.DataFrame], pd.DataFrame, pd.Series]:
+def signals(
+    stocks: str, funds: str
+) -> tuple[dict[str, pd.DataFrame], pd.DataFrame, pd.Series]:
     px, fx = load(stocks), load(funds)
     day, night, ok = returns(px)
     ok = ok & day.notna()
@@ -85,21 +110,29 @@ def signals(stocks: str, funds: str) -> tuple[dict[str, pd.DataFrame], pd.DataFr
     # The VIX file has rows on market holidays; drop them before looking at yesterday's close.
     fo, fc = (fx[k].reindex(day.index)[FUNDS] for k in ("open", "close"))
     fund_night = fo / fc.shift() - 1
-    wild = (fx["close"]["^VIX"].dropna().reindex(day.index, method="ffill").shift() >= 20)
+    wild = fx["close"]["^VIX"].dropna().reindex(day.index, method="ffill").shift() >= 20
     x = big_gaps(px)[0]
     i = fade(left_over(night, spy_night, fund_night), ok)
     side = {"X": x, "V": x.mul(wild, axis=0), "I": i, "VI": i.mul(wild, axis=0)}
     return side, day, px["close"]["SPY"] / px["open"]["SPY"] - 1
 
 
-def report(side: dict[str, pd.DataFrame], day: pd.DataFrame, spy: pd.Series, first: str, last: str) -> None:
+def report(
+    side: dict[str, pd.DataFrame],
+    day: pd.DataFrame,
+    spy: pd.Series,
+    first: str,
+    last: str,
+) -> None:
     for name, s in side.items():
         s, d, m = s.loc[first:last], day.loc[first:last], spy.loc[first:last]
         ex = (s * d.sub(m, axis=0)).where(s != 0)
         parts = []
         for v in (1, -1):
             p = ex.where(s == v)
-            parts.append(f"{np.nanmean(p.to_numpy()) * 1e4:+.1f} (t {tstat(p.mean(axis=1).dropna()):+.1f})")
+            parts.append(
+                f"{np.nanmean(p.to_numpy()) * 1e4:+.1f} (t {tstat(p.mean(axis=1).dropna()):+.1f})"
+            )
         out = f"{name:3} {int(ex.count().sum()):6} trades, {np.nanmean(ex.to_numpy()) * 1e4:+5.1f} bp each; buys {parts[0]}, shorts {parts[1]}"
         for cost in (5.0, 10.0):
             r = account(s, d, m, cost)

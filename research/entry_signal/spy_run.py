@@ -41,7 +41,9 @@ def sides(stocks: str, funds: str) -> tuple[pd.DataFrame, pd.Series]:
         }
     )
     out = np.sign(z).where(z.abs() >= 1, 0.0)
-    dates = pd.to_datetime((Path(__file__).parent / "jobs_cpi_dates.txt").read_text().split())
+    dates = pd.to_datetime(
+        (Path(__file__).parent / "jobs_cpi_dates.txt").read_text().split()
+    )
     usual = (c / c.shift() - 1).rolling(14).std().shift()
     news = pd.Series(o.index.isin(dates), o.index) & (gap.abs() >= 0.5 * usual)
     out["D news gap"] = np.sign(gap).where(news, 0.0)
@@ -54,4 +56,6 @@ if __name__ == "__main__":
     for name, s in side.items():
         r = (s * day - s.abs() * COST / 1e4)[s != 0].dropna()
         years = r.groupby(r.index.year).sum()
-        print(f"{name:13} {len(r):5} trades, {r.mean() * 1e4:+5.1f} bp each after costs, t {tstat(r):+.2f}, years up {(years > 0).sum()}/{len(years)}")
+        print(
+            f"{name:13} {len(r):5} trades, {r.mean() * 1e4:+5.1f} bp each after costs, t {tstat(r):+.2f}, years up {(years > 0).sum()}/{len(years)}"
+        )

@@ -39,7 +39,7 @@ SPY's own gap explains (regression over the previous 252 days), divided by its u
 Pass: t of 2.5 or more up to 2021 (four tries), then 2022-2026, opened only for survivors, t of 1.65 or more.
 A survivor is then looked at with the 11:00 exit.
 
-Tries before this: about 200. This adds 7. Also reported: how related the results are to each other and to the current entries.
+Tries before this: about 200. This adds 7 (8 with the research team's idea below). Also reported: how related the results are to each other and to the current entries.
 Nothing is changed after a run.
 
 ## Added after the run above, before looking: is the entry real?
