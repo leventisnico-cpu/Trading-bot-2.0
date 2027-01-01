@@ -138,7 +138,7 @@ NOW = pd.Timestamp("2026-12-31T15:03:00Z")
 
 
 def test_report_reads_and_writes_only_its_own_files(root, monkeypatch):
-    monkeypatch.setattr(report, "daily", lambda now: prices())
+    monkeypatch.setattr(report, "daily", lambda *_: prices())
     before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     out = report.main(root, NOW)
     assert {p for p in root.rglob("*") if p.is_file()} - set(before) == {root / "team" / "quant.json", root / "quant-desk" / "views.csv"}
@@ -149,16 +149,16 @@ def test_report_reads_and_writes_only_its_own_files(root, monkeypatch):
 
 
 def test_report_survives_without_daily_prices_and_never_uses_old_ones(root, monkeypatch):
-    def broken(now):
+    def broken(*_):
         raise OSError("no network")
     monkeypatch.setattr(report, "daily", broken)
     assert "14-day" in report.main(root, NOW)["model"]
-    monkeypatch.setattr(report, "daily", lambda now: prices().iloc[:-1])
+    monkeypatch.setattr(report, "daily", lambda *_: prices().iloc[:-1])
     assert "14-day" in report.main(root, NOW)["model"]
 
 
 def test_report_with_an_open_short_and_a_closed_trade(root, monkeypatch):
-    monkeypatch.setattr(report, "daily", lambda now: prices())
+    monkeypatch.setattr(report, "daily", lambda *_: prices())
     last = report.bars(root / "team")["close"].iloc[-1]
     held = {"side": "short", "qty": 270, "entry": last + 1000 / 270}
     (root / "team" / "big" / "live.json").write_text(json.dumps({"position": held, "equity": 100000.0}))
@@ -251,3 +251,16 @@ def test_diagnostics():
     assert diagnostics.echo(np.tile([1.0, -1.0], 100))[0][0] < -0.9
     c, mean = diagnostics.grid([y[:1000], -y[:1000], y[1000:2000]])
     assert c[0, 1] == pytest.approx(-1) and mean == pytest.approx((c[0, 1] + c[0, 2] + c[1, 2]) / 3)
+
+
+def test_a_day_without_a_close_is_filled_from_the_teams_bars(monkeypatch):
+    days = pd.bdate_range("2026-12-28", "2026-12-31")
+    spy = pd.DataFrame({"open": 10.0, "high": 12.0, "low": 9.0, "close": 11.0, "volume": 5.0}, days)
+    spy.iloc[-1, 3] = np.nan
+    monkeypatch.setattr(report, "fetch", lambda s: spy if s == "SPY" else pd.DataFrame({"close": 15.0}, days))
+    monday = pd.Timestamp("2027-01-04 14:03", tz="UTC")
+    b = pd.DataFrame({"day": days[-1], "minute": 570 + 5 * np.arange(78), "open": 10.5, "high": 11.9, "low": 9.5, "close": np.linspace(10, 11.5, 78), "volume": 1.0})
+    assert report.daily(monday).index[-1] == days[-2]
+    d = report.daily(monday, b)
+    assert d.index[-1] == days[-1] and d["close"].iloc[-1] == 11.5 and d["high"].iloc[-1] == 12 and d["close"].iloc[0] == 11
+    assert report.daily(monday, b.iloc[:20]).index[-1] == days[-2]                  # half a day of bars is not a day

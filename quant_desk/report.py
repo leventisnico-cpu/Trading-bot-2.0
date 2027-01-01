@@ -38,10 +38,15 @@ def fetch(symbol):
     return d[~d.index.duplicated(keep="last")]
 
 
-def daily(now=None):
-    """Finished days of SPY since 2004, with the VIX close of the same day."""
+def daily(now=None, b=None):
+    """Finished days of SPY since 2004, with the VIX close of the same day. Holes in Yahoo's days are filled from the team's 5-minute bars `b`."""
     now = (now or pd.Timestamp.now("UTC")).tz_convert(NY)
-    d = fetch("SPY")[["open", "high", "low", "close", "volume"]].dropna()
+    d = fetch("SPY")[["open", "high", "low", "close", "volume"]]
+    if b is not None:                                               # 2026-12-31 came without a close
+        g = b.groupby("day")
+        own = g.agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"), volume=("volume", "sum"))
+        d = d.combine_first(own[(g.size() >= 42) & (g["minute"].min() == 570)])     # whole days only; a short day has 42 bars
+    d = d.dropna()
     d["vix"] = fetch("%5EVIX")["close"].reindex(d.index).ffill()
     today = now.normalize().tz_localize(None)
     return d[(d.index < today) | ((d.index == today) & (now.hour * 60 + now.minute >= 980))].dropna()
@@ -194,7 +199,7 @@ def main(root, now=None):
     done = closes[closes.index < today] if minute < 980 else closes
     normal = float(done.pct_change().tail(14).std())                # the team's own figure
     try:
-        d = daily(now)
+        d = daily(now, b)
         sds = forecasts(d)
         # yesterday must be there, or the forecast is for the wrong day
         fresh = d.index[-1] >= done.index[-1]
