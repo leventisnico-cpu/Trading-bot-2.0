@@ -162,3 +162,5 @@
 {"filled": 19.0, "order_id": 1, "price": 38.880001068115234, "side": "SELL", "status": "FILLED", "symbol": "XEC.TO", "ts": "2026-12-31T01:46:53.066876+00:00", "type": "order_result"}
 {"filled": 21.0, "order_id": 2, "price": 77.20999908447266, "side": "BUY", "status": "FILLED", "symbol": "XUU.TO", "ts": "2026-12-31T01:46:53.067188+00:00", "type": "order_result"}
 {"equity": 1642.3541288982392, "halted": false, "traded": true, "ts": "2026-12-31T01:46:53.068278+00:00", "type": "cycle_done"}
+{"daily_return": -0.006585051903435946, "decision": "OK", "drawdown": 0.04399176121924793, "reason": "ok", "ts": "2027-01-01T01:57:43.066875+00:00", "type": "pre_trade"}
+{"equity": 1631.539141715622, "halted": false, "traded": false, "ts": "2027-01-01T01:57:43.068428+00:00", "type": "cycle_done"}
