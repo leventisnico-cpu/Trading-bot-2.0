@@ -30,6 +30,9 @@ allocation the evidence actually supports.
 | `tools/mutation_test.py` | 29 safety mutations, each must be detected by a failing test |
 | `scripts/daily_run.py` + `.github/workflows/paper.yml` | Daily **paper-mode** cycle on GitHub Actions (no credentials exist or are needed) |
 
+`fund/` is the risk office: one shared practice account over all the bots, with common limits,
+stress tests and loss brakes. Rules in `fund/RULES.md`, daily run `python3 fund/risk.py PROJECT_FILES_DIR`.
+
 ## What this system CANNOT do
 
 - **It cannot beat buy-and-hold.** That is the measured result, not modesty.
