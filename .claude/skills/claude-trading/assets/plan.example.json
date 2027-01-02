@@ -1,0 +1,13 @@
+{
+  "symbol": "SPY",
+  "direction": "long",
+  "entry": {"price": 100.0, "trigger": "at_or_above"},
+  "stop": 98.0,
+  "target": 104.0,
+  "enter_by": "2027-01-05T16:00:00-05:00",
+  "exit_by": "2027-01-15T16:00:00-05:00",
+  "thesis": "FORMAT EXAMPLE. State why the price should move and who is on the other side of the trade.",
+  "invalidation": "State what would prove the idea wrong before the stop is hit.",
+  "setup": {"name": "breakout", "lookback": 20},
+  "acknowledged_events": []
+}

@@ -13,6 +13,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 
+DESK = ".claude/skills/claude-trading/scripts/trading_desk/"
+
 # (path, description, old_snippet, mutated_snippet)
 MUTATIONS = [
     ("engine/risk.py", "FM1: daily-loss check compares today with today (always 0)",
@@ -130,6 +132,70 @@ MUTATIONS = [
     ("engine/state.py", "INV7: non-atomic state write",
      "        tmp = self.path.with_suffix(self.path.suffix + \".tmp\")\n        with open(tmp, \"w\") as f:\n            f.write(payload)\n            f.flush()\n            os.fsync(f.fileno())",
      "        tmp = self.path\n        with open(tmp, \"w\") as f:\n            f.write(payload)\n            f.flush()\n            os.fsync(f.fileno())"),
+
+    (DESK + "planner.py", "DESK1: a missing calendar reads as 'no news'",
+     "        if not covers(cal, now, out):",
+     "        if False:"),
+
+    (DESK + "planner.py", "DESK2: sizing ignores costs",
+     "shares * abs(entry - stop) + round_trip_cost(rules, shares, entry) > budget",
+     "shares * abs(entry - stop) > budget"),
+
+    (DESK + "planner.py", "DESK3: daily loss limit not enforced",
+     "        if acct[\"pnl_today\"] <= -acct[\"day_start_equity\"]",
+     "        if False and acct[\"pnl_today\"] <= -acct[\"day_start_equity\"]"),
+
+    (DESK + "planner.py", "DESK4: open trades' risk ignored",
+     "        if acct[\"open_risk\"] + at_risk + cost > eq",
+     "        if at_risk > eq"),
+
+    (DESK + "planner.py", "DESK5: event blackout ignored once acknowledged",
+     "        if near:",
+     "        if near and not plan.get(\"acknowledged_events\"):"),
+
+    (DESK + "alerts.py", "DESK6: stale quotes can fire or silence an alert",
+     "if age > QUOTE_MAX_AGE or age < -CLOCK_SKEW:",
+     "if False:"),
+
+    (DESK + "replay.py", "DESK7: signal includes a later bar (lookahead)",
+     "            prior = c[i - n:i]",
+     "            prior = c[i - n:i] + c[i + 1:i + 2]"),
+
+    (DESK + "replay.py", "DESK8: target assumed first when a bar touches both",
+     "        elif (worst - stop) * sign <= 0:\n            px, why = stop, \"stop\"\n        elif (best - target) * sign >= 0:\n            px, why = target, \"target\"",
+     "        elif (best - target) * sign >= 0:\n            px, why = target, \"target\"\n        elif (worst - stop) * sign <= 0:\n            px, why = stop, \"stop\""),
+
+    (DESK + "replay.py", "DESK9: number of variants tried not corrected for",
+     "ev[\"alpha\"] / max(trials, 1)",
+     "ev[\"alpha\"]"),
+
+    (DESK + "book.py", "DESK10: rule-breaking fills logged as clean",
+     "        broken = [c[\"check\"] for c in result[\"checks\"] if not c[\"ok\"]]",
+     "        broken = []"),
+
+    (DESK + "common.py", "DESK11: daily bars shift a day through UTC conversion",
+     "ts=datetime.combine(b.ts.date(), time(), NY)",
+     "ts=b.ts.astimezone(NY)"),
+
+    (DESK + "relay.py", "desk: entry price hit without judging the plan again",
+     '    bad = [c["check"] for c in res["checks"] if not c["ok"]]',
+     "    bad = []"),
+
+    (DESK + "relay.py", "desk: size not cut when the price is worse than planned",
+     'shares = min(plan["shares"], planner.max_shares(rules_for(rules, plan["symbol"]), acct["equity"], price,\n                                                   plan["stop"], acct["open_risk"]))',
+     'shares = plan["shares"]'),
+
+    (DESK + "feed.py", "desk: today's unfinished bar enters the history",
+     "        if day > today or (day == today and not finished):",
+     "        if day > today:"),
+
+    (DESK + "feed.py", "desk: Bitcoin's unfinished day enters the history",
+     "    zone = timezone.utc if coin else NY",
+     "    zone = NY"),
+
+    (DESK + "planner.py", "desk: Bitcoin sized and costed as if it were a share",
+     '    rules = rules_for(rules, plan.get("symbol"))\n',
+     ""),
 ]
 
 

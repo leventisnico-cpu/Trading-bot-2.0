@@ -1,0 +1,47 @@
+# Your rules. The desk reads every limit from here and nowhere else.
+# Copied to <desk home>/rules.toml by `desk.py init`; edit THAT copy.
+
+[account]
+equity = 0            # REQUIRED: your real account size. 0 = every plan is refused.
+currency = "USD"      # currency of the markets you trade; keep equity in the same one
+share_step = 1.0      # 1.0 = whole shares only; coins have their own below
+
+[universe]
+symbols = ["SPY", "BTC-USD"]
+allow_short = false   # "down" ideas mean stand aside unless you change this
+
+[risk]
+risk_per_trade_pct = 0.5         # lost if the stop is hit, costs included
+max_position_pct = 100.0         # position value / equity; 100 = no leverage
+max_open_trades = 2
+max_open_risk_pct = 1.0          # markets can fall together: cap them as one bet
+min_reward_risk = 1.5            # after costs
+max_trades_per_day = 2
+daily_goal_pct = 1.0             # reached = done for the day. Never a quota to chase.
+daily_loss_limit_pct = 1.0
+max_consecutive_losses = 3       # within one day
+max_drawdown_pct = 10.0          # from the equity peak: stop and review
+max_holding_days = 30            # calendar days
+max_cost_pct_of_risk = 20.0      # round-trip cost vs money at risk
+
+[costs]                          # VERIFY against your broker's current schedule
+commission_min = 1.00            # per order
+commission_per_share = 0.005
+spread_bps = 1.0                 # full spread; half is paid per side
+slippage_bps = 2.0               # per side
+
+[coins]                          # replaces the matching lines above for coins (symbols ending in -USD)
+share_step = 0.0001
+commission_min = 0.0
+commission_per_share = 0.0
+commission_bps = 15.0            # per order, share of the amount traded. VERIFY with your broker.
+spread_bps = 0.0
+slippage_bps = 5.0               # per side
+
+[news]
+blackout_minutes = 15            # no entries this close to a HIGH event
+
+[evidence]                       # gate used by `replay`
+min_trades = 100
+alpha = 0.05                     # divided by the number of variants ever tried
+recent_fraction = 0.30           # latest slice that must also be positive

@@ -1,0 +1,80 @@
+# The boss: who trades, who is fired, who is hired, what may go live
+
+Written 2026-12-29, before any scheduled bot had a live result, so no rule was fitted to one. The
+past tests were known. Nico asked for this: fire whoever ruins the chance of profit, replace them
+with a better one, and keep trading on practice money until the system can go live.
+
+These rules may not be changed because of how a bot is doing. "t" is the average result divided
+by its uncertainty: near 0 is luck, below -2.5 is a reliable loser.
+
+## Fire
+
+A bot is fired when any of these is true:
+
+1. **Known loser.** The exact version it runs lost on past prices after costs, with t of -2.5 or lower.
+2. **Live loser.** Its practice results reach t of -2.5 or lower, counted only after 60 trading days, or
+   40 trades for a bot judged by the trade.
+3. **Own limit.** It reaches the loss limit or fails the final judgement in its own rules.
+
+Nothing else fires a bot. A bad week does not: swapping bots after short losing runs only picks whoever
+was lucky last. Checked every week for two years, rule 2 wrongly fires a bot with no edge about 1 time in 20
+and catches a steady heavy loser (Sharpe -2) about 3 times in 4. Simulated before the rule was set.
+
+Nico chose personally to run TJR, so firing it needs Nico's word.
+
+## Hire
+
+A seat that opens goes to one candidate, and only from rules already written and tested here:
+
+- made money after costs in its first test, with t of 2 or more, and fell 10% at most;
+- has not failed a later test;
+- can be traded at prices that exist after its signal;
+- among those, the largest t beyond simply holding the same market.
+
+If nobody qualifies, the seat stays empty. No new search over old prices to fill it: the project has
+tried 54 rules on them, and the best of many tries looks good by luck.
+
+## Go live
+
+A bot is ready to be proposed for real money only when all of these are true:
+
+1. It passed every stage of its past test, or its practice results beat its comparison with t of 2 or more.
+2. It passed the judgement in its own rules, on the date set there.
+3. A funded account would have survived: no day down 5%, never 10% below the start.
+4. Its records add up, and its last 60 scheduled runs all happened.
+
+Then Nico decides. Going live, connecting a broker and paying a firm are never automatic.
+
+## Decisions, 2026-12-29
+
+| Bot | Past test, version running | Decision |
+|---|---|---|
+| Day trader, as shipped | -0.11R a trade, t -3.8 | **Fired**, rule 1 |
+| Day trader, busy stocks | -0.19R a trade, t -3.9 | **Fired**, rule 1 |
+| TJR on TradingView | -0.23R a trade, 95% interval -0.56 to +0.11 | Stays. Losing, but not reliably so |
+| Trend and carry futures | Trend passed 2001-2012, then Sharpe 0.27; carry 0.28 | Stays. Weak, not a loser |
+| Crypto trend | Passed all three stages, weakly | Stays. The only one that has met go-live point 1 |
+| **Credit warning** | Sharpe 0.68 over 1994-2012, worst fall 8.2% | **Hired**, one seat |
+
+The two day traders were fired before their first session, so their 250-trade test was never started.
+
+Candidates looked at for the open seats:
+
+| Candidate | First test | Beyond holding the market | Outcome |
+|---|---|---|---|
+| Credit warning | t 3.0, fall 8.2% | t 1.3 | Hired |
+| Volatility insurance | t 2.8, fall 5.5% | t 0.5 | Next in line |
+| Weak close, US funds | passed | t 2.6 | Out: failed 2013-2019 |
+| Weak close, country funds | passed at the close only | - | Out: nothing left at the next open |
+| Country leaders, index dip, turn of the month | - | - | Out: fall over 10%, or t below 2 |
+
+The credit warning **failed its own pass marks**, narrowly (Sharpe 0.68 against 0.70, t 1.3 against 2). It
+is the best of what is left, not a proven strategy. It gets practice money only, and must meet go-live point 1 on
+new prices. The second seat stays empty: volatility insurance and the credit warning both mostly earn what
+the stock market earns, so adding it would double one bet.
+
+## Credit warning practice account
+
+`credit_book.py`, $100,000 of practice money, first trading day 2026-12-30. Rules exactly as idea B in
+`research/lessons/RULES.md`: SPY or cash, traded at the next open, 0.05% cost. Stops for good at a 10% fall.
+Judged once, after 24 months: a profit, a worst fall under 10%, and ahead of always holding the same size.
