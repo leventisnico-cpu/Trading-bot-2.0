@@ -88,7 +88,7 @@ export default async function MonthPage({ searchParams }: { searchParams: Promis
           {summary && (
             <Card title={`${money(summary.spent)} spent`}>
               <table>
-                <thead><tr><th>Partner</th><th>Paid</th><th>Fair share</th><th>Balance</th></tr></thead>
+                <thead><tr><th>Person</th><th>Paid</th><th>Fair share</th><th>Balance</th></tr></thead>
                 <tbody>
                   {people.map((p) => {
                     const t = summary.totals.get(p.id)!;

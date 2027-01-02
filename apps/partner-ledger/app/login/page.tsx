@@ -10,5 +10,5 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   if (!(await isSetUp())) redirect("/setup");
   if (await currentMember()) redirect("/");
-  return <Narrow title="Sign in" intro="New here? Use the invite link your partner sent you."><LoginForm /></Narrow>;
+  return <Narrow title="Sign in" intro="New here? Use the invite link you were sent."><LoginForm /></Narrow>;
 }

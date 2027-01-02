@@ -9,8 +9,15 @@ import { eq } from "drizzle-orm";
 import { type Db, getDb } from "./db";
 import * as schema from "./schema";
 
+/** The address people open. Vercel supplies its own, so there it need not be set by hand. */
+export function appUrl(): string | undefined {
+  const { BETTER_AUTH_URL: url, VERCEL_PROJECT_PRODUCTION_URL: vercel } = process.env;
+  return url?.replace(/\/$/, "") || (vercel && `https://${vercel}`) || undefined;
+}
+
 function createAuth(db: Db) {
-  const { BETTER_AUTH_SECRET: secret, BETTER_AUTH_URL: baseURL } = process.env;
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = appUrl();
   if (!secret || secret.length < 32 || !baseURL) {
     throw new Error("BETTER_AUTH_SECRET (32+ characters) and BETTER_AUTH_URL must be set. Run `npm run init`.");
   }

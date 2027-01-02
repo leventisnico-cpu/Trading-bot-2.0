@@ -34,26 +34,26 @@ test("a stranger cannot set up, sign up or look inside", async ({ page, request 
   await expect(page).toHaveURL(/\/setup$/);
   await fillSetup(page, "wrong-code");
   await expect(page.getByText("That setup code is not right.")).toBeVisible();
-  await expect(page.getByLabel("Business name")).toHaveValue("Northside Studio"); // typing is kept
+  await expect(page.getByLabel("Group name")).toHaveValue("Northside Studio"); // typing is kept
   const signUp = await request.post("/api/auth/sign-up/email", { data: { name: "X", email: "x@example.com", password } });
   expect(signUp.status()).toBe(404);
 });
 
 async function fillSetup(page: Page, code: string) {
   await page.getByLabel("Setup code").fill(code);
-  await page.getByLabel("Business name").fill("Northside Studio");
+  await page.getByLabel("Group name").fill("Northside Studio");
   await page.getByLabel("Your name").fill("Alex");
-  await page.getByLabel("Second partner").fill("Sam");
-  await page.getByLabel("Third partner").fill("Jo");
+  await page.getByLabel("Second person").fill("Sam");
+  await page.getByLabel("Third person").fill("Jo");
   await page.getByLabel("Your email").fill("alex@example.com");
   await page.getByLabel("Choose a password").fill(password);
   await page.getByRole("button", { name: "Create ledger" }).click();
 }
 
-test("three partners each get their own login", async ({ page }) => {
+test("three people each get their own login", async ({ page }) => {
   await alex.goto("/setup");
   await fillSetup(alex, "test-code");
-  await expect(alex).toHaveURL(/\/partners$/);
+  await expect(alex).toHaveURL(/\/people$/);
 
   for (const [partner, name] of [[sam, "Sam"], [jo, "Jo"]] as const) {
     await alex.getByRole("button", { name: `link for ${name}` }).click();
@@ -70,7 +70,7 @@ test("three partners each get their own login", async ({ page }) => {
   }
 });
 
-test("expenses added by one partner are still there, for everyone, after a reload", async () => {
+test("expenses added by one person are still there, for everyone, after a reload", async () => {
   await alex.goto("/");
   await add(alex, { what: "Office rent", amount: "1,000.00" });
   await expect(alex.getByRole("status")).toContainText("Saved to");
@@ -98,7 +98,7 @@ test("bad input is refused and what was typed is kept", async () => {
   await expect(form.getByRole("alert")).toContainText("in the future");
 });
 
-test("a partner can only change what they added", async ({ browser }) => {
+test("a person can only change what they added", async ({ browser }) => {
   await alex.goto("/");
   const url = (await alex.getByRole("link", { name: "Edit Office rent" }).getAttribute("href"))!;
   await expect(sam.getByRole("link", { name: "Edit Office rent" })).toHaveCount(0);
@@ -116,7 +116,7 @@ test("a partner can only change what they added", async ({ browser }) => {
   await expect(sam.getByText("Only the person who added this expense can delete it.")).toBeVisible();
 
   const stranger = await open(browser);
-  for (const path of ["/", url, "/partners"]) {
+  for (const path of ["/", url, "/people"]) {
     await stranger.goto(path);
     await expect(stranger).toHaveURL(/\/login$/);
   }
@@ -125,6 +125,7 @@ test("a partner can only change what they added", async ({ browser }) => {
 test("at month end, debts are shown, marked as paid once, and can be undone", async () => {
   await jo.goto(`/?month=${lastMonth}`);
   await add(jo, { what: "Insurance", amount: "300" }); // date defaults to that month
+  await expect(jo.getByText(/^Saved to/)).toBeVisible(); // before anyone else looks
   await alex.goto("/");
   await alex.getByText("Still to settle").getByRole("link").click();
   await expect(alex).toHaveURL(new RegExp(`month=${lastMonth}`));
@@ -170,7 +171,7 @@ test("an expense can be corrected and deleted by the person who added it", async
 test("signing out, signing back in, and guessing passwords", async () => {
   await jo.getByRole("button", { name: "Sign out" }).click();
   await expect(jo).toHaveURL(/\/login$/);
-  await jo.goto("/partners");
+  await jo.goto("/people");
   await expect(jo).toHaveURL(/\/login$/);
 
   const signIn = async (email: string, pass: string) => {

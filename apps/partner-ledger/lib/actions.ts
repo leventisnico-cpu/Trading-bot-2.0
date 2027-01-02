@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { and, eq, gt, isNull, sql } from "drizzle-orm";
-import { getAuth, isSetUp, requireMember } from "./auth";
+import { appUrl, getAuth, isSetUp, requireMember } from "./auth";
 import { addDays, isDay, isMonth, isTimeZone, monthName, monthOf, todayIn } from "./dates";
 import { getDb } from "./db";
 import { listMembers, summariseMonths } from "./ledger";
@@ -48,9 +48,9 @@ export async function setUpBusiness(_: FormState, data: FormData): Promise<FormS
   const people = ["you", "partner1", "partner2"].map((n) => field(data, n));
   const currency = field(data, "currency");
   const zone = field(data, "timeZone");
-  if (!name || name.length > 80) return { error: "Enter a business name of up to 80 characters." };
+  if (!name || name.length > 80) return { error: "Enter a group name of up to 80 characters." };
   if (people.some((p) => !p || p.length > 40)) return { error: "Enter all three names, up to 40 characters each." };
-  if (new Set(people.map((p) => p.toLowerCase())).size < 3) return { error: "Give each partner a different name." };
+  if (new Set(people.map((p) => p.toLowerCase())).size < 3) return { error: "Give each person a different name." };
   if (!(CURRENCIES as readonly string[]).includes(currency)) return { error: "Choose a currency." };
 
   const login = await createLogin(people[0], data);
@@ -66,20 +66,20 @@ export async function setUpBusiness(_: FormState, data: FormData): Promise<FormS
     if (await isSetUp()) return { error: "This app is already set up. Sign in instead." };
     throw e;
   }
-  redirect("/partners");
+  redirect("/people");
 }
 
 export async function createInvite(_: FormState, data: FormData): Promise<FormState> {
   const { me } = await requireMember();
-  if (!me.isOwner) return { error: "Only the person who set up the app can invite partners." };
+  if (!me.isOwner) return { error: "Only the person who set up the app can invite people." };
   const token = randomBytes(24).toString("base64url");
   const changed = await (await getDb())
     .update(member)
     .set({ inviteHash: sha256(token).toString("hex"), inviteExpiresAt: new Date(Date.now() + INVITE_DAYS * 86_400_000) })
     .where(and(eq(member.id, Number(data.get("memberId")) || 0), isNull(member.userId)))
     .returning({ id: member.id });
-  if (!changed.length) return { error: "That partner already has a login." };
-  return { link: `${process.env.BETTER_AUTH_URL!.replace(/\/$/, "")}/join/${token}` };
+  if (!changed.length) return { error: "That person already has a login." };
+  return { link: `${appUrl()}/join/${token}` };
 }
 
 export async function joinBusiness(_: FormState, data: FormData): Promise<FormState> {

@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Partner Ledger", template: "%s · Partner Ledger" },
-  description: "Track shared business expenses and see who owes who.",
+  title: { default: "Shared Ledger", template: "%s · Shared Ledger" },
+  description: "Track shared expenses and see who owes who.",
   robots: { index: false },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#17624a" };

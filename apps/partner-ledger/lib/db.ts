@@ -11,25 +11,27 @@ const migrationsFolder = path.join(process.cwd(), "drizzle");
 /** Opens the database and brings its tables up to date. */
 async function open(): Promise<Db> {
   if (process.env.DATABASE_URL) {
-    const { Pool } = await import("pg");
+    const { Client, Pool } = await import("pg");
     const { drizzle } = await import("drizzle-orm/node-postgres");
     const { migrate } = await import("drizzle-orm/node-postgres/migrator");
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
-    pool.on("error", (e) => console.error("database connection lost:", e.message));
     // The lock stops two copies of the app, started together, from both creating the tables.
-    const client = await pool.connect();
+    // It belongs to one connection, so it needs the direct address: a pooled one may switch
+    // connections between statements and leave the lock held.
+    const client = new Client({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL });
+    client.on("error", (e) => console.error("database connection lost:", e.message));
+    await client.connect();
     try {
       await client.query("select pg_advisory_lock(727001)");
       await migrate(drizzle(client), { migrationsFolder });
-      await client.query("select pg_advisory_unlock(727001)");
-    } catch (e) {
-      client.release(true);
-      await pool.end();
-      throw e;
+    } finally {
+      await client.end(); // also releases the lock
     }
-    client.release();
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+    pool.on("error", (e) => console.error("database connection lost:", e.message));
     return drizzle(pool, { schema });
   }
+  // Vercel discards local files, so expenses would seem to save and then vanish.
+  if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. Connect a Postgres database to this project, then redeploy.");
   // No DATABASE_URL: Postgres running inside this process, saved to a folder.
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");

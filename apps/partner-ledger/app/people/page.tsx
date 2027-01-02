@@ -6,15 +6,15 @@ import { createInvite } from "@/lib/actions";
 import { requireMember } from "@/lib/auth";
 import { listMembers } from "@/lib/ledger";
 
-export const metadata: Metadata = { title: "Partners" };
+export const metadata: Metadata = { title: "People" };
 
-export default async function PartnersPage() {
+export default async function PeoplePage() {
   const { me, business } = await requireMember();
   const people = await listMembers();
   return (
     <Shell business={business.name} me={me.name}>
       <p><Link href="/">← Back to expenses</Link></p>
-      <h1>Partners</h1>
+      <h1>People</h1>
       <Card title="Who can log in">
         <ul className="rows">
           {people.map((p) => (
