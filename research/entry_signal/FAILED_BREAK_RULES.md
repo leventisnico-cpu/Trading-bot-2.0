@@ -90,3 +90,33 @@ starting version's on the same days. If none, the round ends there.
 
 **Mark:** average above 0.66 bp after costs in each check, and t of 2 or more with all trades of both checks together. SPY 2020 to 2026 is shown too, but it has
 been opened and decides nothing. 4 tries, project total about 274.
+
+## Results of the second round (rules in commit 7ba396d; each step run once)
+
+**Picking, SPY 2013 to 2019, after costs:** now +2.03 bp (t 2.32, 979 trades); V1 **+3.21 (t 2.12, 393)**; V2 +0.10 (0.13); V4 +1.48 (1.19).
+From 2016: now +1.59 (1.28), V3 +1.09 (0.73). Only V1 met both conditions. A target and a stop took the gain away, and the Nasdaq filter did not help.
+
+**Judging V1:**
+
+| | trades | won | before costs | after | t |
+|---|---|---|---|---|---|
+| 1. SPY 2000 to 2004, never opened before | 288 | 53% | +5.81 bp | +3.96 | +1.47 |
+| 2. Nasdaq 100, 2020 to 2026-04 | 333 | 52% | +6.67 | +5.67 | +2.05 |
+| **Both checks together** | 621 | | | **+4.87** | **+2.52, passed** |
+| SPY 2020 to 2026-04 (opened before, decides nothing) | 361 | 53% | +3.31 | +2.84 | +1.41 |
+
+**V1 passed its written mark: the first entry in this search to do so.** On SPY since 2020 that is +$54 a trade at $190,000 against +$13 before, at 58 trades a
+year; an average win is $521, an average loss $470.
+
+Checks afterwards (`v1_checks.py`), none used to change anything:
+
+- Entering one or two minutes later keeps the gain (SPY since 2020 +2.8 and +2.2 bp; 2000 to 2004 +4.0 and +4.1). Doubling the costs leaves +2.1 to +4.7 bp.
+- Without the five best trades it is still above zero in every sample (+1.1 to +2.9 bp).
+- SPY in the years not used for picking V1 (2000 to 2004 and 2020 on): 649 trades, +3.3 bp, t 2.0.
+- It is the other side of the team's breakaway: on the 102 days when both trade, their results run opposite (-0.64).
+
+**Monte Carlo**, SPY since 2020 at 1.9 times the account: typical year +2.8%, bad year -5.5%, 22% chance of a 6% fall within a year (no edge: 41%), +10% before -8%
+in 83% (no edge: 41%).
+
+**What speaks against it:** about 274 tries have been made in this project, and the best of many always looks good. SPY alone stays below t 2 in each
+single period. The Nasdaq check covers the same years as SPY. 2025 (-3.4 bp) and early 2026 (-6.9, 10 trades) lost. So: a candidate for practice money, not proof. Nothing is tuned further.
