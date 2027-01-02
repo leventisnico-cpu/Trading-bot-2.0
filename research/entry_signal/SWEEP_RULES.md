@@ -32,3 +32,35 @@ Marks. F1 and F2: after costs, better than the present rule with t of 2 or more 
 more by themselves, on 2005 to 2019 and again on 2020 to 2026-04. F3: t of 2.5, then 2. All these prices have been used for
 other rules, so even a pass is only a candidate: it needs the Monte Carlo and then new days. 3 tries, project total about 264.
 No other level, wait or window is tried afterwards.
+
+## Results (run once, after commit 5135f15)
+
+The rebuilt trades match the team's list: 293 of its 310 trades to 2026-04-09, and 295 in all here since 2020.
+The free minute prices end on 2026-04-09, so the newest part of the replayed 100 trades is not covered.
+
+| | 2005-2019 | 2020 to 2026-04 | of which 2024 on |
+|---|---|---|---|
+| Trades | 636 | 295 | 103 |
+| Snapped back within 15 minutes | 37.9% | 34.6% | 32.0% |
+| The same by chance | 37.3% | 37.8% | 36.5% |
+| Losers that snapped back | 49% | 54% | 54% |
+| Move before costs | -2.89 bp (t -2.35) | +0.80 (t 0.37) | +1.13 (t 0.35) |
+
+After costs, t by day in brackets:
+
+| | 2005-2019 | 2020 to 2026-04 | of which 2024 on |
+|---|---|---|---|
+| Now | -4.31 bp (-3.50) | +0.35 (0.16) | +0.78 (0.24) |
+| F1 skip | -4.79 (-3.66) | +0.25 (0.11) | +1.53 (0.45) |
+| F2 wait | -5.88 (-4.43) | +0.78 (0.36) | +0.50 (0.17) |
+| F3 reversal | +2.15 (1.21), 289 trades | +3.63 (1.11), 131 trades | +6.93 (1.49), 45 trades |
+
+- The snap-backs are real and sit in half of the losing trades, but they come as often as chance alone would give. Nothing
+  here shows that our entries are hunted.
+- F1 and F2 do not beat the present rule in either period (t of the difference between -0.27 and 0.22). **Failed.**
+- F3 is above zero in every period and is the only one pointing the right way, but it misses its mark by far. **Failed.**
+  At about 20 trades a year new days could not prove it within any useful time.
+- The breakaway with the 11:00 exit lost on 2005 to 2019 even before costs, and made nothing since 2020. The published rule holds
+  until the close; its past gain (+2.4 bp, t 3.15, 2005 to 2023) came with that exit, and was gone from 2024 on.
+
+Nothing passed, so nothing went through the Monte Carlo.
