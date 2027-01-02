@@ -7,6 +7,7 @@ import pytest
 from research.entry_signal import (
     before_open,
     better_breaks,
+    break_record,
     evening,
     failed_breaks,
     joining,
