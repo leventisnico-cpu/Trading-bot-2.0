@@ -22,3 +22,8 @@ so a pass here only earns a record on new days. A fail is final. All inputs are 
 Also shown, without a pass mark: the chance of a 6% fall in a year when past days are drawn in runs of 10 (model 3, block bootstrap) instead of one by one.
 
 Tries added to the project's count: 5 (GARCH, regimes, two filters, jumps).
+
+## After the run
+
+Run once, 2027-01-02. All four failed; results in MODELS.md. Afterwards, outside the tests, two checks that the code is sound: wild days really moved more, and Merton's fit recovers jumps put into made-up data.
+The check of whether the regime adds to our movement forecast (t -0.7) was also made afterwards.
