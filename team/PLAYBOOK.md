@@ -23,6 +23,8 @@ A row changes only when all of this holds:
 3. The change is written here first. It is then a new version of the rules, and the count of trades starts again (`boss/RULES.md`).
 
 The market is the S&P 500 (SPY). Others are added here only after the same strategy is tested on them and Nico agrees.
+The 13 quant models Nico sent (2027-01-02), who owns each and what it may be used for: `MODELS.md`. None of them adds, blocks or turns a trade.
+
 Before 10:00, after 15:30 and overnight the team stays out, always.
 
 ## Drills
