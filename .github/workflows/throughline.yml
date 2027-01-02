@@ -1,0 +1,31 @@
+name: throughline
+on:
+  push:
+    paths: ["apps/throughline/**", ".github/workflows/throughline.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/throughline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest
+      - run: python -m pytest tests -q --rootdir .
+      - name: the single-file build starts
+        run: |
+          python build.py
+          python dist/throughline.pyz --version
