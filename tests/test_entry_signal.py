@@ -359,3 +359,26 @@ def test_other_market_confirms_only_with_a_new_extreme_by_then() -> None:
     t = pd.DataFrame({"d": [0, 1], "side": -1, "enter": 35})
     got = better_breaks.alone(t, days, (b, days, flat[:, :2]))
     assert got.tolist() == [False, True]
+
+
+def test_break_record_keeps_old_days_and_trades_once_a_day() -> None:
+    model = {"inputs": ["x"], "mean": [0.0], "std": [1.0], "weight": [1.0]}
+    model |= {"base": 0.0, "last": [0.1] * 250}
+    days = pd.to_datetime(["2027-01-04", "2027-01-05"])
+    t = pd.DataFrame(
+        {"d": [0, 1, 1, 1], "enter": [35, 40, 45, 50], "side": [1, 1, -1, 1]}
+    )
+    t["x"] = [3.0, 0.05, 2.0, 3.0]
+    t["entry"], t["exit"] = 500.0, 501.0
+    old = pd.DataFrame({"day": ["2027-01-04"], "forecast": [9.0], "trade": [False]})
+    f = break_record.update(t, days, model, old, "2027-01-04")
+    assert f["forecast"].tolist() == [9.0, 0.05, 2.0, 3.0]
+    assert f["trade"].tolist() == [False, False, True, False]
+    a = break_record.account(f)
+    assert a["pnl_usd"].tolist() == pytest.approx([-380 - 7.6])
+
+
+def test_break_record_account_ends_at_a_six_percent_fall() -> None:
+    f = pd.DataFrame({"day": ["a", "b", "c"], "enter": 35, "side": 1, "entry": 100.0})
+    f["exit"], f["trade"] = [96.0, 99.0, 110.0], True
+    assert len(break_record.account(f)) == 1

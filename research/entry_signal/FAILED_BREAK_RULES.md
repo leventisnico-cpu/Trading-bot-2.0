@@ -120,3 +120,7 @@ in 83% (no edge: 41%).
 
 **What speaks against it:** about 274 tries have been made in this project, and the best of many always looks good. SPY alone stays below t 2 in each
 single period. The Nasdaq check covers the same years as SPY. 2025 (-3.4 bp) and early 2026 (-6.9, 10 trades) lost. So: a candidate for practice money, not proof. Nothing is tuned further.
+
+**New days, seen while testing the recorder (44 sessions, 2026-10-28 to 2026-12-31).** Frozen model, nothing adjusted:
+21 trades, -$219 on average at $190,000 (about -12 bp), total -$4,600. Few trades, but with 2025 and early 2026 the 86 trades since the start of 2025
+lost roughly $110 each. The past gain may be fading.
