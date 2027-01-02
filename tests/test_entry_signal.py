@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import before_open, evening, joining, learned, vwap_wave
+from research.entry_signal import before_open, evening, joining, learned, sweeps, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -267,3 +267,37 @@ def test_joining_record_waits_for_the_join_and_measures_the_short() -> None:
     assert got["day"].tolist() == ["2027-01-15", "2027-01-15"]
     assert got["bp_0935"].iloc[0] == pytest.approx(300)
     assert got["note"].tolist() == ["", "announced too late"]
+
+
+def _sweep_days() -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """20 days that end 1% up or down by turns, then a day that breaks out at 10:00."""
+    c = np.full((21, 390), 100.0)
+    c[:20, 300:] = np.where(np.arange(20) % 2, 100.0, 101.0)[:, None]
+    c[20, 10:] = 102.0
+    a = {k: c.copy() for k in ("open", "high", "low", "close")}
+    a["open"][:, 0] = 100.0
+    a["volume"] = np.ones_like(c)
+    return a, np.tile([100.5, 99.5], (21, 1))
+
+
+def test_sweep_fixes_on_a_breakout_that_holds_and_one_that_snaps_back() -> None:
+    a, pre = _sweep_days()
+    now = sweeps.trades(a, pre, "now")
+    assert now[["d", "side", "enter", "leave"]].to_numpy().tolist() == [[20, 1, 30, 90]]
+    assert sweeps.trades(a, pre, "F2")["enter"].tolist() == [35]
+    assert sweeps.trades(a, pre, "F3").empty
+    for k in ("open", "high", "low", "close"):
+        a[k][20, 32:] = 99.9  # snaps back two minutes after the entry
+    assert sweeps.trades(a, pre, "F2").query("enter == 35").empty
+    back = sweeps.trades(a, pre, "F3")
+    assert back[["side", "enter", "leave"]].to_numpy().tolist() == [[-1, 35, 90]]
+
+
+def test_sweep_is_seen_only_when_price_is_back_behind_the_level() -> None:
+    a, pre = _sweep_days()
+    pre[20] = [103.0, 99.0]
+    assert not sweeps.swept(a, pre, 20, 30, 1)
+    a["high"][20, 20] = 103.5
+    assert sweeps.swept(a, pre, 20, 30, 1)
+    a["high"][20, 20], a["high"][20, 40] = 102.0, 103.5  # after the look
+    assert not sweeps.swept(a, pre, 20, 30, 1)
