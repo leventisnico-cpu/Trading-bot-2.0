@@ -196,6 +196,30 @@ MUTATIONS = [
     (DESK + "planner.py", "desk: Bitcoin sized and costed as if it were a share",
      '    rules = rules_for(rules, plan.get("symbol"))\n',
      ""),
+
+    ("kraken_bot/bot.py", "kraken: an order is not written down before it is sent",
+     '        self.state["pending"] = p\n        save(self.path, self.state)\n',
+     '        self.state["pending"] = p\n'),
+
+    ("kraken_bot/bot.py", "kraken: a lost reply is taken as a failed order",
+     "            problem = e  ",
+     "            self.state['pending'] = None; raise Stop(str(e))  "),
+
+    ("kraken_bot/bot.py", "kraken: a key that can withdraw is accepted",
+     "    if has - ALLOWED:",
+     "    if False:"),
+
+    ("kraken_bot/bot.py", "kraken: the 10% stop does not fire",
+     '    if fall >= STOP_AT:\n',
+     '    if False:\n'),
+
+    ("kraken_bot/bot.py", "kraken: trades again on a second run the same day",
+     '    elif state["last_day"] == day:',
+     '    elif False:'),
+
+    ("kraken_bot/bot.py", "kraken: the unfinished day enters the signal",
+     "        bars = [b for b in bars if b[0] < midnight]",
+     "        bars = bars[:-1] + [[midnight - 86400] + bars[-1][1:]]"),
 ]
 
 

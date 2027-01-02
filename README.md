@@ -20,6 +20,9 @@ allocation the evidence actually supports.
 > Its ten agents pass work to each other over a message board (`desk.py board map`).
 > It enforces 12 checks per plan and cannot place orders. Type `/claude-trading`.
 
+> **Kraken bot:** [`kraken_bot/`](kraken_bot/README.md) trades Bitcoin and Ether trends on Kraken, with practice money
+> until told otherwise. It lost a little in 2025 and 2026 after fees; read its results before giving it real money.
+
 > **Apps:** [`apps/throughline/`](apps/throughline/README.md) is a private, searchable memory of your AI chats and
 > notes. [`apps/partner-ledger/`](apps/partner-ledger/README.md) tracks shared costs for three business partners.
 > Neither touches the trading code. [`.claude/skills/app-builder/`](.claude/skills/app-builder/SKILL.md) is the skill
@@ -38,7 +41,7 @@ allocation the evidence actually supports.
 ## What this system CANNOT do
 
 - **It cannot beat buy-and-hold.** That is the measured result, not modesty.
-- **It cannot trade live.** There is no live-execution code path (Phase 5 was
+- **It cannot trade live.** `engine/` has no live-execution code path (Phase 5 was
   gated on a Phase 4 pass and was never built). Making it trade live requires a
   deliberate separate build, separate credentials, and a strategy that first
   survives falsification.

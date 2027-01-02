@@ -4,3 +4,8 @@ __pycache__/
 state/mini_prop_os.log
 state/executions.jsonl
 state/kill_switch.json
+# the Kraken bot's records: this repository is public
+live.json
+live.csv
+practice.json
+practice.csv
