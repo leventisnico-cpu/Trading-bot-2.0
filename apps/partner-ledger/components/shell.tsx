@@ -8,7 +8,7 @@ export function Shell({ business, me, children }: { business: string; me: string
       <header className="top">
         <Link href="/" className="brand">{business}</Link>
         <nav>
-          <Link href="/partners">Partners</Link>
+          <Link href="/people">People</Link>
           <form action={signOut}><button className="link">Sign out {me}</button></form>
         </nav>
       </header>

@@ -17,7 +17,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
     .from(member)
     .where(and(eq(member.inviteHash, createHash("sha256").update(token).digest("hex")), gt(member.inviteExpiresAt, new Date()), isNull(member.userId)));
   if (!invited) {
-    return <Narrow title="This link no longer works" intro="Invite links work once and last 7 days. Ask your partner for a new one."><a href="/login">Go to sign in</a></Narrow>;
+    return <Narrow title="This link no longer works" intro="Invite links work once and last 7 days. Ask for a new one."><a href="/login">Go to sign in</a></Narrow>;
   }
   const [b] = await db.select({ name: business.name }).from(business);
   return (
