@@ -1,6 +1,6 @@
 # Practice record of the failed-break trade (V1)
 
-Written on 2027-01-02, before the first recorded day. **Not started: it waits for Nico's yes.** Practice money, no orders, never counted for going live,
+Written on 2027-01-02, before the first recorded day. **Runs from Monday 2027-01-04** (Nico, 2027-01-02: "do what you got to do"), part of the one team. Practice money, no orders, never counted for going live,
 never added to another account.
 
 - Rule: V1 of FAILED_BREAK_RULES.md. The model is frozen in `break_model.json`, learned on SPY 2005 to 2026-04-09. It is never trained again in this version.
