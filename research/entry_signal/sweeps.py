@@ -16,11 +16,13 @@ LOOKS, OUT, DAYS = (30, 60), 90, 14  # minutes after 9:30
 CENT, QUIET, GAP = 0.01, 0.006, 0.5
 
 
-def grid(file: str) -> tuple[dict[str, np.ndarray], pd.DatetimeIndex, np.ndarray]:
+def grid(
+    file: str, since: str = "2004-10"
+) -> tuple[dict[str, np.ndarray], pd.DatetimeIndex, np.ndarray]:
     """Day by minute tables from 9:30, filled forward, and the high and low before the open."""
     d = pd.read_csv(file)
     d.index = pd.DatetimeIndex(pd.to_datetime(d.pop("timestamp")))
-    d = d[~d.index.duplicated()].sort_index().loc["2004-10":]
+    d = d[~d.index.duplicated()].sort_index().loc[since:]
     day, minute = d.index.normalize(), d.index.hour * 60 + d.index.minute - 570
     inside = (minute >= 0) & (minute < 390)
     t = {

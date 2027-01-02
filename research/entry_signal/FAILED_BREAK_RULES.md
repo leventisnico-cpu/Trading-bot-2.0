@@ -67,3 +67,26 @@ SPY moves a lot. Breaks of the first 15 minutes' range tend to run, not fail, af
 -8% in 54% (no edge: 43%). From 2013 on, which includes the years it was picked on: +3.6%, 49%, 74%.
 
 **Proving it live** would take about 1,500 trades at the average gain since 2013 (+1.4 bp, swings of about 30 bp), or roughly ten years at 140 a year.
+
+# Second round: can it earn more than $13 a trade?
+
+Written on 2027-01-02, before any run of it. Nico on the +0.66 bp since 2020 ($13 at $190,000): do better. Start: B with the line model, nothing in the
+learning changed. Four variants, one setting each:
+
+- **V1, strongest only:** forecast in the top tenth of the last 250 instead of the top third.
+- **V2, target and stop:** out at a gain of 0.5 or a loss of 0.25 of a normal day, at 11:00 at the latest. Followed on 1-minute bars; if
+  both are touched in one minute, the stop counts.
+- **V3, the Nasdaq does not go along:** only when the Nasdaq 100's bar has not closed beyond its own high (low) of the day so far.
+- **V4:** V1 and V2 together.
+
+**Picking:** SPY 2013 to 2019 (V3 from 2016, when the Nasdaq prices start). The variant with the highest t, if it is 2 or more and its average is above the
+starting version's on the same days. If none, the round ends there.
+
+**Judging, one run of the picked variant only, on prices this idea has never seen:**
+
+1. SPY 2000 to 2004, never opened by anyone in this project. The model is learned on 2005 to 2019; 1 cent a share a side.
+2. Nasdaq 100, 2020 to 2026-04, same model learned on SPY, SPY in the Nasdaq's place for V3, 1 bp a trade. The Nasdaq moves closely
+   with SPY, so this is only half a new test. V3 cannot use check 1 and would rest on check 2 alone.
+
+**Mark:** average above 0.66 bp after costs in each check, and t of 2 or more with all trades of both checks together. SPY 2020 to 2026 is shown too, but it has
+been opened and decides nothing. 4 tries, project total about 274.

@@ -133,10 +133,10 @@ def forecast(t: pd.DataFrame, model: str, last: int) -> pd.Series:
     return out
 
 
-def chosen(t: pd.DataFrame, p: pd.Series) -> pd.DataFrame:
-    """The day's first break with a forecast above zero and in the top third of the 250 before it."""
+def chosen(t: pd.DataFrame, p: pd.Series, top: float = 1 / 3) -> pd.DataFrame:
+    """The day's first break with a forecast above zero and in the top share of the 250 before it."""
     q = p.dropna()
-    bar = q.rolling(KEEP).quantile(2 / 3).shift()
+    bar = q.rolling(KEEP).quantile(1 - top).shift()
     good = q[(q > 0) & (q > bar)].index
     return t.loc[good].drop_duplicates("d")
 

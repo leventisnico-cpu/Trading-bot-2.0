@@ -4,7 +4,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import before_open, evening, failed_breaks, joining, learned, sweeps, vwap_wave
+from research.entry_signal import (
+    before_open,
+    better_breaks,
+    evening,
+    failed_breaks,
+    joining,
+    learned,
+    sweeps,
+    vwap_wave,
+)
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -328,3 +337,25 @@ def test_failed_breaks_are_found_and_use_nothing_later() -> None:
         )
         want = r["side"] * (a["open"][d, 90] / a["open"][d, at] - 1) * 1e4
         assert r["gross"] == pytest.approx(want)
+
+
+def test_target_and_stop_are_followed_by_the_minute() -> None:
+    flat = np.full((3, 390), 100.0)
+    a = {k: flat.copy() for k in ("open", "high", "low", "close")}
+    a["high"][0, 40] = 100.6  # target of a long at 0.5 normal days of 1%
+    a["high"][1, 40], a["low"][1, 40] = 100.6, 99.7  # both in one minute
+    a["open"][2, 90] = 99.9
+    t = pd.DataFrame({"d": [0, 1, 2], "side": 1, "enter": 30, "unit": np.log(0.01)})
+    got = better_breaks.managed(a, t).tolist()
+    assert got == pytest.approx([50, -25, -10])
+
+
+def test_other_market_confirms_only_with_a_new_extreme_by_then() -> None:
+    days = pd.bdate_range("2020-01-01", periods=2)
+    flat = np.full((2, 390), 100.0)
+    b = {k: flat.copy() for k in ("open", "high", "low", "close")}
+    b["close"][0, 34] = 100.5
+    b["close"][1, 36] = 100.5  # after the bar
+    t = pd.DataFrame({"d": [0, 1], "side": -1, "enter": 35})
+    got = better_breaks.alone(t, days, (b, days, flat[:, :2]))
+    assert got.tolist() == [False, True]
