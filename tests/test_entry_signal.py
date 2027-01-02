@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from research.entry_signal import before_open, evening, joining, learned, sweeps, vwap_wave
+from research.entry_signal import before_open, evening, failed_breaks, joining, learned, sweeps, vwap_wave
 from research.entry_signal.daily import EARLY, LAST, OPEN, lines
 from research.entry_signal.images_run import closest_pairs, pairs_side
 from research.entry_signal.index_run import trades as index_trades
@@ -301,3 +301,30 @@ def test_sweep_is_seen_only_when_price_is_back_behind_the_level() -> None:
     assert sweeps.swept(a, pre, 20, 30, 1)
     a["high"][20, 20], a["high"][20, 40] = 102.0, 103.5  # after the look
     assert not sweeps.swept(a, pre, 20, 30, 1)
+
+
+def test_failed_breaks_are_found_and_use_nothing_later() -> None:
+    rng = np.random.default_rng(11)
+    c = 100 * np.exp(np.cumsum(rng.normal(0, 4e-4, (40, 390)), axis=1))
+    a = {"open": c, "high": c * 1.0002, "low": c * 0.9998, "close": c}
+    a = {k: v.copy() for k, v in a.items()}
+    a["volume"] = rng.integers(100, 900, c.shape).astype(float)
+    pre = np.tile([100.3, 99.7], (40, 1))
+    inputs = [k for k in failed_breaks.NOT_KNOWN if k != "year"]
+    for moment in ("B", "S"):
+        t = failed_breaks.events(a, pre, moment)
+        assert len(t) > 20
+        assert t["enter"].max() <= 75
+        r = t[t["d"] == 39].iloc[0] if (t["d"] == 39).any() else t.iloc[-1]
+        d, at = int(r["d"]), int(r["enter"])
+        late = {k: v.copy() for k, v in a.items()}
+        for v in late.values():
+            v[d, at:] *= 1.2
+            v[d + 1 :] *= 1.2
+        u = failed_breaks.events(late, pre, moment)
+        same = u[(u["d"] == d) & (u["enter"] == at) & (u["side"] == r["side"])]
+        pd.testing.assert_series_equal(
+            same.iloc[0].drop(inputs), r.drop(inputs), check_names=False
+        )
+        want = r["side"] * (a["open"][d, 90] / a["open"][d, at] - 1) * 1e4
+        assert r["gross"] == pytest.approx(want)
